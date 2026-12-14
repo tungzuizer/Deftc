@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FTC BIOBUZZ™ 2026–2027 — Cổng Học Luật & Kiểm Tra Đội (TU13)</title>
+  <meta name="description" content="Trang web học luật thi đấu FIRST Tech Challenge 2026–2027 BIOBUZZ Presented by RTX (Version TU13) kèm đường dẫn trích dẫn chính xác, bản đồ sân tương tác, máy tính điểm và bộ đề kiểm tra 45 câu." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#rules" class="brand" id="brandHome" aria-label="FTC BIOBUZZ TU13 Rules Hub">
+        <span class="brand-hex" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" fill="#F59E0B" stroke="#18181B" stroke-width="2.2" />
+            <polygon points="18,8 26.5,13 26.5,23 18,28 9.5,23 9.5,13" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5" />
+            <circle cx="18" cy="18" r="3.6" fill="#18181B" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-title">FTC BIOBUZZ™ <span class="version-pill">TU13</span></div>
+          <div class="brand-sub">2026–2027 Competition Manual · 100% chuẩn đề</div>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button type="button" class="nav-tab is-active" data-view="rules">
+          <span class="nav-icon" aria-hidden="true">📚</span>
+          <span>Học Luật</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="field">
+          <span class="nav-icon" aria-hidden="true">🗺️</span>
+          <span>Sân &amp; Tính điểm</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="quiz">
+          <span class="nav-icon" aria-hidden="true">📝</span>
+          <span>Kiểm tra</span>
+          <span class="nav-badge" id="navQuizCount">45</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="teach">
+          <span class="nav-icon" aria-hidden="true">🎓</span>
+          <span>Dạy đội &amp; Checklist</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="sources">
+          <span class="nav-icon" aria-hidden="true">🔗</span>
+          <span>Nguồn &amp; Mục lục</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <label class="pdf-attach-btn" id="pdfAttachLabel" title="Chọn file PDF BIOBUZZ TU13 trên máy để mở thẳng đúng số trang khi bấm vào bất kỳ luật nào">
+          <input type="file" id="pdfFileInput" accept="application/pdf" hidden />
+          <span class="pdf-dot" id="pdfDot"></span>
+          <span id="pdfStatusText">Nạp PDF TU13</span>
+        </label>
+        <div class="mastery-pill" title="Tiến độ các điều luật đã đánh dấu nắm vững">
+          <span class="mastery-label">Đã học</span>
+          <strong class="tabular" id="masteryCounter">0/0</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ZERO-HALLUCINATION SOURCE STRIP -->
+  <div class="source-strip">
+    <div class="source-strip-inner">
+      <div class="source-strip-left">
+        <span class="verified-chip">✓ CHUẨN SÁCH LUẬT TU13 (175 TRANG)</span>
+        <span>Mọi con số, hình phạt và lưu ý đều trích xuất nguyên gốc từ <strong>2026–2027 FTC Competition Manual — BIOBUZZ™ Presented by RTX (Version: TU13)</strong>.</span>
+      </div>
+      <div class="source-strip-links">
+        <a href="https://www.firstinspires.org/robotics/ftc" target="_blank" rel="noopener noreferrer">firstinspires.org/robotics/ftc ↗</a>
+        <a href="https://ftc-events.firstinspires.org/" target="_blank" rel="noopener noreferrer">FTC-Events ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="workspace">
+
+    <!-- ==================== VIEW 1: RULES LIBRARY ==================== -->
+    <section id="view-rules" class="view is-active" aria-label="Thư viện luật thi đấu BIOBUZZ TU13">
+      <div class="toolbar-card">
+        <div class="toolbar-top">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+            <input
+              type="search"
+              id="ruleSearchInput"
+              placeholder="Tìm nhanh theo mã luật (vd: G410, G407, R105, R503, A201) hoặc từ khóa (NECTAR, PIN, servo, Wi-Fi...)"
+              autocomplete="off"
+            />
+            <button type="button" id="clearSearchBtn" class="clear-search" hidden aria-label="Xóa tìm kiếm">✕</button>
+          </div>
+          <div class="toolbar-selects">
+            <select id="groupFilter" aria-label="Lọc theo chương sách luật">
+              <option value="all">Tất cả chương (I, E, A, G, R, T, C)</option>
+              <option value="game">Mục 11: Game Rules (G101–G428)</option>
+              <option value="robot">Mục 12: Thiết kế Robot (R101–R904)</option>
+              <option value="inspection">Mục 3: Tư cách &amp; Inspection (I101–I303)</option>
+              <option value="event">Mục 1 &amp; 5: CIC &amp; Sự kiện (E101–E703)</option>
+              <option value="awards">Mục 4 &amp; 6: Giải thưởng &amp; Thăng hạng (A, ADV)</option>
+              <option value="tournament">Mục 13–15: Giải đấu &amp; Championship (T, C)</option>
+            </select>
+            <select id="importanceFilter" aria-label="Lọc theo mức độ quan trọng">
+              <option value="all">Mọi mức độ quan trọng</option>
+              <option value="critical">🔥 Cực kỳ quan trọng (Sống còn)</option>
+              <option value="biobuzz">🐝 Chỉ luật ĐẶC THÙ BIOBUZZ 2026–27</option>
+              <option value="unmastered">⏳ Chưa đánh dấu đã học</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="role-pills" role="group" aria-label="Lọc theo vai trò thành viên trong đội">
+          <button type="button" class="role-pill is-active" data-role="all">Tất cả vai trò</button>
+          <button type="button" class="role-pill" data-role="drive">🎮 Drive Team (Driver / Human Player / Coach)</button>
+          <button type="button" class="role-pill" data-role="build">🔧 Cơ khí &amp; Điện (Build &amp; Inspection)</button>
+          <button type="button" class="role-pill" data-role="code">💻 Lập trình &amp; Vision</button>
+          <button type="button" class="role-pill" data-role="event">🏆 Sự kiện, Portfolio &amp; Chiến lược</button>
+        </div>
+
+        <div class="legend-bar">
+          <div class="legend-items">
+            <span class="legend-item"><span class="tag-sample tag-biobuzz">BIOBUZZ</span> Luật đặc thù mùa 2026–2027 (tiêu đề cam trong sách luật)</span>
+            <span class="legend-item"><span class="tag-sample tag-evergreen">*Evergreen</span> Luật cố định nhiều mùa (tiêu đề xanh lá có dấu * — Sec 1.7.1)</span>
+            <span class="legend-item"><span class="tag-sample tag-orangebox">Hộp cam</span> Lưu ý giải thích từ sách luật (luật gốc ưu tiên nếu mâu thuẫn)</span>
+          </div>
+          <div class="result-count tabular" id="rulesResultCount">Đang tải...</div>
+        </div>
+      </div>
+
+      <!-- Quick Jump Bar for Critical BIOBUZZ Rules -->
+      <div class="quick-jump">
+        <span class="quick-jump-label">Nhảy nhanh luật hay phạm:</span>
+        <div class="quick-jump-chips" id="quickJumpChips"></div>
+      </div>
+
+      <!-- Rules List Container -->
+      <div id="rulesContainer" class="rules-list"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: INTERACTIVE FIELD & SCORING ==================== -->
+    <section id="view-field" class="view" aria-label="Bản đồ sân BIOBUZZ, Tính điểm và Lỗi phạt">
+      <div class="section-header">
+        <div>
+          <h1>Bản đồ sân BIOBUZZ™ &amp; Hệ thống Tính điểm</h1>
+          <p>Bấm trực tiếp vào từng khu vực trên sân 6×6 TILE để xem kích thước chuẩn (Section 9), cách xếp bóng (Section 10.3.1) và các điều luật áp dụng.</p>
+        </div>
+        <span class="citation-chip">Section 8–10 · Trang 62–97</span>
+      </div>
+
+      <!-- Interactive Field + Inspector Grid -->
+      <div class="field-grid">
+        <div class="panel field-canvas-panel">
+          <div class="panel-head">
+            <h2>Sơ đồ sân BIOBUZZ (144" × 144" · 36 TILES)</h2>
+            <div class="field-legend-inline">
+              <span class="dot-red"></span> Đỏ (A–C)
+              <span class="dot-blue"></span> Xanh (D–F)
+              <span class="dot-amber"></span> 40 POLLEN · 4 FLOWERS
+            </div>
+          </div>
+          <div id="biobuzzFieldSvgWrap" class="field-svg-wrap"></div>
+          <div class="field-zone-buttons" id="fieldZoneButtons"></div>
+        </div>
+
+        <aside class="panel field-detail-panel" id="fieldDetailPanel" aria-live="polite">
+          <!-- Populated dynamically by field-svg.js -->
+        </aside>
+      </div>
+
+      <!-- Interactive Score & RP Calculator -->
+      <div class="panel calc-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Máy tính điểm trận &amp; Mô phỏng Ranking Points (Table 10-2 &amp; 10-3)</h2>
+            <p class="panel-sub">Thử nghiệm kịch bản ghi điểm cho 1 Liên minh (2 Robot) để dạy đội cách săn đủ 6 RP tối đa ở Vòng loại.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetCalcBtn">Đặt lại 0</button>
+        </div>
+        <div id="scoreCalculatorMount"></div>
+      </div>
+
+      <!-- Official Scoring & RP Tables -->
+      <div class="two-col-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Bảng giá trị điểm (Table 10-2)</h2>
+            <button type="button" class="pdf-mini-btn" data-pdf-page="91">📄 Trang 91</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="scoringRefTable"></table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Mốc Ranking Points — RP (Table 10-3)</h2>
+            <button type="button" class="pdf-mini-btn" data-pdf-page="91">📄 Trang 91</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="rpRefTable"></table>
+          </div>
+          <div class="orange-callout compact">
+            <strong>Lưu ý Table 10-3 (Trang 91):</strong> Ngưỡng RP cho FIRST Championship sẽ được công bố qua Team Updates. Các giải Premier Events có thể tự quy định ngưỡng RP riêng.
+          </div>
+        </div>
+      </div>
+
+      <!-- Match Audio Timeline -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Tiến trình Trận đấu &amp; Hiệu lệnh Âm thanh (Table 9-1)</h2>
+            <p class="panel-sub">Lưu ý Mục 9.11: Âm thanh chỉ để hỗ trợ — <strong>Đồng hồ hiển thị trên sân (visual FIELD timer)</strong> là căn cứ pháp lý chính thức!</p>
+          </div>
+          <button type="button" class="pdf-mini-btn" data-pdf-page="79">📄 Trang 79</button>
+        </div>
+        <div class="timeline-grid" id="matchTimelineMount"></div>
+      </div>
+
+      <!-- Penalties, Cards & Duration Terms -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Hệ thống Lỗi phạt, Thẻ Vàng / Thẻ Đỏ &amp; Thuật ngữ Thời lượng (Section 10.6)</h2>
+            <p class="panel-sub">Đọc kỹ để phân biệt phạt điểm (+5 / +20), thẻ cá nhân (Vòng loại) vs. thẻ Cả Liên minh (Playoff)!</p>
+          </div>
+          <button type="button" class="pdf-mini-btn" data-pdf-page="92">📄 Trang 92–96</button>
+        </div>
+        <div class="duration-grid" id="durationTermsMount"></div>
+        <div class="penalties-grid" id="penaltiesMount"></div>
+      </div>
+
+      <!-- Glossary -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Từ điển Thuật ngữ Chính thức (Section 16 Glossary)</h2>
+            <p class="panel-sub">Trong sách luật, mọi từ viết IN HOA ĐỀU (ALL CAPS) mang đúng định nghĩa pháp lý tại Mục 16.</p>
+          </div>
+          <button type="button" class="pdf-mini-btn" data-pdf-page="171">📄 Trang 171–175</button>
+        </div>
+        <div class="glossary-grid" id="glossaryMount"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: QUIZ & TESTING ==================== -->
+    <section id="view-quiz" class="view" aria-label="Hệ thống kiểm tra luật thi đấu FTC BIOBUZZ">
+      <div class="section-header">
+        <div>
+          <h1>Kiểm tra Kiến thức Luật BIOBUZZ (45 câu chuẩn đề)</h1>
+          <p>Dùng để kiểm tra từng thành viên trước khi đi thi. Mọi câu hỏi đều trích nguồn trực tiếp từ TU13 và có nút nhảy thẳng tới điều luật gốc sau khi trả lời.</p>
+        </div>
+        <span class="citation-chip">Chuẩn đạt yêu cầu đội: ≥ 80%</span>
+      </div>
+
+      <!-- Quiz Setup Panel -->
+      <div id="quizSetupPanel" class="quiz-setup-grid">
+        <div class="panel">
+          <h2>Thiết lập bài kiểm tra</h2>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="quizMemberName">Tên thành viên / Vai trò (để lưu &amp; in phiếu kết quả)</label>
+              <input type="text" id="quizMemberName" placeholder="Ví dụ: Minh — Driver 1" maxlength="50" />
+            </div>
+
+            <div class="form-field">
+              <label for="quizModeSelect">Chế độ kiểm tra</label>
+              <select id="quizModeSelect">
+                <option value="exam20">🎯 Thi thử chuẩn đội — 20 câu ngẫu nhiên (tính giờ, chấm điểm đạt ≥ 80%)</option>
+                <option value="all45">📚 Tổng ôn toàn diện — Đủ 45 câu không giới hạn giờ</option>
+                <option value="traps">⚖️ Chế độ Trọng tài khó — Chỉ các câu 'Khó / Bẫy luật' &amp; Thực chiến</option>
+                <option value="topic">🗂️ Kiểm tra theo chuyên đề cụ thể</option>
+              </select>
+            </div>
+
+            <div class="form-field" id="quizTopicField" hidden>
+              <label for="quizTopicSelect">Chọn chuyên đề</label>
+              <select id="quizTopicSelect">
+                <option value="scoring">Tính điểm, RP, Sân đấu &amp; Luật chơi BIOBUZZ (10 câu)</option>
+                <option value="drive">Drive Team, Pre-MATCH, AUTO, Human Player &amp; Lỗi sân (12 câu)</option>
+                <option value="fouls">Lỗi phạt, PINNING, Gài bẫy &amp; Thẻ Vàng/Đỏ (8 câu)</option>
+                <option value="robot">Thiết kế Robot, Kích thước, Motor/Servo, Điện, Vision &amp; Inspection (10 câu)</option>
+                <option value="event_awards">An toàn Pit, Portfolio, Phỏng vấn, Question Box &amp; Thăng hạng (5 câu)</option>
+              </select>
+            </div>
+
+            <div class="form-field checkbox-field">
+              <label class="checkbox-label">
+                <input type="checkbox" id="quizImmediateFeedback" checked />
+                <span>Hiện giải thích &amp; đường dẫn điều luật ngay sau mỗi câu (bỏ tick nếu muốn thi thật, xem điểm cuối bài)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="quiz-start-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="startQuizBtn">Bắt đầu làm bài kiểm tra →</button>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <h2>Lịch sử kiểm tra trên máy này</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearHistoryBtn">Xóa lịch sử</button>
+          </div>
+          <div id="quizHistoryList" class="history-list"></div>
+        </aside>
+      </div>
+
+      <!-- Active Quiz Panel -->
+      <div id="quizActivePanel" class="panel quiz-active-panel" hidden>
+        <div class="quiz-progress-bar-wrap">
+          <div class="quiz-progress-meta">
+            <span class="tabular" id="quizProgressLabel">Câu 1 / 20</span>
+            <div class="quiz-meta-right">
+              <span class="quiz-diff-pill" id="quizDiffBadge">Thực chiến</span>
+              <span class="quiz-timer tabular" id="quizTimerDisplay">00:00</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="quitQuizBtn">Thoát bài</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="quizProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="quiz-question-block">
+          <h2 id="quizQuestionText" class="quiz-question-text"></h2>
+          <div id="quizOptionsList" class="quiz-options"></div>
+        </div>
+
+        <div id="quizFeedbackBox" class="quiz-feedback" hidden></div>
+
+        <div class="quiz-footer">
+          <button type="button" class="btn btn-secondary" id="prevQuestionBtn">← Câu trước</button>
+          <button type="button" class="btn btn-primary" id="nextQuestionBtn" disabled>Câu tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- Quiz Result Summary Panel -->
+      <div id="quizResultPanel" class="panel quiz-result-panel" hidden></div>
+    </section>
+
+    <!-- ==================== VIEW 4: TEACHING MODE & CHECKLISTS ==================== -->
+    <section id="view-teach" class="view" aria-label="Giáo trình dạy đội, Flashcard và Checklist thực chiến">
+      <div class="section-header">
+        <div>
+          <h1>Giáo trình Dạy đội (5 buổi), Flashcard &amp; Checklist Thực chiến</h1>
+          <p>Thiết kế sẵn cho Đội trưởng / Mentor đào tạo tân binh và rà soát toàn đội trước ngày thi đấu.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ In Checklist / Giáo trình</button>
+      </div>
+
+      <!-- Flashcard Interactive Drill -->
+      <div class="panel flashcard-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Thẻ lật ôn nhanh (Flashcard Drill — 14 kiến thức cốt lõi)</h2>
+            <p class="panel-sub">Dùng để hỏi đáp nhanh trong buổi họp đội — bấm vào thẻ hoặc nhấn phím <kbd>Space</kbd> để lật đáp án.</p>
+          </div>
+          <div class="flashcard-controls-top">
+            <span class="tabular flashcard-counter" id="flashcardCounter">1 / 14</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="shuffleFlashcardsBtn">🔀 Xáo trộn</button>
+          </div>
+        </div>
+
+        <div class="flashcard-stage">
+          <button type="button" class="flashcard" id="flashcardCard" aria-pressed="false">
+            <div class="flashcard-label" id="flashcardSideLabel">CÂU HỎI ÔN TẬP</div>
+            <div class="flashcard-content" id="flashcardContent"></div>
+            <div class="flashcard-hint" id="flashcardHint">Bấm vào thẻ để xem đáp án &amp; nguồn TU13</div>
+          </button>
+        </div>
+
+        <div class="flashcard-nav">
+          <button type="button" class="btn btn-secondary" id="prevFlashcardBtn">← Thẻ trước</button>
+          <button type="button" class="btn btn-ghost" id="jumpFlashcardRuleBtn">Xem điều luật gốc ↗</button>
+          <button type="button" class="btn btn-primary" id="nextFlashcardBtn">Thẻ tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- 5-Session Teaching Curriculum -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Giáo trình Đào tạo Đội 5 buổi (Training Syllabus)</h2>
+          <span class="citation-chip">Bấm mã luật để mở ngay lúc giảng</span>
+        </div>
+        <div class="curriculum-list" id="curriculumMount"></div>
+      </div>
+
+      <!-- Interactive Checklists -->
+      <div class="two-col-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Checklist Trước mỗi trận (Pre-MATCH)</h2>
+              <p class="panel-sub">G303 · G304 · G305 · Sec 10.3.2 &amp; 10.8.2</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-reset-checklist="prematch">Làm mới</button>
+          </div>
+          <div id="prematchChecklistMount" class="checklist-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Checklist Tự kiểm tra Robot (Self-Inspection)</h2>
+              <p class="panel-sub">Section 3.3 &amp; Section 12 (R101–R904)</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-reset-checklist="inspection">Làm mới</button>
+          </div>
+          <div id="inspectionChecklistMount" class="checklist-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: OFFICIAL SOURCES & FULL INDEX ==================== -->
+    <section id="view-sources" class="view" aria-label="Đường dẫn nguồn chính thức và Mục lục trang sách luật TU13">
+      <div class="section-header">
+        <div>
+          <h1>Đường dẫn Nguồn Chính thức &amp; Cam kết Không bịa luật</h1>
+          <p>Toàn bộ tài nguyên, đường dẫn chính thức và bảng tra cứu nhanh số trang trong <strong>2026–2027 FTC Competition Manual — BIOBUZZ™ Presented by RTX (Version: TU13, 175 trang)</strong>.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Nguyên tắc pháp lý từ Sách luật (Section 1.7 · Trang 16–19)</h2>
+        <div class="principles-grid" id="manualPrinciplesMount"></div>
+        <div class="pdf-helper-box">
+          <div>
+            <h3>Cách mở thẳng đúng số trang file PDF gốc từ trang web này</h3>
+            <p>Vì trình duyệt bảo mật không tự đọc file PDF trên máy tính nếu bạn chưa chọn, hãy bấm nút <strong>"Nạp PDF TU13"</strong> ở thanh trên cùng (hoặc nút bên phải) và chọn file PDF <code>Competition Manual BIOBUZZ TU13</code> trên máy bạn. Ngay sau đó, bấm vào bất kỳ nút <strong>📄 Trang XX</strong> ở mọi điều luật sẽ mở thẳng đúng trang đó trên tab mới (chạy 100% cục bộ trên máy, không tải lên mạng)!</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="sourcesAttachPdfBtn">📂 Chọn file PDF TU13 trên máy</button>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="panel">
+          <h2>Đường dẫn Chính thức có trong Sách luật TU13</h2>
+          <div id="officialLinksMount" class="official-links-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Quy ước Mã số Điều luật (Section 1.7.1 · Trang 17)</h2>
+          <div class="table-wrap">
+            <table class="data-table" id="rulePrefixesTable"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Mục lục Tra cứu nhanh toàn bộ Điều luật &amp; Đường dẫn neo (Deep-Links)</h2>
+            <p class="panel-sub">Bấm vào mã luật để mở ngay điều luật đó, hoặc bấm nút sao chép link (<code>#rule-XXX</code>) để gửi thẳng cho bạn trong đội.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="fullRuleIndexTable"></table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- MODAL FOR VERBATIM SOURCE WHEN PDF NOT ATTACHED -->
+  <div id="pdfPromptModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">Mở trang PDF gốc (TU13)</h3>
+        <button type="button" class="icon-close-btn" id="closeModalBtn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">Đóng</button>
+        <button type="button" class="btn btn-primary" id="modalChoosePdfBtn">📂 Chọn file PDF TU13 để mở thẳng trang này</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS (Zero-build compatible with both file:// and http://localhost) -->
+  <script src="js/data-overview.js"></script>
+  <script src="js/data-rules-game.js"></script>
+  <script src="js/data-rules-robot.js"></script>
+  <script src="js/data-rules-event.js"></script>
+  <script src="js/data-quiz.js"></script>
+  <script src="js/field-svg.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
