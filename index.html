@@ -67,12 +67,16 @@
         </button>
       </nav>
 
-      <!-- Minimal Right Actions: Text size + Student Profile & Data Save -->
+      <!-- Minimal Right Actions: Text size + Student Profile & Live Auto-Save -->
       <div class="ios-navbar-actions">
         <button type="button" class="ios-icon-btn" id="textScaleBtn" title="Chuyển cỡ chữ lớn / vừa" aria-label="Chuyển cỡ chữ">Aa</button>
-        <button type="button" class="ios-profile-btn" id="openProfileModalBtn" title="Hồ sơ học sinh & Lưu / Sao lưu dữ liệu học tập">
+        <button type="button" class="ios-profile-btn" id="openProfileModalBtn" title="Nhập tên, đổi học sinh & quản lý tiến trình đã lưu">
           <span class="ios-avatar" id="navProfileAvatar">H</span>
-          <span class="ios-profile-name" id="navProfileName">Hồ sơ</span>
+          <span class="ios-profile-name" id="navProfileName">Nhập tên</span>
+          <span class="ios-save-pill" id="navSaveStatus" aria-live="polite">
+            <span class="ios-save-dot" aria-hidden="true"></span>
+            <span id="navSaveLabel">Đã lưu</span>
+          </span>
         </button>
         <input type="file" id="pdfFileInput" accept="application/pdf" hidden />
         <input type="file" id="importDataInput" accept="application/json,.json" multiple hidden />
@@ -728,19 +732,28 @@
   <div id="profileModal" class="ios-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" hidden>
     <div class="ios-sheet-head">
       <div>
-        <span class="ios-sheet-eyebrow">LƯU TỰ ĐỘNG TRÊN MÁY &amp; SAO LƯU FILE</span>
+        <span class="ios-sheet-eyebrow">HỆ THỐNG LƯU TIẾN TRÌNH THEO TÊN HỌC SINH</span>
         <h3 id="profileModalTitle">Hồ sơ học sinh &amp; Dữ liệu đội</h3>
       </div>
-      <button type="button" class="ios-done-btn" id="closeProfileModalBtn">Xong</button>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="ios-tint-btn sm" id="openWelcomeFromModalBtn">Đổi người học</button>
+        <button type="button" class="ios-done-btn" id="closeProfileModalBtn">Xong</button>
+      </div>
     </div>
 
     <div class="ios-modal-body">
+      <!-- Live Progress Stats Snapshot for Active Student -->
+      <div class="profile-stats-grid" id="profileStatsGrid"></div>
+
       <!-- Current Active Student Card -->
-      <div class="ios-group-label">Hồ sơ đang sử dụng</div>
+      <div class="ios-group-head-row" style="margin-bottom:6px;">
+        <span class="ios-group-label" style="margin:0;">Hồ sơ đang sử dụng</span>
+        <span class="profile-saved-meta" id="profileLastSavedMeta">Tự động lưu trên máy</span>
+      </div>
       <div class="ios-grouped-list" style="margin-bottom: 18px;">
         <div class="ios-form-row">
           <label for="profileNameInput">Tên học sinh</label>
-          <input type="text" id="profileNameInput" class="ios-inline-input" placeholder="Nhập tên bạn (vd: Minh)" maxlength="40" />
+          <input type="text" id="profileNameInput" class="ios-inline-input" placeholder="Nhập tên bạn (vd: Minh Anh)" maxlength="40" />
         </div>
         <div class="ios-form-row">
           <label for="profileRoleSelect">Vai trò trong đội</label>
@@ -752,25 +765,35 @@
           </select>
         </div>
         <div class="ios-form-row">
-          <span style="font-size:0.86rem;color:var(--label-secondary);" id="profileSummaryLine">Đã học 0/94 mục · 0/70 câu đúng · 0/24 thẻ</span>
+          <span style="font-size:0.84rem;color:var(--label-secondary);" id="profileSummaryLine">Đã học 0/94 mục · 0/70 câu đúng · 0/24 thẻ</span>
           <button type="button" class="ios-primary-btn sm" id="saveProfileMetaBtn">Lưu tên</button>
         </div>
       </div>
 
-      <!-- Create / Switch Student Profiles -->
-      <div class="ios-group-head-row" style="margin-bottom: 6px;">
-        <span class="ios-group-label" style="margin:0;">Danh sách học sinh trên máy này</span>
-        <button type="button" class="ios-text-btn" id="addNewProfileBtn">+ Thêm bạn mới</button>
-      </div>
+      <!-- Inline Add New Student Form (NO ugly window.prompt!) -->
+      <div class="ios-group-label">Thêm học sinh mới hoặc đăng nhập theo tên</div>
+      <form id="inlineAddProfileForm" class="inline-add-student-box" autocomplete="off">
+        <input type="text" id="newStudentNameInput" class="ios-inline-input" placeholder="Nhập tên bạn mới (VD: Gia Huy)..." maxlength="40" required />
+        <select id="newStudentRoleSelect" class="ios-select" aria-label="Vai trò học sinh mới">
+          <option value="drive">Drive Team</option>
+          <option value="build">Cơ khí &amp; Điện</option>
+          <option value="code">Lập trình &amp; Vision</option>
+          <option value="event">Sự kiện &amp; Portfolio</option>
+        </select>
+        <button type="submit" class="ios-primary-btn sm" id="addNewProfileBtn">+ Tạo / Vào học</button>
+      </form>
+
+      <!-- Switch Student Profiles -->
+      <div class="ios-group-label">Danh sách học sinh đã lưu trên máy này</div>
       <div class="ios-grouped-list" id="profileListMount" style="margin-bottom: 18px;"></div>
 
       <!-- Backup, Transfer & Team Aggregation -->
-      <div class="ios-group-label">Sao lưu &amp; Gửi dữ liệu học tập</div>
+      <div class="ios-group-label">Sao lưu &amp; Chuyển dữ liệu sang máy khác</div>
       <div class="ios-grouped-list" style="margin-bottom: 18px;">
         <button type="button" class="ios-list-row" id="exportCurrentProfileBtn">
           <div>
             <div style="font-weight:600;color:var(--blue);">Tải file dữ liệu của bạn (.json)</div>
-            <div style="font-size:0.78rem;color:var(--label-secondary);">Lưu trữ vĩnh viễn hoặc gửi file cho đội trưởng để tổng hợp tiến độ</div>
+            <div style="font-size:0.78rem;color:var(--label-secondary);">Lưu trữ vĩnh viễn, mang sang máy khác hoặc gửi đội trưởng tổng hợp</div>
           </div>
           <span class="ios-row-count">↓</span>
         </button>
@@ -797,6 +820,58 @@
           <table class="ios-table" id="teamProgressTable"></table>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== WELCOME STUDENT NAME LOGIN MODAL ==================== -->
+  <div id="welcomeGateBackdrop" class="ios-lightbox-backdrop" hidden></div>
+  <div id="welcomeGateModal" class="welcome-gate-modal" role="dialog" aria-modal="true" aria-labelledby="welcomeGateTitle" hidden>
+    <div class="welcome-gate-head">
+      <div class="welcome-brand-row">
+        <span class="ios-app-icon lg" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <polygon points="12,2.5 20.5,7.25 20.5,16.75 12,21.5 3.5,16.75 3.5,7.25" />
+            <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <div>
+          <div class="welcome-eyebrow">FTC BIOBUZZ™ 2026–2027 · TU13</div>
+          <h2 id="welcomeGateTitle" class="welcome-title">Nhập tên để lưu tiến trình học</h2>
+        </div>
+      </div>
+      <button type="button" class="ios-close-btn" id="closeWelcomeGateBtn" aria-label="Đóng cửa sổ nhập tên">✕</button>
+    </div>
+
+    <p class="welcome-sub">
+      Mọi mục luật đã thuộc, điểm kiểm tra, câu làm sai, flashcard và trang PDF đánh dấu sẽ <strong>tự động lưu riêng theo tên của bạn</strong>.
+    </p>
+
+    <form id="welcomeNameForm" class="welcome-form" autocomplete="off">
+      <label for="welcomeNameInput" class="welcome-field-label">Tên học sinh / Thành viên đội</label>
+      <div class="welcome-input-wrap">
+        <input type="text" id="welcomeNameInput" class="welcome-name-input" placeholder="Nhập tên của bạn (VD: Minh Anh, Gia Huy)..." maxlength="40" />
+      </div>
+      <div id="welcomeMatchBanner" class="welcome-match-banner" hidden></div>
+
+      <div class="welcome-field-label" style="margin-top:14px;">Vai trò của bạn trong đội</div>
+      <div class="welcome-role-grid" id="welcomeRoleGrid" role="radiogroup" aria-label="Chọn vai trò trong đội">
+        <button type="button" class="welcome-role-pill is-active" data-welcome-role="drive">Drive Team</button>
+        <button type="button" class="welcome-role-pill" data-welcome-role="build">Cơ khí &amp; Điện</button>
+        <button type="button" class="welcome-role-pill" data-welcome-role="code">Lập trình &amp; Vision</button>
+        <button type="button" class="welcome-role-pill" data-welcome-role="event">Sự kiện &amp; Portfolio</button>
+      </div>
+
+      <button type="submit" class="ios-primary-btn full welcome-submit-btn" id="welcomeSubmitBtn">Bắt đầu học &amp; Lưu tiến trình →</button>
+    </form>
+
+    <div id="welcomeExistingSection" class="welcome-existing" hidden>
+      <div class="welcome-existing-title">Hoặc chạm vào tên đã lưu trên máy này để học tiếp:</div>
+      <div id="welcomeExistingList" class="welcome-existing-list"></div>
+    </div>
+
+    <div class="welcome-foot">
+      <button type="button" class="ios-text-btn" id="welcomeImportJsonBtn">Khôi phục từ file (.json)</button>
+      <button type="button" class="ios-text-btn muted" id="welcomeSkipBtn">Để sau (xem thử)</button>
     </div>
   </div>
 
