@@ -1565,6 +1565,24 @@
              </table>
            </div>`
         : "";
+      const ruleFigId = (window.FTC_RULE_FIGURES || {})[rule.id];
+      const ruleFig = ruleFigId && window.FTC_MANUAL_FIGURES ? window.FTC_MANUAL_FIGURES[ruleFigId] : null;
+      const figureHtml = ruleFig
+        ? `<div class="reader-section-label">Hình minh họa chính thức (TU13 · tr.${ruleFig.page})</div>
+           <div class="reader-figure-card">
+             <button type="button" class="hint-figure-btn reader-figure-btn" data-zoom-figure="${escapeHtml(ruleFigId)}">
+               <img src="${escapeHtml(ruleFig.src)}" alt="${escapeHtml(ruleFig.title)}" loading="lazy" />
+               <span class="hint-zoom-pill">${ICON_ZOOM_SVG} Chạm để phóng to</span>
+             </button>
+             <div class="reader-figure-meta">
+               <div>
+                 <div class="reader-figure-title">${escapeHtml(ruleFig.title)}</div>
+                 <div class="reader-figure-cap">${escapeHtml(ruleFig.caption)}</div>
+               </div>
+               <button type="button" class="ios-tint-btn sm" data-fig-open-pdf="${ruleFig.page}" data-fig-title="${escapeHtml(ruleFig.title)}">Mở PDF · tr.${ruleFig.page}</button>
+             </div>
+           </div>`
+        : "";
       const refsHtml = (rule.refs || [])
         .map((ref) => `<button type="button" class="ref-chip" data-jump-rule="${ref}">${ref}</button>`)
         .join("");
@@ -1601,6 +1619,8 @@
         }
 
         ${tableHtml}
+
+        ${figureHtml}
 
         <div class="reader-section-label">${rule.group === "guide" ? "Lưu ý thực chiến quan trọng" : "Mức phạt khi vi phạm"}</div>
         <div class="reader-penalty-box sev-${rule.severity}">
@@ -1686,6 +1706,14 @@
 
       detailEl.querySelectorAll("[data-jump-rule]").forEach((btn) => {
         btn.addEventListener("click", () => jumpToRule(btn.dataset.jumpRule));
+      });
+      detailEl.querySelectorAll("[data-zoom-figure]").forEach((btn) => {
+        btn.addEventListener("click", () => openFigureLightbox(btn.dataset.zoomFigure));
+      });
+      detailEl.querySelectorAll("[data-fig-open-pdf]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openOriginalDrawer({ page: Number(btn.dataset.figOpenPdf), title: btn.dataset.figTitle });
+        });
       });
     }
   }
@@ -1929,6 +1957,7 @@
       immediate,
       questions: prepared,
       answers: new Array(prepared.length).fill(null),
+      hintOpen: new Array(prepared.length).fill(false),
       currentIdx: 0,
       seconds: 0
     };
@@ -1959,16 +1988,149 @@
     updateProgressWidgets();
   }
 
+  const ICON_BULB_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>`;
+  const ICON_ZOOM_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`;
+
+  function getQuizHintData(q) {
+    const raw = (window.FTC_QUIZ_HINTS || {})[q.id];
+    const ruleObj = findRuleById(q.ruleId);
+    const figId = raw?.figureId || (window.FTC_RULE_FIGURES || {})[q.ruleId] || null;
+    const figure = figId && window.FTC_MANUAL_FIGURES ? window.FTC_MANUAL_FIGURES[figId] : null;
+    return {
+      hint: raw?.hint || (ruleObj ? ruleObj.summary : "Đối chiếu trực tiếp mục sách luật tương ứng trước khi chọn."),
+      quote: raw?.quote || (ruleObj ? ruleObj.verbatimEn : ""),
+      citation: raw?.citation || q.refLabel,
+      page: raw?.page || figure?.page || ruleObj?.page || 62,
+      figureId: figId,
+      figure
+    };
+  }
+
+  let lightboxActivePage = 62;
+  let lightboxActiveTitle = "BIOBUZZ Competition Manual TU13";
+
+  function openFigureLightbox(figureId, citationOverride = "") {
+    const fig = (window.FTC_MANUAL_FIGURES || {})[figureId];
+    if (!fig) return;
+    const backdrop = document.getElementById("figureLightboxBackdrop");
+    const modal = document.getElementById("figureLightboxModal");
+    const img = document.getElementById("lightboxImg");
+    const title = document.getElementById("lightboxTitle");
+    const cap = document.getElementById("lightboxCaption");
+    const foot = document.getElementById("lightboxFoot");
+    const pdfBtn = document.getElementById("lightboxOpenPdfBtn");
+    if (!backdrop || !modal || !img) return;
+
+    lightboxActivePage = fig.page;
+    lightboxActiveTitle = fig.title;
+    img.src = fig.src;
+    img.alt = fig.title;
+    if (title) title.textContent = fig.title;
+    if (cap) cap.textContent = fig.caption;
+    if (foot) {
+      foot.textContent = citationOverride
+        ? `${citationOverride} · Trích trực tiếp từ BIOBUZZ™ Competition Manual TU13`
+        : `Trang ${fig.page} / 175 · Trích trực tiếp từ BIOBUZZ™ Competition Manual TU13`;
+    }
+    if (pdfBtn) pdfBtn.textContent = `Mở PDF · tr.${fig.page}`;
+
+    backdrop.hidden = false;
+    modal.hidden = false;
+  }
+
+  function closeFigureLightbox() {
+    const backdrop = document.getElementById("figureLightboxBackdrop");
+    const modal = document.getElementById("figureLightboxModal");
+    if (backdrop) backdrop.hidden = true;
+    if (modal) modal.hidden = true;
+  }
+
+  function initFigureLightbox() {
+    document.getElementById("closeLightboxBtn")?.addEventListener("click", closeFigureLightbox);
+    document.getElementById("figureLightboxBackdrop")?.addEventListener("click", closeFigureLightbox);
+    document.getElementById("lightboxOpenPdfBtn")?.addEventListener("click", () => {
+      closeFigureLightbox();
+      openOriginalDrawer({ page: lightboxActivePage, title: lightboxActiveTitle });
+    });
+    document.addEventListener("keydown", (e) => {
+      const modal = document.getElementById("figureLightboxModal");
+      if (e.key === "Escape" && modal && !modal.hidden) {
+        closeFigureLightbox();
+      }
+    });
+  }
+
   function renderActiveQuestion() {
     if (!quizSession) return;
-    const { questions, answers, currentIdx, immediate } = quizSession;
+    const { questions, answers, hintOpen, currentIdx, immediate } = quizSession;
     const q = questions[currentIdx];
     const chosen = answers[currentIdx];
+    const hintData = getQuizHintData(q);
+    const isHintShown = Boolean(hintOpen[currentIdx]);
 
     document.getElementById("quizProgressLabel").textContent = `Câu ${currentIdx + 1} / ${questions.length}`;
     document.getElementById("quizDiffBadge").textContent = q.difficulty;
     document.getElementById("quizProgressFill").style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
     document.getElementById("quizQuestionText").textContent = q.question;
+
+    const hintMount = document.getElementById("quizHintArea");
+    if (hintMount) {
+      hintMount.innerHTML = `
+        <div class="quiz-hint-bar">
+          <button type="button" class="quiz-hint-toggle${isHintShown ? " is-open" : ""}" id="toggleQuizHintBtn" aria-expanded="${isHintShown}">
+            <span class="hint-bulb">${ICON_BULB_SVG}</span>
+            <span>${isHintShown ? "Ẩn gợi ý (Trích dẫn &amp; Hình ảnh)" : "Xem gợi ý · Trích dẫn &amp; Hình ảnh TU13"}</span>
+            <span class="hint-chevron" aria-hidden="true">${isHintShown ? "▴" : "▾"}</span>
+          </button>
+          <span class="quiz-hint-ref-pill">Nguồn: ${escapeHtml(hintData.citation)}</span>
+        </div>
+        ${
+          isHintShown
+            ? `<div class="quiz-hint-card${hintData.figure ? " has-figure" : ""}">
+                <div class="hint-col-text">
+                  <div class="hint-section-kicker">Gợi ý cách đọc luật</div>
+                  <p class="hint-cue-text">${escapeHtml(hintData.hint)}</p>
+                  ${
+                    hintData.quote
+                      ? `<div class="hint-section-kicker" style="margin-top:12px;">Trích dẫn nguyên văn TU13</div>
+                         <blockquote class="hint-quote-block">“${escapeHtml(hintData.quote)}”</blockquote>`
+                      : ""
+                  }
+                  <div class="hint-meta-actions">
+                    <span class="hint-citation-tag">${escapeHtml(hintData.citation)}</span>
+                    <button type="button" class="ios-tint-btn sm" id="hintOpenPdfBtn">Mở PDF gốc · tr.${hintData.page}</button>
+                  </div>
+                </div>
+                ${
+                  hintData.figure
+                    ? `<div class="hint-col-media">
+                        <button type="button" class="hint-figure-btn" id="hintZoomFigureBtn" aria-label="Phóng to ${escapeHtml(hintData.figure.title)}">
+                          <img src="${escapeHtml(hintData.figure.src)}" alt="${escapeHtml(hintData.figure.title)}" loading="lazy" />
+                          <span class="hint-zoom-pill">${ICON_ZOOM_SVG} Phóng to hình</span>
+                        </button>
+                        <div class="hint-figure-caption">
+                          <strong>${escapeHtml(hintData.figure.title)}</strong>
+                          <span>${escapeHtml(hintData.figure.caption)}</span>
+                        </div>
+                      </div>`
+                    : ""
+                }
+              </div>`
+            : ""
+        }
+      `;
+
+      document.getElementById("toggleQuizHintBtn")?.addEventListener("click", () => {
+        quizSession.hintOpen[currentIdx] = !quizSession.hintOpen[currentIdx];
+        renderActiveQuestion();
+      });
+      document.getElementById("hintOpenPdfBtn")?.addEventListener("click", () => {
+        openOriginalDrawer({ page: hintData.page, ruleId: q.ruleId, title: `Gợi ý · ${hintData.citation}` });
+      });
+      document.getElementById("hintZoomFigureBtn")?.addEventListener("click", () => {
+        if (hintData.figureId) openFigureLightbox(hintData.figureId, hintData.citation);
+      });
+    }
 
     const letters = ["A", "B", "C", "D"];
     const optsMount = document.getElementById("quizOptionsList");
@@ -2005,21 +2167,43 @@
     if (locked) {
       const isRight = chosen === q.correctIndex;
       const ruleObj = findRuleById(q.ruleId);
+      const showInlineMedia = !isHintShown && Boolean(hintData.figure);
       fb.hidden = false;
       fb.className = `ios-quiz-feedback ${isRight ? "is-correct" : "is-wrong"}`;
       fb.innerHTML = `
-        <strong>${isRight ? "Chính xác" : "Chưa đúng — đã tự lưu vào mục Ôn lại câu sai"}</strong>
+        <strong>${isRight ? "Chính xác!" : "Chưa đúng — đã tự lưu vào mục Ôn lại câu sai"}</strong>
         <p style="margin-top:6px;">${escapeHtml(q.explanation)}</p>
-        <div style="font-family:var(--font-mono);font-size:0.78rem;margin-top:6px;color:var(--label-secondary);">${escapeHtml(q.refLabel)}</div>
+        ${
+          !isHintShown && hintData.quote
+            ? `<blockquote class="hint-quote-block compact">“${escapeHtml(hintData.quote)}”</blockquote>`
+            : ""
+        }
+        ${
+          showInlineMedia
+            ? `<div class="fb-figure-strip">
+                <button type="button" class="fb-figure-thumb-btn" id="fbZoomFigBtn">
+                  <img src="${escapeHtml(hintData.figure.src)}" alt="${escapeHtml(hintData.figure.title)}" loading="lazy" />
+                  <span class="fb-figure-meta">
+                    <strong>${escapeHtml(hintData.figure.title)}</strong>
+                    <span>Chạm để phóng to hình minh họa gốc TU13 (tr.${hintData.figure.page})</span>
+                  </span>
+                </button>
+              </div>`
+            : ""
+        }
+        <div style="font-family:var(--font-mono);font-size:0.78rem;margin-top:8px;color:var(--label-secondary);">${escapeHtml(q.refLabel)}</div>
         <div class="quiz-feedback-actions">
-          ${ruleObj ? `<button type="button" class="ios-tint-btn sm" id="fbOrigBtn">Xem PDF · tr.${ruleObj.page}</button>` : ""}
-          <button type="button" class="ref-chip" id="fbJumpRuleBtn">Bài giảng ${escapeHtml(q.ruleId)}</button>
+          ${hintData.figureId ? `<button type="button" class="ios-secondary-btn sm" id="fbOpenLightboxBtn">${ICON_ZOOM_SVG} Phóng to hình · tr.${hintData.figure.page}</button>` : ""}
+          <button type="button" class="ios-tint-btn sm" id="fbOrigBtn">Xem PDF · tr.${hintData.page}</button>
+          ${ruleObj ? `<button type="button" class="ref-chip" id="fbJumpRuleBtn">Bài giảng ${escapeHtml(q.ruleId)}</button>` : ""}
         </div>
       `;
       document.getElementById("fbOrigBtn")?.addEventListener("click", () => {
-        openOriginalDrawer({ page: ruleObj.page, ruleId: q.ruleId, title: `${ruleObj.id} — Đối chiếu` });
+        openOriginalDrawer({ page: hintData.page, ruleId: q.ruleId, title: `${q.ruleId} — Đối chiếu TU13` });
       });
       document.getElementById("fbJumpRuleBtn")?.addEventListener("click", () => jumpToRule(q.ruleId));
+      document.getElementById("fbZoomFigBtn")?.addEventListener("click", () => openFigureLightbox(hintData.figureId, hintData.citation));
+      document.getElementById("fbOpenLightboxBtn")?.addEventListener("click", () => openFigureLightbox(hintData.figureId, hintData.citation));
     } else {
       fb.hidden = true;
     }
@@ -2098,6 +2282,7 @@
         ${wrongFirst
           .map(({ q, idx, chosen, ok }) => {
             const ruleObj = findRuleById(q.ruleId);
+            const hData = getQuizHintData(q);
             return `
               <div class="review-item ${ok ? "is-correct" : "is-wrong"}">
                 <div style="display:flex;justify-content:space-between;gap:10px;">
@@ -2111,7 +2296,8 @@
                 <p style="font-size:0.86rem;color:var(--label-secondary);margin-top:6px;">${escapeHtml(q.explanation)}</p>
                 <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--label-tertiary);">${escapeHtml(q.refLabel)}</span>
-                  ${ruleObj ? `<button type="button" class="ios-tint-btn sm" style="height:28px;font-size:0.76rem;" data-rev-orig="${q.ruleId}" data-rev-page="${ruleObj.page}">PDF · tr.${ruleObj.page}</button>` : ""}
+                  ${hData.figureId ? `<button type="button" class="ios-secondary-btn sm" style="height:28px;font-size:0.76rem;gap:5px;" data-rev-fig="${hData.figureId}" data-rev-cite="${escapeHtml(hData.citation)}">${ICON_ZOOM_SVG} Hình · tr.${hData.figure.page}</button>` : ""}
+                  ${ruleObj ? `<button type="button" class="ios-tint-btn sm" style="height:28px;font-size:0.76rem;" data-rev-orig="${q.ruleId}" data-rev-page="${hData.page}">PDF · tr.${hData.page}</button>` : ""}
                   <button type="button" class="ref-chip" data-jump-rule="${q.ruleId}">Luật ${q.ruleId}</button>
                 </div>
               </div>
@@ -2137,6 +2323,9 @@
       b.addEventListener("click", () =>
         openOriginalDrawer({ page: Number(b.dataset.revPage), ruleId: b.dataset.revOrig, title: `Đối chiếu ${b.dataset.revOrig}` })
       );
+    });
+    resPanel.querySelectorAll("[data-rev-fig]").forEach((b) => {
+      b.addEventListener("click", () => openFigureLightbox(b.dataset.revFig, b.dataset.revCite));
     });
   }
 
@@ -2733,6 +2922,7 @@
     initTextScale();
     initProfileModal();
     initDrawer();
+    initFigureLightbox();
 
     window.FTC_FIELD_UI.init(jumpToRule, (page, title) => openOriginalDrawer({ page, title }));
     renderFieldReferenceTables();

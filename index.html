@@ -414,7 +414,7 @@
       <div class="ios-page-head">
         <div>
           <h1 class="ios-large-title">Kiểm tra</h1>
-          <p class="ios-subtitle">70 câu hỏi phủ đủ 16 chương TU13. Điểm thi và các câu làm sai được lưu riêng cho từng học sinh.</p>
+          <p class="ios-subtitle">70 câu hỏi phủ đủ 16 chương TU13 · Có gợi ý trích dẫn nguyên văn &amp; hình ảnh chính thức từ sách luật.</p>
         </div>
         <div class="ios-stat-pill">
           <span class="ios-stat-dot"></span>
@@ -520,6 +520,7 @@
         </div>
 
         <h2 id="quizQuestionText" class="ios-quiz-question"></h2>
+        <div id="quizHintArea" class="quiz-hint-area"></div>
         <div id="quizOptionsList" class="ios-quiz-options"></div>
 
         <div id="quizFeedbackBox" class="ios-quiz-feedback" hidden></div>
@@ -799,6 +800,25 @@
     </div>
   </div>
 
+  <!-- IN-PAGE OFFICIAL FIGURE ZOOM LIGHTBOX -->
+  <div id="figureLightboxBackdrop" class="ios-lightbox-backdrop" hidden></div>
+  <div id="figureLightboxModal" class="ios-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+    <div class="ios-lightbox-head">
+      <div class="ios-lightbox-head-text">
+        <div id="lightboxTitle" class="ios-lightbox-title">Hình minh họa TU13</div>
+        <div id="lightboxCaption" class="ios-lightbox-caption"></div>
+      </div>
+      <div class="ios-lightbox-actions">
+        <button type="button" class="ios-tint-btn sm" id="lightboxOpenPdfBtn">Mở PDF · tr.89</button>
+        <button type="button" class="ios-close-btn" id="closeLightboxBtn" aria-label="Đóng hình phóng to">✕</button>
+      </div>
+    </div>
+    <div class="ios-lightbox-body">
+      <img id="lightboxImg" src="" alt="Hình minh họa chính thức BIOBUZZ TU13" />
+    </div>
+    <div class="ios-lightbox-foot" id="lightboxFoot">Trích trực tiếp từ BIOBUZZ™ Competition Manual TU13 (2026–2027)</div>
+  </div>
+
   <!-- FLOATING BACK TO TOP -->
   <button type="button" id="backToTopBtn" class="ios-top-fab" hidden aria-label="Lên đầu trang">
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -817,6 +837,7 @@
   <script src="js/data-rules-event.js"></script>
   <script src="js/data-original-manual.js"></script>
   <script src="js/data-quiz.js"></script>
+  <script src="js/data-figures.js"></script>
   <script src="js/field-svg.js"></script>
   <script src="js/app.js"></script>
 </body>
