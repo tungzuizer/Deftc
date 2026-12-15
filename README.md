@@ -1,21 +1,19 @@
-# FTC BIOBUZZ™ 2026–2027 (TU13) — Cổng Học Luật & Kiểm Tra Đội
+# FTC BIOBUZZ™ 2026–2027 (TU13) — Cổng Học, Ôn Toàn Bộ Đề & Lưu Tiến Độ Đội
 
-Trang web tĩnh (chạy hoàn toàn không cần cài thư viện, hoạt động cả khi **offline** tại nhà thi đấu) giúp Đội trưởng/Mentor dạy luật thi đấu **2026–2027 FIRST® Tech Challenge — BIOBUZZ™ Presented by RTX (Version: TU13, 175 trang)** và kiểm tra kiến thức thành viên trong đội.
+Trang web tĩnh (chạy không cần cài thư viện, hoạt động cả khi **offline** tại nhà thi đấu) giúp học sinh tự học, ôn toàn bộ sách luật **2026–2027 FIRST® Tech Challenge — BIOBUZZ™ Presented by RTX (Version: TU13, 175 trang)**, xem trực tiếp file PDF đề gốc không chuyển tab và lưu tiến độ từng thành viên.
 
-## Cách mở trang web
+## Tính năng chính
+- **6 Bài học tập trung phủ trọn 94 mục (Mục 1 → Mục 16):**
+  - **Bài 1:** Chi tiết Đề thi BIOBUZZ™, Kích thước sân 144", Cụm HIVE/FLOWER/AprilTags, Xếp 56 quả bóng, Bảng điểm, Quyền sở hữu FLOWER, 6 RP và Hệ thống Thẻ phạt *(Mục 8–10 · tr. 62–97)*.
+  - **Bài 2–6:** Đầy đủ toàn bộ 88 cụm điều luật thi đấu (`G101–G428`), Chế tạo Robot (`R101–R904`), Inspection (`I101–I304`), Sự kiện (`CIC, E101–E703`), Giải thưởng & Portfolio (`ADV, A201–A215`) và Giải đấu (`T201–T803, League, C301`).
+- **Xem trực tiếp File đề PDF 175 trang trong trang — KHÔNG chuyển tab:** Đã tích hợp sẵn [docs/BIOBUZZ_TU13.pdf](docs/BIOBUZZ_TU13.pdf) kèm thanh nhảy nhanh tới từng chương, đánh dấu trang cần nhớ và cửa sổ trượt xem song song ngay khi đang học/làm bài.
+- **Lưu dữ liệu từng học sinh & Theo dõi cả đội:** Tạo/chuyển đổi nhiều hồ sơ học sinh trên cùng máy (tự lưu tiến độ học, lịch sử điểm thi, câu làm sai, flashcard, checklist, dấu trang PDF), hỗ trợ **Tải / Nhập file dữ liệu (`.json`)** và **Xuất bảng theo dõi đội ra Excel (`.csv`)**.
+- **Ngân hàng 70 câu hỏi kiểm tra chuẩn TU13** (gồm chế độ **Ôn lại câu từng sai**), **24 Flashcard**, **Bản đồ sân SVG tương tác + Máy tính điểm/RP**, **Bảng tiêu chí 9 Giải thưởng BGK** và **Giáo trình dạy đội 5 buổi**.
 
-1. **Mở trực tiếp:** Nhấp đúp vào file `index.html` bằng Chrome / Edge / Firefox.
-2. **Hoặc chạy máy chủ cục bộ (local server):**
+## Cách chạy trên máy
+1. Nhấp đúp trực tiếp file `index.html`, **hoặc**
+2. Chạy máy chủ cục bộ:
    ```powershell
    python -m http.server 8765
    ```
-   Sau đó mở trình duyệt tại: `http://localhost:8765`
-3. **Chia sẻ cho cả đội:** Bạn có thể nén toàn bộ thư mục `deftc` gửi cho các bạn trong đội hoặc đẩy lên GitHub Pages / Netlify / Vercel để cả đội truy cập chung.
-
-## Cách mở thẳng đúng trang file PDF TU13 gốc
-
-Bấm nút **"Nạp PDF TU13"** ở góc trên bên phải trang web và chọn file PDF `2026-2027 FTC Competition Manual (Version: TU13)` trên máy bạn. Sau đó, bấm vào bất kỳ nút **📄 Trang XX** ở mọi điều luật, câu hỏi kiểm tra hay mục lục sẽ mở thẳng đúng số trang PDF đó (100% xử lý cục bộ trên trình duyệt, không tải file lên mạng).
-
-## Cam kết minh bạch nguồn luật
-- Mọi điều luật, kích thước, bảng điểm, ngưỡng RP, lỗi phạt, hình thẻ và lưu ý hộp cam đều trích xuất **100% từ Competition Manual Version: TU13 (175 trang)** — không bịa thêm luật ngoài sách.
-- Mọi điều luật đều gắn kèm mã luật, số trang gốc, nguyên văn tiếng Anh (TU13 Verbatim) và đường dẫn neo (`#rule-XXX`) để đối chiếu nhanh.
+   và mở `http://localhost:8765`.

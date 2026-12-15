@@ -52,30 +52,30 @@ window.FTC_FIELD_UI = (function () {
 
         <!-- ALLIANCE AREA - RED (Trái) -->
         <g class="${cls("alliance-area")}" data-zone="alliance-area">
-          <rect x="20" y="${fy + tile}" width="124" height="${tile * 4}" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5" rx="6" />
-          <text x="82" y="${fy + tile * 2.55}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#991B1B">ALLIANCE AREA</text>
-          <text x="82" y="${fy + tile * 2.55 + 16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#DC2626">ĐỎ (97" × 54")</text>
-          <text x="82" y="${fy + tile * 2.55 + 34}" text-anchor="middle" font-size="10.5" fill="#7F1D1D">5 NECTAR Đỏ chờ</text>
-          <!-- 5 Red Nectar dots -->
-          <circle cx="132" cy="${fy + tile * 2.75}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
-          <circle cx="132" cy="${fy + tile * 2.75 + 13}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
-          <circle cx="132" cy="${fy + tile * 2.75 + 26}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
-          <circle cx="121" cy="${fy + tile * 2.75 + 6}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
-          <circle cx="121" cy="${fy + tile * 2.75 + 19}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
+          <rect x="20" y="${fy + tile}" width="124" height="${tile * 4}" fill="#FEE2E2" stroke="#DC2626" stroke-width="2" rx="10" />
+          <text x="82" y="${fy + tile * 1.95}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991B1B">ALLIANCE AREA</text>
+          <text x="82" y="${fy + tile * 1.95 + 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">ĐỎ (97" × 54")</text>
+          <text x="82" y="${fy + tile * 1.95 + 34}" text-anchor="middle" font-size="10" fill="#7F1D1D">5 NECTAR Đỏ chờ</text>
+          <!-- 5 Red Nectar dots neatly centered below text -->
+          <circle cx="58" cy="${fy + tile * 3.15}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
+          <circle cx="74" cy="${fy + tile * 3.15}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
+          <circle cx="90" cy="${fy + tile * 3.15}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
+          <circle cx="106" cy="${fy + tile * 3.15}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
+          <circle cx="82" cy="${fy + tile * 3.15 + 15}" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1" />
         </g>
 
         <!-- ALLIANCE AREA - BLUE (Phải) -->
         <g class="${cls("alliance-area")}" data-zone="alliance-area">
-          <rect x="${fx + fsize + 6}" y="${fy + tile}" width="124" height="${tile * 4}" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5" rx="6" />
-          <text x="${fx + fsize + 68}" y="${fy + tile * 2.55}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">ALLIANCE AREA</text>
-          <text x="${fx + fsize + 68}" y="${fy + tile * 2.55 + 16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563EB">XANH (97" × 54")</text>
-          <text x="${fx + fsize + 68}" y="${fy + tile * 2.55 + 34}" text-anchor="middle" font-size="10.5" fill="#1E40AF">5 NECTAR Xanh chờ</text>
-          <!-- 5 Blue Nectar dots -->
-          <circle cx="${fx + fsize + 18}" cy="${fy + tile * 2.75}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
-          <circle cx="${fx + fsize + 18}" cy="${fy + tile * 2.75 + 13}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
-          <circle cx="${fx + fsize + 18}" cy="${fy + tile * 2.75 + 26}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
-          <circle cx="${fx + fsize + 29}" cy="${fy + tile * 2.75 + 6}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
-          <circle cx="${fx + fsize + 29}" cy="${fy + tile * 2.75 + 19}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
+          <rect x="${fx + fsize + 6}" y="${fy + tile}" width="124" height="${tile * 4}" fill="#DBEAFE" stroke="#2563EB" stroke-width="2" rx="10" />
+          <text x="${fx + fsize + 68}" y="${fy + tile * 1.95}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3A8A">ALLIANCE AREA</text>
+          <text x="${fx + fsize + 68}" y="${fy + tile * 1.95 + 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563EB">XANH (97" × 54")</text>
+          <text x="${fx + fsize + 68}" y="${fy + tile * 1.95 + 34}" text-anchor="middle" font-size="10" fill="#1E40AF">5 NECTAR Xanh chờ</text>
+          <!-- 5 Blue Nectar dots neatly centered below text -->
+          <circle cx="${fx + fsize + 44}" cy="${fy + tile * 3.15}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
+          <circle cx="${fx + fsize + 60}" cy="${fy + tile * 3.15}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
+          <circle cx="${fx + fsize + 76}" cy="${fy + tile * 3.15}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
+          <circle cx="${fx + fsize + 92}" cy="${fy + tile * 3.15}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
+          <circle cx="${fx + fsize + 68}" cy="${fy + tile * 3.15 + 15}" r="5.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1" />
         </g>
 
         <!-- MẶT SÂN FIELD (6x6 TILES) -->
@@ -188,8 +188,8 @@ window.FTC_FIELD_UI = (function () {
         </g>
 
         <!-- AUDIENCE LABEL -->
-        <rect x="${fx + tile * 2}" y="${fy + fsize + 14}" width="${tile * 2}" height="24" rx="5" fill="#18181B" />
-        <text x="${fx + tile * 3}" y="${fy + fsize + 30}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF" letter-spacing="0.08em">KHÁN GIẢ (AUDIENCE)</text>
+        <rect x="${fx + tile * 1.4}" y="${fy + fsize + 14}" width="${tile * 3.2}" height="24" rx="12" fill="#1C1C1E" />
+        <text x="${fx + tile * 3}" y="${fy + fsize + 30}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" letter-spacing="0.06em">KHÁN GIẢ (AUDIENCE)</text>
       </svg>
     `;
   }
@@ -205,16 +205,16 @@ window.FTC_FIELD_UI = (function () {
       .join("");
 
     detailEl.innerHTML = `
-      <div class="panel-head">
+      <div class="ios-card-head">
         <div>
           <h2>${zone.name}</h2>
-          <p class="panel-sub">${zone.section} · Trang ${zone.page}/175</p>
+          <p class="ios-card-sub">${zone.section} · Trang ${zone.page}/175</p>
         </div>
-        <button type="button" class="pdf-mini-btn" data-pdf-page="${zone.page}">📄 Trang ${zone.page}</button>
+        <button type="button" class="ios-tint-btn sm" data-pdf-page="${zone.page}" title="Mở Bản gốc TU13 ngay bên cạnh (không chuyển tab)">Bản gốc · tr.${zone.page}</button>
       </div>
       <ul class="field-detail-specs">${specsHtml}</ul>
-      <div class="orange-callout compact">
-        <span class="orange-callout-label">💡 Điểm cần nhấn mạnh khi dạy đội</span>
+      <div class="ios-callout orange">
+        <span class="ios-callout-title">Điểm cần nhấn mạnh khi dạy đội</span>
         ${zone.teachingTip}
       </div>
       <div class="rule-foot">
@@ -294,28 +294,28 @@ window.FTC_FIELD_UI = (function () {
       <div class="calc-layout">
         <div class="calc-groups">
           <div class="calc-box">
-            <h3>🤖 ROBOT (LEAVE &amp; PARK — tính SWARM RP)</h3>
+            <h3>Robot — LEAVE &amp; PARK (SWARM RP)</h3>
             ${row("LEAVE (hết AUTO)", "leaveCount", 0, 2, "3đ / Robot (tối đa 2)")}
             ${row("AUTO PARK (Loading Zone)", "autoParkCount", 0, 2, "5đ / Robot (tối đa 2)")}
             ${row("TELEOP PARK (Loading Zone)", "teleopParkCount", 0, 2, "5đ / Robot (tối đa 2)")}
           </div>
 
           <div class="calc-box">
-            <h3>🐝 HIVE (TIPS — tính POLLINATOR RP)</h3>
+            <h3>HIVE — TIPS &amp; CELL (POLLINATOR RP)</h3>
             ${row("HIVE TIP trong AUTO", "autoTips", 0, 10, "20đ / TIP")}
             ${row("HIVE TIP trong TELEOP", "teleopTips", 0, 20, "20đ / TIP")}
             ${row("Bóng còn trong CELL hướng lên", "remainingCell", 0, 20, "2đ / quả (cuối trận)")}
           </div>
 
           <div class="calc-box">
-            <h3>🌼 FLOWER &amp; GARDEN (Cuối trận)</h3>
+            <h3>FLOWER &amp; GARDEN (Cuối trận)</h3>
             ${row("Bottom NECTAR Bonus", "bottomNectarCount", 0, 4, "5đ / FLOWER (tối đa 4 hoa)")}
             ${row("Bóng trong FLOWER sở hữu", "ownedFlowerBalls", 0, 40, "2đ / quả (POLLEN & NECTAR)")}
             ${row("Bóng trong GARDEN mình", "gardenBalls", 0, 20, "1đ / quả (bất kể màu)")}
           </div>
 
           <div class="calc-box">
-            <h3>🚩 Điểm thưởng từ Lỗi đối thủ (Table 10-4)</h3>
+            <h3>Điểm thưởng từ lỗi đối thủ (Table 10-4)</h3>
             ${row("Đối thủ phạm MINOR FOUL", "oppMinorFouls", 0, 20, "+5đ / lỗi")}
             ${row("Đối thủ phạm MAJOR FOUL", "oppMajorFouls", 0, 15, "+20đ / lỗi")}
           </div>

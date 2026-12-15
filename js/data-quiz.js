@@ -1,5 +1,5 @@
 // ============================================================================
-// NGÂN HÀNG CÂU HỎI KIỂM TRA (45 CÂU), FLASHCARD, GIÁO TRÌNH & CHECKLIST
+// NGÂN HÀNG CÂU HỎI KIỂM TRA (70 CÂU), FLASHCARD, GIÁO TRÌNH & CHECKLIST
 // 100% ĐỐI CHIẾU TRỰC TIẾP VỚI BIOBUZZ™ COMPETITION MANUAL TU13 — KHÔNG BỊA LUẬT
 // ============================================================================
 
@@ -665,7 +665,7 @@ window.FTC_QUIZ_BANK = [
       "Được đặt pin lên máy sưởi nhẹ để tăng hiệu suất xả trước trận."
     ],
     answer: 0,
-    ruleId: "E511",
+    ruleId: "E504",
     refLabel: "Rule E511 (tr. 40) & Rule E510 (tr. 39)",
     explanation: "E511 (tr. 40): Cấm dùng bộ sạc > 3A dòng trung bình mỗi kênh và TUYỆT ĐỐI không dùng kẹp cá sấu! E510 (tr. 39) cấm làm nóng pin hay làm lạnh cầu chì/tản nhiệt để trục lợi."
   },
@@ -697,7 +697,7 @@ window.FTC_QUIZ_BANK = [
       "Cắm laptop lập trình vào Robot và dùng thước dây đo chiều cao HIVE / FLOWER."
     ],
     answer: 0,
-    ruleId: "T405",
+    ruleId: "T401",
     refLabel: "Rule T405 & Orange Box (tr. 151)",
     explanation: "T405 (tr. 151) liệt kê cực rõ: ĐƯỢC bật nguồn, INIT, duỗi cơ cấu, cầm bóng, cắm laptop, bưng Robot bằng tay và đo đạc; nhưng CẤM (I) lái CHASSIS chạy tự hành/TeleOp trên sân, (J) LAUNCH bóng, và (K) luyện tập lặp lại. Vi phạm bị Verbal Warning → tái phạm bị YELLOW CARD!"
   },
@@ -732,27 +732,454 @@ window.FTC_QUIZ_BANK = [
     ruleId: "ADV",
     refLabel: "Table 4-1 (tr. 28) & Table 4-2 (tr. 29)",
     explanation: "Theo Table 4-1 (tr. 28) & Table 4-2 (tr. 29): Inspire 1st = 60đ (2nd = 30đ, 3rd = 15đ), Vô địch Playoff = 40đ (Á quân = 20đ), các giải BGK khác 1st = 12đ. Khi bằng tổng điểm Advancement, tiêu chí phụ #2 xét Điểm Giải thưởng BGK trước cả Điểm Playoff (#3)!"
+  },
+  // ======================== BỔ SUNG BAO PHỦ TOÀN BỘ ĐỀ (Q46 – Q60) ========================
+  {
+    id: "Q46",
+    topic: "event_awards",
+    difficulty: "Cơ bản",
+    question: "Theo Mục 1.7.1 & 1.7.3, nếu có mâu thuẫn giữa nội dung Hộp màu cam (Orange Box) và lời Điều luật, hoặc giữa đơn vị inch và cm, cái nào có giá trị pháp lý cao hơn?",
+    options: [
+      "Lời Điều luật luôn ưu tiên hơn Hộp màu cam, và đơn vị hệ Anh (inch, ft, lb) luôn ưu tiên hơn đơn vị hệ mét (cm, m, kg) trong ngoặc.",
+      "Hộp màu cam luôn bổ sung và thay thế lời Điều luật gốc.",
+      "Đội ngoài Bắc Mỹ được ưu tiên áp dụng đơn vị hệ mét (cm, kg).",
+      "Phản hồi trên diễn đàn Q&A luôn có giá trị cao hơn bản PDF sách luật."
+    ],
+    answer: 0,
+    ruleId: "CIC",
+    refLabel: "Section 1.7.1–1.7.4 (tr. 17–19)",
+    explanation: "Mục 1.7.1 (tr. 18): Hộp cam KHÔNG mang trọng lượng pháp lý thay thế điều luật nếu có mâu thuẫn; đơn vị hệ Anh (imperial) luôn là chuẩn cuối cùng. Mục 1.7.4 (tr. 19): Q&A không thay thế văn bản sách luật!"
+  },
+  {
+    id: "Q47",
+    topic: "event_awards",
+    difficulty: "Thực chiến",
+    question: "Một bản Team Update mới được FIRST phát hành vào thứ Năm, nhưng SAU buổi họp Driver's Meeting của giải đấu cuối tuần đó. Bản Team Update này có áp dụng cho giải đó không?",
+    options: [
+      "KHÔNG! Các Team Update công bố SAU buổi Driver's Meeting của một giải đấu sẽ không áp dụng cho giải đó.",
+      "CÓ, áp dụng ngay lập tức kể từ vòng Playoff.",
+      "CÓ, nếu có hơn 50% đội đồng ý.",
+      "Tùy Head REFEREE chọn áp dụng một phần."
+    ],
+    answer: 0,
+    ruleId: "CIC",
+    refLabel: "Section 1.7.3 Team Updates (tr. 19)",
+    explanation: "Mục 1.7.3 (tr. 19) ghi rõ: 'Team Updates that are published after the driver's meeting at an event will not apply to that event.'"
+  },
+  {
+    id: "Q48",
+    topic: "event_awards",
+    difficulty: "Cơ bản",
+    question: "Theo luật I102, hạn chót để người lớn của đội làm thủ tục Check-in tại Pit Administration là khi nào, và có điều kiện gì đi kèm?",
+    options: [
+      "Chậm nhất 45 phút trước giờ dự kiến bắt đầu Qualification MATCHES, và PHẢI có ít nhất 1 STUDENT của đội có mặt tại địa điểm thi đấu.",
+      "Chậm nhất 15 phút trước Qualification MATCHES, chỉ cần Mentor có mặt.",
+      "Bất kỳ lúc nào trước trận Vòng loại đầu tiên của riêng đội mình.",
+      "Phải có mặt đủ 100% thành viên trong roster mới được Check-in."
+    ],
+    answer: 0,
+    ruleId: "I102",
+    refLabel: "Rule I102 (tr. 22)",
+    explanation: "I102 (tr. 22): Người lớn của đội phải check-in chậm nhất 45 phút trước giờ bắt đầu Qualification MATCHES (trừ khi Event Director đồng ý khác) VÀ ít nhất 1 STUDENT phải đã có mặt tại nhà thi đấu."
+  },
+  {
+    id: "Q49",
+    topic: "event_awards",
+    difficulty: "Thực chiến",
+    question: "Trong Lễ Khai mạc hoặc Lễ Bế mạc (ngoài các trận Playoff), quy định E701–E702 đối với khu vực Pit là gì?",
+    options: [
+      "Cấm dùng máy công cụ/dụng cụ ồn (búa, cưa) hay la hét; TỐI ĐA 5 thành viên được ở lại Pit và PHẢI có ít nhất 1 đại diện ngồi xem lễ.",
+      "Cả đội đều phải đóng cửa Pit rời đi hết, không ai được ở lại Pit.",
+      "Được dùng máy khoan nhẹ miễn không bật nhạc to.",
+      "Tối đa 2 người ở lại Pit, không bắt buộc có người ngồi xem lễ."
+    ],
+    answer: 0,
+    ruleId: "E504",
+    refLabel: "Rules E701 & E702 (tr. 41)",
+    explanation: "E701–E702 (tr. 41): Trong lễ ngoài Playoff, không dùng máy công cụ, dụng cụ tay gây ồn hoặc nói lớn làm ảnh hưởng lễ; tối đa 5 thành viên ở Pit và ít nhất 1 đại diện theo dõi lễ để truyền đạt thông tin quan trọng cho đội."
+  },
+  {
+    id: "Q50",
+    topic: "event_awards",
+    difficulty: "Thực chiến",
+    question: "Trong 8 giải Team Judged Awards chính (Mục 6.3), NHỮNG giải thưởng nào BẮT BUỘC phải nộp Team PORTFOLIO mới đủ điều kiện xét giải?",
+    options: [
+      "Inspire Award, Think Award và Control Award (3 giải này bắt buộc PORTFOLIO; Connect, Reach, Sustain, Innovate, Design không bắt buộc).",
+      "Tất cả 8 giải thưởng đều bắt buộc phải nộp PORTFOLIO.",
+      "Chỉ duy nhất Think Award và Inspire Award bắt buộc PORTFOLIO.",
+      "Chỉ 3 giải nhóm MCI (Design, Control, Innovate) bắt buộc PORTFOLIO."
+    ],
+    answer: 0,
+    ruleId: "A201",
+    refLabel: "Section 6.3 Tables 6-2 to 6-9 (tr. 53–57)",
+    explanation: "Theo Mục 6.3 (tr. 53–57): PORTFOLIO là tiêu chí BẮT BUỘC (Required) của đúng 3 giải: Inspire Award (Table 6-2), Think Award (Table 6-3) và Control Award (Table 6-8). 5 giải Connect, Reach, Sustain, Innovate và Design ghi rõ 'A PORTFOLIO is not required for this award'."
+  },
+  {
+    id: "Q51",
+    topic: "scoring",
+    difficulty: "Thực chiến",
+    question: "Hệ thống AprilTags trên cụm HIVE mùa BIOBUZZ dùng họ tag nào và dãy số ID nào được gắn dưới CELL Đỏ phía khán giả (Red Audience) và CELL Xanh phía khán giả (Blue Audience)?",
+    options: [
+      "Họ 36h11 (3.25 in. vuông): Red Audience = ID 34, 35, 36, 37 · Blue Audience = ID 38, 39, 40, 41.",
+      "Họ 36h11 (4 in. vuông): Red Audience = ID 1, 2, 3, 4 · Blue Audience = ID 5, 6, 7, 8.",
+      "Họ 16h5: Red Audience = ID 30–33 · Blue Audience = ID 42–45.",
+      "Họ 36h11: Red Audience = ID 30, 31, 32, 33 · Blue Audience = ID 42, 43, 44, 45."
+    ],
+    answer: 0,
+    ruleId: "R702",
+    refLabel: "Section 9.9 & Figure 9-17 (tr. 74–77)",
+    explanation: "Theo Mục 9.9 & Hình 9-17 (tr. 76–77): AprilTags 36h11 cỡ 3.25 in. vuông dán mặt dưới các CELL: Đỏ xa khán giả = 30–33; Đỏ phía khán giả = 34–37; Xanh phía khán giả = 38–41; Xanh xa khán giả = 42–45."
+  },
+  {
+    id: "Q52",
+    topic: "scoring",
+    difficulty: "Thực chiến",
+    question: "Trước khi trận đấu bắt đầu, 3 quả NECTAR Đỏ và 3 quả NECTAR Xanh được đặt trong CELL nào của HIVE?",
+    options: [
+      "Trong CELL hướng LÊN (upward-facing) của màu tương ứng — mẹo nhớ: CELL hướng về phía một FLOWER sẽ chúc xuống, CELL còn lại hướng lên!",
+      "Đặt toàn bộ trong CELL chúc xuống.",
+      "Cả 2 CELL của mỗi HIVE đều đặt sẵn 3 quả NECTAR.",
+      "Không đặt NECTAR trên HIVE, cả 8 quả NECTAR đều để ở ALLIANCE AREA."
+    ],
+    answer: 0,
+    ruleId: "G417",
+    refLabel: "Section 10.3.1 & Figure 10-2 (tr. 83–84)",
+    explanation: "Mục 10.3.1 (tr. 83–84): 3 NECTAR đặt trong mỗi CELL hướng lên cùng màu (6 quả) và 5 NECTAR ở mỗi ALLIANCE AREA cùng màu (10 quả). Mẹo nhớ trong sách luật: CELL hướng về phía FLOWER luôn chúc xuống."
+  },
+  {
+    id: "Q53",
+    topic: "drive",
+    difficulty: "Thực chiến",
+    question: "Nếu một Liên minh thấy thứ tự đặt Robot trước trận ảnh hưởng tới chiến thuật AUTO và báo với Head REFEREE trước khi setup, thứ tự đặt luân phiên theo Mục 10.3.4 là gì?",
+    options: [
+      "1. Robot Đỏ đầu tiên → 2. Robot Xanh đầu tiên → 3. Robot Đỏ thứ hai → 4. Robot Xanh thứ hai.",
+      "1. Cả 2 Robot Đỏ đặt xong trước → 2. Cả 2 Robot Xanh đặt sau.",
+      "1. Robot Xanh đầu tiên → 2. Robot Đỏ đầu tiên → 3. Robot Xanh thứ hai → 4. Robot Đỏ thứ hai.",
+      "Bốc thăm tung đồng xu trước mỗi trận."
+    ],
+    answer: 0,
+    ruleId: "G304",
+    refLabel: "Section 10.3.4 ROBOTS (tr. 85)",
+    explanation: "Mục 10.3.4 (tr. 85): Nếu một trong hai liên minh báo Head Ref trước khi setup, thứ tự đặt luân phiên cố định là: (1) 1st Red → (2) 1st Blue → (3) 2nd Red → (4) 2nd Blue. Ở Vòng loại, Red 1 / Blue 1 đặt trước; ở Playoff, Đội trưởng Liên minh chọn."
+  },
+  {
+    id: "Q54",
+    topic: "drive",
+    difficulty: "Thực chiến",
+    question: "Trong trận đấu, Robot Đỏ vô tình bắn trượt HIVE làm 1 quả POLLEN bay văng ra khỏi sân. Trọng tài sẽ xử lý tình huống này theo G405 như thế nào?",
+    options: [
+      "KHÔNG phạt lỗi G405 (vì bóng bay ra ngoài trong nỗ lực ghi điểm, không phải cố tình đẩy văng); FIELD STAFF sẽ đưa quả POLLEN đó trở lại sân ở vị trí thuận tiện gần nhất.",
+      "Phạt ngay 1 MAJOR FOUL (+20 điểm cho Xanh) vì mọi quả bóng ra khỏi sân đều phạm G405.",
+      "Phạt 1 MINOR FOUL (+5 điểm) và Human Player Đỏ tự nhặt ném lại vào sân.",
+      "Cho dừng trận đấu để đặt lại bóng vào vị trí cũ."
+    ],
+    answer: 0,
+    ruleId: "G405",
+    refLabel: "Rule G405 (tr. 107) & Section 10.8.2 (tr. 97)",
+    explanation: "Hộp cam G405 (tr. 107): Bóng bay ra khỏi sân trong nỗ lực ghi điểm, khi chặn cú bắn, hoặc do va chạm Robot-với-Robot KHÔNG phải cố tình đẩy ra (deliberate ejection) nên KHÔNG bị phạt! Theo Sec 10.8.2 (tr. 97), FIELD STAFF sẽ thả POLLEN lại sân sớm nhất có thể."
+  },
+  {
+    id: "Q55",
+    topic: "fouls",
+    difficulty: "Thực chiến",
+    question: "Một Liên minh dồn 10 quả POLLEN vào góc GARDEN của họ rồi đứng chắn không cho Robot đối thủ tiếp cận. Hành động này vi phạm luật nào?",
+    options: [
+      "Vi phạm G411 (Do not hoard SCORING ELEMENTS — cấm ngăn đối thủ tiếp cận quá 8 SCORING ELEMENTS) → có tính STRATEGIC nên bị MAJOR FOUL (+20đ) + YELLOW CARD!",
+      "Hợp lệ hoàn toàn vì GARDEN thuộc màu Liên minh của họ.",
+      "Chỉ bị MINOR FOUL (+5đ) cho 2 quả thừa.",
+      "Hợp lệ miễn không chạm vào Robot đối thủ quá 3 giây."
+    ],
+    answer: 0,
+    ruleId: "G411",
+    refLabel: "Rule G411 & Orange Box (tr. 110)",
+    explanation: "G411 (tr. 110): Cấm 1 Liên minh ngăn đối thủ tiếp cận nhiều hơn 8 SCORING ELEMENTS. Hộp cam nêu đích danh: dồn hơn 8 bóng vào một góc sân hoặc GARDEN rồi chặn lối vào của đối thủ là hành vi STRATEGIC (MAJOR FOUL + YELLOW CARD)!"
+  },
+  {
+    id: "Q56",
+    topic: "robot",
+    difficulty: "Thực chiến",
+    question: "Theo R303 (COTS tối đa 1 bậc tự do — single DoF), linh kiện thương mại nào sau đây ĐƯỢC MIỄN TRỪ (hợp lệ dù có hơn 1 DoF)?",
+    options: [
+      "Bánh xe đa hướng (omni/mecanum), bộ dead-wheel odometry (có lò xo nhún), khớp các-đăng (U-joint), khớp cầu (rod-end) và cơ cấu cóc (ratchet).",
+      "Tay kẹp COTS có cổ tay xoay 2 trục lắp sẵn 2 servo từ nhà sản xuất.",
+      "Cụm máy bắn bóng COTS hoàn chỉnh chế tạo riêng cho mùa giải BIOBUZZ.",
+      "Hộp số chuyển số 2 tốc độ (shifting gearbox) bán sẵn."
+    ],
+    answer: 0,
+    ruleId: "R303",
+    refLabel: "Rule R303 (tr. 127–128) & Rule R301 (tr. 127)",
+    explanation: "R303 (tr. 128) liệt kê 5 nhóm ngoại lệ hợp lệ: (H) ratcheting devices, (I) omni/mecanum wheels, (J) dead-wheel odometry kits, (K) U-joints/flexible couplers, (L) ball joints/rod ends. Hộp số chuyển cấp (shifting) và tay kẹp có cổ tay xoay COTS đều BỊ CẤM!"
+  },
+  {
+    id: "Q57",
+    topic: "robot",
+    difficulty: "Thực chiến",
+    question: "Về mạch điện tự chế (CUSTOM CIRCUIT — R607) và nối đất khung Robot chống tĩnh điện (R605), điều nào sau đây ĐÚNG?",
+    options: [
+      "Custom Circuit không được xuất điện áp ổn áp vượt quá 5V (trừ khi CHỈ cấp cho LED); nối đất khung CHỈ dùng 1 trong 3 dây có điện trở hợp lệ (REV-31-1269, AndyMark am-4648a, Swyft SR-Ground-01) nối từ cổng XT30 COTS vào khung.",
+      "Có thể bắt trực tiếp dây đồng từ cực âm pin 12V vào khung nhôm Robot để chống tĩnh điện.",
+      "Custom Circuit được cấp nguồn ổn áp 9V cho cảm biến miễn dưới 1A.",
+      "Được gắn chổi quét kim loại dưới gầm nối khung Robot xuống mặt sàn TILE để xả tĩnh điện."
+    ],
+    answer: 0,
+    ruleId: "R605",
+    refLabel: "Rule R605 Table 12-6 (tr. 136–137) & Rule R607 (tr. 137)",
+    explanation: "R605 (tr. 136–137): Khung Robot tuyệt đối không làm đường dẫn dòng và không nối đất xuống sàn; chỉ được nối đất ESD bằng 3 dây điện trở hợp lệ trong Table 12-6. R607 (tr. 137): Custom Circuit không cấp điện áp ổn áp > 5V trừ khi chỉ cấp LED."
+  },
+  {
+    id: "Q58",
+    topic: "robot",
+    difficulty: "Cơ bản",
+    question: "Robot BIOBUZZ của bạn dùng 2 bánh đà (flywheels) quay tốc độ cao để bắn POLLEN và NECTAR lên HIVE. Điều này có vi phạm luật R801 (cấm thiết bị tạo luồng khí tốc độ cao) không?",
+    options: [
+      "KHÔNG vi phạm! Hộp cam R801 nêu rõ bánh đà (flywheels) hoặc con lăn quay tốc độ cao để thao tác bóng KHÔNG bị coi là thiết bị tạo luồng khí tốc độ cao.",
+      "VI PHẠM R801 vì bánh đà quay nhanh tạo gió.",
+      "Chỉ hợp lệ nếu quay dưới 2000 RPM.",
+      "Chỉ được dùng lò xo cơ khí, cấm bánh đà quay."
+    ],
+    answer: 0,
+    ruleId: "R801",
+    refLabel: "Rule R801 Orange Box (tr. 144)",
+    explanation: "Hộp cam R801 (tr. 144): 'High-speed flywheels or rollers used for manipulating SCORING ELEMENTS would not on their own be considered a high-speed airflow device.' R801 chỉ cấm khí nén/bơm/hút chân không và quạt thổi bóng!"
+  },
+  {
+    id: "Q59",
+    topic: "fouls",
+    difficulty: "Thực chiến",
+    question: "Nếu đội bạn bị xếp lịch thi đấu 2 trận nối tiếp nhau (back-to-back MATCHES), luật T406 bảo đảm thời gian nghỉ tối thiểu giữa 2 trận là bao nhiêu (và đội có được xin hội ý/timeout không)?",
+    options: [
+      "KHÔNG có quyền xin timeout; thời gian nghỉ tối thiểu cho trận nối tiếp là 5 phút ở Vòng loại và 8 phút ở Playoff (tính từ khi kết quả trận trước hiển thị).",
+      "Mỗi đội có 1 lần timeout 5 phút ở Vòng Playoff.",
+      "Nghỉ tối thiểu 3 phút ở Vòng loại và 5 phút ở Playoff.",
+      "Nghỉ tối thiểu 10 phút cho mọi trận đấu."
+    ],
+    answer: 0,
+    ruleId: "T401",
+    refLabel: "Rule T406 (tr. 151–152)",
+    explanation: "T406 (tr. 151–152): FTC không có team timeouts, nhưng hệ thống EMS tự động đảm bảo tối thiểu 5 phút nghỉ giữa 2 trận nối tiếp ở Vòng loại và tối thiểu 8 phút ở Playoff (tính từ lúc đăng kết quả trận trước)."
+  },
+  {
+    id: "Q60",
+    topic: "event_awards",
+    difficulty: "Khó / Bẫy luật",
+    question: "Tại FIRST Championship (Mục 15.3 — Liên minh 3 Robot), nếu một trận Playoff phải ĐẤU LẠI (Replay do ARENA FAULT) so với phải ĐẤU THÊM do HÒA (Tie), quy định chọn 2 trong 3 Robot theo C301 khác nhau thế nào?",
+    options: [
+      "Replay do ARENA FAULT PHẢI dùng đúng 2 Robot của trận gốc (trừ khi Arena Fault làm 1 Robot hỏng không chạy được); còn trận đấu thêm do HÒA (Tie) được tự do chọn bất kỳ 2 trong 3 Robot!",
+      "Cả Replay lẫn trận đánh thêm do Hòa đều bắt buộc giữ nguyên 2 Robot cũ.",
+      "Cả Replay lẫn trận đánh thêm do Hòa đều được tùy ý đổi sang Robot thứ 3.",
+      "Ở FIRST Championship cả 3 Robot cùng thi đấu trên sân một lúc (3 vs 3)."
+    ],
+    answer: 0,
+    ruleId: "C301",
+    refLabel: "Section 15.3 & Rule C301 (tr. 170)",
+    explanation: "C301 (tr. 170): Khi đấu lại (Replay) do ARENA FAULT, phải giữ đúng 2 Robot như trận gốc (ngoại lệ duy nhất: Head Ref xác nhận Arena Fault làm 1 Robot hỏng không vận hành được). Ngược lại, nếu đấu thêm trận do HÒA thì Liên minh được quyền chọn bất kỳ 2 trong 3 Robot!"
+  },
+  // ======================== CHI TIẾT ĐỀ THI BIOBUZZ (MỤC 8–10 · Q61–Q70) ========================
+  {
+    id: "Q61",
+    topic: "scoring",
+    difficulty: "Thực chiến",
+    question: "Theo Mục 9.6.2 & 9.7 (tr. 70–73), kích thước chuẩn của miệng CELL trên HIVE và miệng thả phía trên của mỗi FLOWER là bao nhiêu?",
+    options: [
+      "Miệng CELL rộng ~20 × cao 14 × sâu 12 in. (đáy miệng cao 53.5\", đỉnh cao 65.6\"); miệng trên FLOWER đường kính ~4 in. ở độ cao ~21.5 in.",
+      "Miệng CELL rộng ~14 × cao 10 × sâu 10 in. (cao 36\"); miệng trên FLOWER đường kính ~6 in. ở độ cao ~18 in.",
+      "Miệng CELL rộng ~24 × cao 18 × sâu 14 in. (cao 48\"); miệng trên FLOWER đường kính ~3 in. ở độ cao ~29 in.",
+      "Miệng CELL rộng ~18 × cao 12 × sâu 12 in. (cao 40\"); miệng trên FLOWER đường kính ~5 in. ở độ cao ~15 in."
+    ],
+    answer: 0,
+    ruleId: "SEC9-HIVE",
+    refLabel: "Section 9.6.2 & Section 9.7 (tr. 70–73)",
+    explanation: "Mục 9.6.2 (tr. 70–72): Miệng CELL ~20 × 14 × 12 in., đáy miệng cao 53.5 in., đỉnh cao 65.6 in. Mục 9.7 (tr. 72–73): Miệng trên FLOWER đường kính ~4 in. (10.15 cm) ở độ cao ~21.5 in. (54.6 cm) kèm tấm chắn lưng 1.25 in."
+  },
+  {
+    id: "Q62",
+    topic: "scoring",
+    difficulty: "Khó / Bẫy luật",
+    question: "Ở giây cuối của AUTO (2:00), Robot bắn 1 quả POLLEN vào HIVE; trong thời gian 8 giây chuyển tiếp (trước khi TELEOP bắt đầu), HIVE xoay hết hành trình và bộ giảm chấn (damper) chạm vào khung. Cú HIVE TIP này được chấm thế nào theo Mục 10.5.B & 10.5.1?",
+    options: [
+      "Được chấm là 1 AUTO HIVE TIP (+20 điểm AUTO), vì cú TIP hoàn tất (đổi trạng thái ổn định & damper chạm khung) TRƯỚC khi TELEOP bắt đầu!",
+      "Không tính điểm vì HIVE chỉ chạm khung sau khi còi hết AUTO đã kêu.",
+      "Chỉ được tính là TELEOP HIVE TIP (+20 điểm TELEOP).",
+      "Bị phạt MINOR FOUL vì bóng chuyển động trong 8 giây chuyển tiếp."
+    ],
+    answer: 0,
+    ruleId: "SEC10-SCORE",
+    refLabel: "Section 10.5.B & Section 10.5.1 (tr. 86–87)",
+    explanation: "Mục 10.5.B (tr. 86) & Mục 10.5.1 (tr. 87): Một HIVE TIP được tính khi HIVE xoay từ trạng thái ổn định này sang trạng thái kia VÀ bộ giảm chấn (damper) chạm khung. Nếu cú TIP hoàn tất TRƯỚC khi TELEOP bắt đầu (kể cả trong 8 giây chuyển tiếp!) thì vẫn tính là điểm AUTO!"
+  },
+  {
+    id: "Q63",
+    topic: "scoring",
+    difficulty: "Cơ bản",
+    question: "Cuối trận đấu BIOBUZZ (sau khi mọi vật đã ngừng chuyển động), mỗi quả bóng còn nằm trong CELL hướng lên của HIVE được bao nhiêu điểm, và nếu màn hình bảng điểm trực tiếp cập nhật chậm/nhầm tạm thời thì có phải ARENA FAULT không?",
+    options: [
+      "2 điểm/quả (tính cho cả POLLEN và NECTAR); sai lệch hoặc trễ tạm thời của bảng điểm trực tiếp KHÔNG PHẢI ARENA FAULT.",
+      "5 điểm/quả (chỉ tính NECTAR); bảng điểm nhảy chậm là ARENA FAULT được đấu lại.",
+      "1 điểm/quả (chỉ tính POLLEN); không phải ARENA FAULT.",
+      "0 điểm (chỉ khi HIVE lật mới có điểm)."
+    ],
+    answer: 0,
+    ruleId: "SEC10-SCORE",
+    refLabel: "Section 10.5 (tr. 86) & Table 10-2 (tr. 91)",
+    explanation: "Table 10-2 (tr. 91): Mỗi POLLEN hoặc NECTAR còn lại trong CELL hướng lên cuối trận được +2 điểm. Mục 10.5 (tr. 86): Bảng điểm trực tiếp nhập tay bởi tình nguyện viên nên trễ/sai tạm thời KHÔNG bao giờ là ARENA FAULT."
+  },
+  {
+    id: "Q64",
+    topic: "scoring",
+    difficulty: "Cơ bản",
+    question: "Theo Mục 9.1–9.5 (tr. 63–68), sách luật phân biệt thuật ngữ 'Zone' và 'Area' như thế nào, và nhìn từ phía khán giả (Audience) thì ALLIANCE AREA Đỏ nằm bên nào?",
+    options: [
+      "'Zone' là vùng BÊN TRONG mặt sân FIELD (như LOADING ZONE), 'Area' là khu vực BÊN NGOÀI sân (như ALLIANCE AREA); nhìn từ phía khán giả, ĐỎ luôn ở bên TRÁI và XANH bên PHẢI.",
+      "'Zone' nằm ngoài sân còn 'Area' nằm trong sân; nhìn từ khán giả, XANH bên trái và ĐỎ bên phải.",
+      "Hai thuật ngữ hoàn toàn đồng nghĩa; vị trí Đỏ/Xanh thay đổi tùy từng giải đấu.",
+      "'Zone' chỉ dành cho Robot, 'Area' chỉ dành cho bóng POLLEN."
+    ],
+    answer: 0,
+    ruleId: "SEC9-FIELD",
+    refLabel: "Section 9.1 & Section 9.5 (tr. 64, 68)",
+    explanation: "Mục 9.1 (tr. 64): 'zone' chỉ không gian bên trong sân FIELD (ví dụ LOADING ZONE 23×11\"), 'area' chỉ không gian bên ngoài sân (ví dụ ALLIANCE AREA 97×54\"). Mục 9.5 (tr. 68): Nhìn từ phía khán giả, ALLIANCE AREA Đỏ luôn bên TRÁI (cột A–C), Xanh bên PHẢI (cột D–F)."
+  },
+  {
+    id: "Q65",
+    topic: "drive",
+    difficulty: "Thực chiến",
+    question: "Trước 1 trận Vòng loại, Robot của đội bạn bị hỏng đột xuất không thể đặt lên sân (hoặc bị DISABLED trước trận). Theo Mục 10.3.1 & 10.3.4 (tr. 83–85), điều gì xảy ra?",
+    options: [
+      "4 bóng Pre-load của Robot đó được đặt giữa LOADING ZONE sát thành sân; đội vẫn ĐƯỢC nhận điểm trận & RP của Liên minh nếu Robot đã pass Inspection và có ≥ 1 STUDENT DRIVE TEAM đứng trong ALLIANCE AREA.",
+      "4 bóng Pre-load bị rút khỏi sân và đội chắc chắn nhận 0 điểm, 0 RP.",
+      "Đội đồng minh được chất cả 8 bóng Pre-load lên Robot của họ.",
+      "Trận đấu bị hoãn lại 15 phút để đội sửa xong Robot."
+    ],
+    answer: 0,
+    ruleId: "SEC10-SETUP",
+    refLabel: "Section 10.3.1 & Section 10.3.4 (tr. 83, 85)",
+    explanation: "Mục 10.3.1 (tr. 83): Robot vắng mặt có 4 Pre-load đặt giữa LOADING ZONE sát thành sân. Mục 10.3.4 (tr. 85): Đội vẫn nhận điểm trận & RP nếu Robot đã pass Inspection VÀ có tối thiểu 1 STUDENT DRIVE TEAM có mặt trong ALLIANCE AREA!"
+  },
+  {
+    id: "Q66",
+    topic: "drive",
+    difficulty: "Khó / Bẫy luật",
+    question: "Sau khi còi khai cuộc AUTO đã vang lên được 10 giây, Drive Team mới phát hiện một bông FLOWER bị thiếu mất 1 quả POLLEN so với chuẩn setup. Đội có quyền yêu cầu đấu lại (Replay) vì ARENA FAULT không?",
+    options: [
+      "KHÔNG! Theo Mục 10.8.2 (tr. 97), trận đấu vô tình bắt đầu với bóng thiếu, hỏng hoặc đặt sai vị trí KHÔNG phải ARENA FAULT — Drive Team phải kiểm tra và báo FIELD STAFF TRƯỚC khi trận bắt đầu!",
+      "CÓ, đó là lỗi setup của trọng tài nên chắc chắn được đấu lại trận.",
+      "CÓ, nếu đội thua sát nút dưới 10 điểm.",
+      "FIELD STAFF sẽ tạm dừng đồng hồ để đặt bù bóng vào FLOWER."
+    ],
+    answer: 0,
+    ruleId: "SEC10-PENALTY",
+    refLabel: "Section 10.8.2 SCORING ELEMENT Logistics (tr. 97)",
+    explanation: "Mục 10.8.2 (tr. 97) cảnh báo thẳng: 'An ARENA FAULT is not called for MATCHES that accidentally begin with damaged SCORING ELEMENTS, the incorrect number of SCORING ELEMENTS, or incorrectly placed SCORING ELEMENTS.' Hãy luôn kiểm tra sân trước giờ G!"
+  },
+  {
+    id: "Q67",
+    topic: "drive",
+    difficulty: "Cơ bản",
+    question: "Trong trận đấu, nếu 1 quả POLLEN vàng và 1 quả NECTAR Đỏ cùng văng ra khỏi thành sân, nhân sự sân sẽ xử lý 2 quả này khác nhau như thế nào theo Mục 10.8.2 (tr. 97)?",
+    options: [
+      "Quả POLLEN được FIELD STAFF thả trực tiếp trở lại mặt sân ở chỗ gần nhất thuận tiện; còn quả NECTAR Đỏ được trả về cho DRIVE TEAM Đỏ để Human Player tự thả lại theo luật G427.",
+      "Cả 2 quả đều bị loại bỏ khỏi trận đấu tới hết giờ.",
+      "Cả 2 quả đều được FIELD STAFF ném trực tiếp vào CELL của HIVE.",
+      "Cả 2 quả đều trả về cho Human Player Đỏ."
+    ],
+    answer: 0,
+    ruleId: "SEC10-PENALTY",
+    refLabel: "Section 10.8.2 (tr. 97) & Rule G427 (tr. 117)",
+    explanation: "Mục 10.8.2 (tr. 97): POLLEN văng ra sân → FIELD STAFF đưa lại vào sân sớm nhất ở vị trí gần nhất an toàn; NECTAR văng ra sân → trả lại cho DRIVE TEAM của Liên minh màu đó để đưa lại vào sân qua LOADING ZONE theo Mục 11.4.6 (G427)."
+  },
+  {
+    id: "Q68",
+    topic: "fouls",
+    difficulty: "Thực chiến",
+    question: "Theo định nghĩa khung thời lượng & ý định xử phạt tại Mục 10.6 (tr. 92), mốc thời gian của MOMENTARY, CONTINUOUS và điều kiện xác định hành vi STRATEGIC là gì?",
+    options: [
+      "MOMENTARY = dưới ~3 giây; CONTINUOUS = trên ~10 giây; hành động vô tình KHÔNG là STRATEGIC trừ khi đội đã bị trọng tài nhắc cảnh cáo nhiều lần mà vẫn lặp lại.",
+      "MOMENTARY = dưới 5 giây; CONTINUOUS = trên 15 giây; mọi va chạm đều mặc định là STRATEGIC.",
+      "MOMENTARY = dưới 1 giây; CONTINUOUS = trên 3 giây; chỉ lỗi trong 30s cuối mới bị tính STRATEGIC.",
+      "MOMENTARY = 1 lần trong giải; CONTINUOUS = 2 trận liên tiếp."
+    ],
+    answer: 0,
+    ruleId: "SEC10-PENALTY",
+    refLabel: "Section 10.6 Rule Violations (tr. 92)",
+    explanation: "Mục 10.6 (tr. 92): MOMENTARY = ít hơn ~3 giây; CONTINUOUS = lâu hơn ~10 giây; REPEATED = xảy ra nhiều hơn 1 lần trong 1 trận; STRATEGIC = cố tình/liều lĩnh nhằm trục lợi (tai nạn bất ngờ KHÔNG là STRATEGIC, nhưng nếu tái diễn sau nhiều lần cảnh cáo thì sẽ bị xét STRATEGIC!)."
+  },
+  {
+    id: "Q69",
+    topic: "fouls",
+    difficulty: "Khó / Bẫy luật",
+    question: "Theo Mục 10.6.1 & Table 10-5 (tr. 93–94), khi nào các Thẻ Vàng & cảnh cáo được xóa sạch, và nếu một đội bị rút Thẻ Vàng ở khoảng GIỮA Vòng loại và Vòng Playoff thì thẻ đó áp vào đâu?",
+    options: [
+      "Thẻ Vàng & cảnh cáo G301 bị xóa sau Practice, sau Vòng loại và sau Playoff bảng (các cảnh cáo khác của Head Ref vẫn mang từ Vòng loại sang Playoff); thẻ rút giữa Vòng loại & Playoff áp vào trận Playoff ĐẦU TIÊN của cả Liên minh!",
+      "Mọi Thẻ Vàng và mọi cảnh cáo đều giữ nguyên từ Practice tới tận trận Chung kết.",
+      "Thẻ rút giữa Vòng loại và Playoff không có trận đấu nên bị hủy bỏ.",
+      "Tất cả cảnh cáo của Head Ref đều tự động xóa hết trước vòng Playoff."
+    ],
+    answer: 0,
+    ruleId: "SEC10-PENALTY",
+    refLabel: "Section 10.6.1 & Table 10-5 (tr. 93–94)",
+    explanation: "Mục 10.6.1 & Table 10-5 (tr. 93–94): YELLOW CARDS và G301 warnings bị xóa sau Practice, sau Vòng loại và sau Playoff bảng, NHƯNG các verbal warnings khác của Head Ref vẫn mang từ Vòng loại sang Playoff! Thẻ rút giữa Vòng loại và Playoff áp vào trận Playoff 1 của cả Liên minh."
+  },
+  {
+    id: "Q70",
+    topic: "robot",
+    difficulty: "Cơ bản",
+    question: "Khi thiết kế cơ cấu thu bóng (intake) và lập trình tự hành (AUTO) cho mùa BIOBUZZ, dung sai kích thước sân đấu chuẩn (Mục 9.1) và đặc tính hình học bóng POLLEN/NECTAR (Mục 9.8) là gì?",
+    options: [
+      "Sân đấu có dung sai chung ±1 inch (±2.5 cm), và bóng nhựa Gopher ResisDent™ KHÔNG tròn hoàn hảo, có sai lệch kích thước nên cơ cấu & code phải chừa dung sai.",
+      "Sân đấu chính xác tuyệt đối ±0.05 inch và mọi quả bóng đều tròn hoàn hảo 100%.",
+      "Sân đấu có dung sai ±5 inch và bóng làm bằng xốp mềm dễ rách.",
+      "Chỉ giải quốc tế mới có dung sai ±1 inch, giải khu vực chính xác tuyệt đối."
+    ],
+    answer: 0,
+    ruleId: "SEC9-HIVE",
+    refLabel: "Section 9.1 (tr. 63) & Section 9.8 (tr. 74)",
+    explanation: "Mục 9.1 (tr. 63): Mọi kích thước danh nghĩa của sân BIOBUZZ mang dung sai ±1 in. (±2.5 cm). Mục 9.8 (tr. 74): POLLEN (~2.8\") và NECTAR (~3.6\") không tròn hoàn hảo và có biến thiên kích thước — cơ khí phải thiết kế intake đàn hồi và lập trình nên dùng AprilTags / cảm biến thay vì chạy mù theo thời gian!"
   }
 ];
 
 // ============================================================================
-// FLASHCARDS ÔN TẬP NHANH CHO BUỔI HỌP ĐỘI
+// FLASHCARDS ÔN TẬP NHANH (24 THẺ PHÂN NHÓM TOÀN BỘ SÁCH LUẬT TU13)
 // ============================================================================
 window.FTC_FLASHCARDS = [
-  { front: "Thời lượng 3 giai đoạn của 1 trận BIOBUZZ?", back: "30s AUTO → 8s Chuyển tiếp (Robot đứng yên, G403) → 2:00 TELEOP.", ruleId: "G403", page: 85 },
-  { front: "Tổng số bóng & kích thước POLLEN vs. NECTAR?", back: "40 POLLEN vàng (~2.8 in. / 7.1 cm) + 8 NECTAR đỏ + 8 NECTAR xanh (~3.6 in. / 9.1 cm).", ruleId: "G407", page: 74 },
-  { front: "Số bóng tối đa 1 Robot được CONTROL cùng lúc?", back: "Tối đa 4 quả (G407). Lặp lại việc giữ ≥5 quả bị phạt STRATEGIC dù có cơ cấu tự lọc nhả ra!", ruleId: "G407", page: 108 },
-  { front: "Khi nào được bỏ NECTAR vào FLOWER & mức phạt nếu bỏ sớm?", back: "CHỈ trong 60 giây cuối (mốc 1:00 trên đồng hồ sân). Bỏ sớm → MAJOR FOUL (+20đ) MỖI QUẢ NECTAR (G410)!", ruleId: "G410", page: 110 },
-  { front: "Điểm số HIVE TIP, Bottom NECTAR, Owned FLOWER & GARDEN?", back: "HIVE TIP = 20đ · Bóng còn trong CELL = 2đ · Bottom NECTAR = 5đ · Bóng trong FLOWER sở hữu = 2đ/quả · GARDEN = 1đ/quả.", ruleId: "G417", page: 91 },
-  { front: "3 mốc Ranking Points (RP) phụ ở Vòng loại là gì?", back: "SWARM RP: LEAVE+PARK ≥ 16đ (+1 RP) · POLLINATOR 1: ≥ 4 TIPS (+1 RP) · POLLINATOR 2: ≥ 7 TIPS (+1 RP). Thắng = 3 RP, Hòa = 1 RP.", ruleId: "G304", page: 91 },
-  { front: "Kích thước xuất phát (R102) & Mở rộng tối đa (R105)?", back: "Xuất phát: 18 × 18 × 18 in. · Mở rộng tối đa: 18 × 24 × 29 in. CAO — PHẢI chặn cứng bằng cơ khí (code chặn là phạm luật!).", ruleId: "R105", page: 123 },
-  { front: "Giới hạn Motor, Servo, Khối lượng & Pin chính?", back: "Tối đa 8 Motor (R501) + 8 Servo (R502: ≤8W & ≤4A @6V) trên MỌI cấu hình. Không giới hạn cân nặng (R104). Đúng 1 Pin chính 12V NiMH (R601).", ruleId: "R503", page: 134 },
-  { front: "PINNING (G421): giới hạn mấy giây & cách reset bộ đếm?", back: "Tối đa 3 giây; quá hạn phạt MAJOR FOUL (+20đ) và CỘNG THÊM 1 MAJOR FOUL mỗi 3 giây! Reset khi tách ≥ 2 ft. (~61 cm) HƠN 3 giây.", ruleId: "G421", page: 115 },
-  { front: "Human Player mở khóa 5 NECTAR & thả vào sân thế nào?", back: "1 NECTAR / mỗi HIVE TIP màu mình, hoặc mở hết ở 1:00 cuối (G426). Thả tay không vào LOADING ZONE, bóng PHẢI chạm TILE trước (G427)!", ruleId: "G427", page: 117 },
-  { front: "DRIVE COACH được làm gì & CẤM làm gì trong trận?", back: "CẤM cầm tay cầm gamepad (G423) & CẤM chạm bóng (G424). ĐƯỢC cầm/sửa máy DS, chọn OpMode, bấm INIT / Start / Stop (Hộp cam G423).", ruleId: "G423", page: 116 },
-  { front: "Giới hạn Team PORTFOLIO (A201) & Phỏng vấn (A205–A210)?", back: "1 trang bìa + ≤ 15 trang nội dung, Letter/A4, <15MB, từ 01/01/2026, không ghi tên đầy đủ HS. Phỏng vấn ≥10p (5p không ngắt lời), 1 người lớn im lặng, CẤM ghi hình!", ruleId: "A201", page: 48 },
-  { front: "Question Box (T301) & Xem lại Video (T401)?", back: "Tối đa 2 người, ÍT NHẤT 1 STUDENT đeo thẻ Drive Team. Head Ref quyết định cuối cùng, KHÔNG BAO GIỜ xem video/ảnh dưới mọi hình thức!", ruleId: "T301", page: 149 },
-  { front: "AprilTags BIOBUZZ: họ tag, kích thước & số ID các mặt?", back: "Họ 36h11, 3.25 in. vuông dưới đáy 4 CELL: Đỏ xa khán giả = 30–33 · Đỏ khán giả = 34–37 · Xanh khán giả = 38–41 · Xanh xa khán giả = 42–45.", ruleId: "R702", page: 76 }
+  { id: "fc01", cat: "scoring", front: "Thời lượng 3 giai đoạn của 1 trận BIOBUZZ?", back: "30s AUTO → 8s Chuyển tiếp (Robot đứng yên hoàn toàn, G403) → 2:00 TELEOP.", ruleId: "G403", page: 85 },
+  { id: "fc02", cat: "scoring", front: "Tổng số bóng & kích thước POLLEN vs. NECTAR?", back: "40 POLLEN vàng (~2.8 in. / 7.1 cm) + 8 NECTAR đỏ + 8 NECTAR xanh (~3.6 in. / 9.1 cm). Tổng 56 bóng.", ruleId: "G407", page: 74 },
+  { id: "fc03", cat: "scoring", front: "Điểm số HIVE TIP, Bóng trong CELL, Bottom NECTAR, Owned FLOWER & GARDEN?", back: "HIVE TIP = 20đ · Bóng còn trong CELL = 2đ · Bottom NECTAR = 5đ · Bóng trong FLOWER sở hữu = 2đ/quả · GARDEN = 1đ/quả.", ruleId: "G417", page: 91 },
+  { id: "fc04", cat: "scoring", front: "3 mốc Ranking Points (RP) phụ ở Vòng loại là gì?", back: "SWARM RP: LEAVE+PARK ≥ 16đ (+1 RP) · POLLINATOR 1: ≥ 4 TIPS (+1 RP) · POLLINATOR 2: ≥ 7 TIPS (+1 RP). Thắng = 3 RP, Hòa = 1 RP.", ruleId: "G304", page: 91 },
+  { id: "fc05", cat: "scoring", front: "Ai SỞ HỮU FLOWER và điểm tính thế nào?", back: "Liên minh có NECTAR màu mình ở TRÊN CÙNG trong vùng ghi điểm sở hữu FLOWER → ăn 2đ cho MỌI POLLEN & NECTAR (cả 2 màu) trong FLOWER đó! NECTAR dưới cùng ăn 5đ Bottom Bonus.", ruleId: "G410", page: 88 },
+  { id: "fc06", cat: "scoring", front: "AprilTags BIOBUZZ: họ tag, kích thước & dãy ID trên 4 CELL?", back: "Họ 36h11, 3.25 in. vuông dưới đáy CELL: Đỏ xa khán giả 30–33 · Đỏ khán giả 34–37 · Xanh khán giả 38–41 · Xanh xa khán giả 42–45.", ruleId: "R702", page: 76 },
+  { id: "fc07", cat: "fouls", front: "Số bóng tối đa 1 Robot được CONTROL cùng lúc (G407)?", back: "Tối đa 4 quả (POLLEN + NECTAR). Lặp lại việc giữ ≥5 quả bị phạt STRATEGIC (MAJOR FOUL + YELLOW CARD) dù có cơ cấu tự lọc nhả ra!", ruleId: "G407", page: 108 },
+  { id: "fc08", cat: "fouls", front: "Khi nào được bỏ NECTAR vào FLOWER & mức phạt nếu bỏ sớm (G410)?", back: "CHỈ trong 60 giây cuối (mốc 1:00 trên đồng hồ sân). Bỏ sớm → MAJOR FOUL (+20đ) cho MỖI QUẢ NECTAR (vẫn tính điểm nhưng phạt nặng!).", ruleId: "G410", page: 110 },
+  { id: "fc09", cat: "fouls", front: "Luật G409 cấm hứng bóng từ HIVE quy định cụ thể thế nào?", back: "Cấm hứng hoặc làm chệch hướng bóng đổ ra từ HIVE bị TIP cho đến khi bóng chạm thứ khác ngoài Robot (tức phải chạm mặt sàn TILE trước!).", ruleId: "G409", page: 109 },
+  { id: "fc10", cat: "fouls", front: "PINNING (G421): giới hạn mấy giây & cách reset bộ đếm?", back: "Tối đa 3 giây; quá hạn phạt MAJOR FOUL (+20đ) và CỘNG THÊM 1 MAJOR FOUL mỗi 3 giây! Reset chỉ khi tách ≥ 2 ft. (~61 cm) HƠN 3 giây.", ruleId: "G421", page: 115 },
+  { id: "fc11", cat: "fouls", front: "Human Player mở khóa 5 NECTAR & thả vào sân thế nào (G426–G427)?", back: "1 NECTAR / mỗi HIVE TIP màu mình, hoặc mở hết ở 1:00 cuối. Thả tay không vào LOADING ZONE, bóng PHẢI chạm TILE trước khi chạm Robot/sân!", ruleId: "G427", page: 117 },
+  { id: "fc12", cat: "fouls", front: "DRIVE COACH được làm gì & CẤM làm gì trong trận (G423–G424)?", back: "CẤM cầm tay cầm gamepad (G423) & CẤM chạm bóng (G424). ĐƯỢC cầm/sửa máy DS, chọn OpMode, bấm INIT / Start / Stop trên app DS!", ruleId: "G423", page: 116 },
+  { id: "fc13", cat: "fouls", front: "Khác biệt giữa Thẻ Đỏ / DQ ở Vòng loại vs. Vòng Playoff?", back: "Vòng loại (T601): chỉ đội bị DQ nhận 0đ & 0 RP (đồng minh KHÔNG bị ảnh hưởng). Playoff (Sec 10.6.3 & 13.7): Thẻ Vàng/Đỏ & DQ áp lên CẢ LIÊN MINH!", ruleId: "T601", page: 155 },
+  { id: "fc14", cat: "fouls", front: "Giới hạn tích trữ bóng (Hoarding — G411) là bao nhiêu quả?", back: "Một Liên minh không được ngăn đối thủ tiếp cận nhiều hơn 8 SCORING ELEMENTS (vd: gom >8 bóng vào góc/GARDEN rồi chắn).", ruleId: "G411", page: 110 },
+  { id: "fc15", cat: "robot", front: "Kích thước xuất phát (R102) & Mở rộng tối đa (R105)?", back: "Xuất phát: 18 × 18 × 18 in. (pre-load được nhô ngoài). Mở rộng tối đa: 18 × 24 × 29 in. CAO — PHẢI chặn cứng bằng CƠ KHÍ (chỉ chặn bằng code là rớt Inspection!).", ruleId: "R105", page: 123 },
+  { id: "fc16", cat: "robot", front: "Giới hạn Motor, Servo, Khối lượng & Pin chính (R104, R502–R503, R601)?", back: "Tối đa 8 Motor (R501) + 8 Servo (R502: ≤8W & ≤4A @6V; Linear ≤1A) tính gộp MỌI cấu hình. Không giới hạn cân nặng. Đúng 1 Pin chính 12V NiMH (Table 12-4).", ruleId: "R503", page: 134 },
+  { id: "fc17", cat: "robot", front: "Tiết diện dây điện tối thiểu (AWG — Table 12-8) & luật chập dây?", back: "18 AWG: Nguồn 12V & Motor chính · 22 AWG: Servo, LED, Core Hex/TETRIX · 28 AWG: Tín hiệu ≤1A. CẤM chập nhiều dây nhỏ song song thay 1 dây lớn!", ruleId: "R609", page: 138 },
+  { id: "fc18", cat: "robot", front: "Bộ xử lý Vision lập trình được DUY NHẤT hợp lệ theo R702?", back: "CHỈ Limelight Vision Limelight 3A (LL_3A). OpenMV Cam, Luxonis OAK-1 và Limelight 3G đều BỊ CẤM! Cổng USB chỉ nhận webcam UVC 1 cảm biến (cấm stereo).", ruleId: "R702", page: 140 },
+  { id: "fc19", cat: "robot", front: "Quy chuẩn Biển số đội (ROBOT SIGN — R401–R403)?", back: "Tối thiểu 2 biển cách nhau ≥90°, nền Đỏ/Xanh đặc ≥6.5 × 2.5 in., chữ số trắng cao ~2.25 in., viền ≥0.25 in., KHÔNG xếp chồng dọc, KHÔNG dùng LED/điện!", ruleId: "R401", page: 129 },
+  { id: "fc20", cat: "robot", front: "Cài đặt Wi-Fi & Android bắt buộc trước Field Inspection (R704–R711)?", back: "Tên <số đội>-RC/-DS · Đổi mật khẩu Wi-Fi Control Hub · Tắt Bluetooth · Xóa mọi mạng Wi-Fi khác trên DS · Ngắt laptop & TẮT FTC Dashboard khi thi đấu!", ruleId: "R705", page: 143 },
+  { id: "fc21", cat: "event", front: "Giới hạn Team PORTFOLIO (A201) & 3 giải BẮT BUỘC nộp Portfolio?", back: "1 bìa (không chấm) + ≤15 trang nội dung, Letter/A4, <15MB, từ 01/01/2026, không ghi tên đầy đủ HS, dùng AI phải credit. Bắt buộc cho: Inspire, Think, Control!", ruleId: "A201", page: 48 },
+  { id: "fc22", cat: "event", front: "Quy định Phỏng vấn BGK (A205–A210)?", back: "Tối thiểu 10 phút (5 phút đầu không ngắt lời + Q&A), ≥2 STUDENT, tối đa 1 người lớn im lặng, CẤM chụp ảnh/quay phim/ghi âm!", ruleId: "A203", page: 49 },
+  { id: "fc23", cat: "event", front: "Question Box (T301) & Xem lại Video (T401)?", back: "Tối đa 2 người, ÍT NHẤT 1 STUDENT đeo thẻ Drive Team. Head Ref quyết định cuối cùng, KHÔNG BAO GIỜ xem video/ảnh dưới mọi hình thức!", ruleId: "T301", page: 149 },
+  { id: "fc24", cat: "event", front: "Sạc pin an toàn (E511), Check-in (I102) & Giờ đo sân (T405)?", back: "Sạc pin ≤3A/kênh, đầu phân cực, CẤM kẹp cá sấu · Check-in chậm nhất 45 phút trước Vòng loại (có ≥1 HS) · Giờ đo sân T405: CẤM lái CHASSIS và CẤM LAUNCH bóng!", ruleId: "E504", page: 40 }
+];
+
+// ============================================================================
+// BẢNG TIÊU CHÍ GIẢI THƯỞNG CHÍNH THỨC (SECTION 6.3 · TABLES 6-2 ĐẾN 6-10)
+// ============================================================================
+window.FTC_AWARDS_GUIDE = [
+  { name: "Inspire Award", group: "Giải danh giá nhất (60 / 30 / 15đ Advancement)", portfolio: true, page: 53, required: ["Bắt buộc nộp PORTFOLIO.", "Ứng cử viên mạnh ở ÍT NHẤT 1 giải trong cả 3 nhóm: MCI, TA và Think Award.", "Đội tích cực, hòa đồng, mọi thành viên đều đóng góp vào thành công chung.", "Chia sẻ được kinh nghiệm và kiến thức rõ ràng với BGK."] },
+  { name: "Think Award", group: "Nhóm Tài liệu (Documentation · 12 / 6 / 3đ)", portfolio: true, page: 54, required: ["Bắt buộc nộp PORTFOLIO có ít nhất 1 chủ đề kỹ thuật: bằng chứng quy trình kỹ thuật (engineering process), bài học áp dụng lên Robot, so sánh các phương án lựa chọn, và/hoặc ứng dụng Toán học vào thiết kế/lập trình."] },
+  { name: "Connect Award", group: "Nhóm Team Attributes — TA (12 / 6 / 3đ)", portfolio: false, page: 54, required: ["Trình bày kế hoạch phát triển kỹ năng thành viên gồm CẢ HAI: (A) mục tiêu học tập của đội, VÀ (B) các bước đã/sẽ làm để đạt mục tiêu đó. (Khuyến khích: kết nối chuyên gia STEM & cộng đồng kỹ sư)."] },
+  { name: "Reach Award", group: "Nhóm Team Attributes — TA (12 / 6 / 3đ)", portfolio: false, page: 55, required: ["Trình bày rõ cả 3 yếu tố kế hoạch Outreach: mục tiêu, chiến lược, và cách hoạt động đó giúp phát triển cộng đồng FIRST.", "Chứng minh tuyển mới thành công đội thi, HLV, mentor hoặc tình nguyện viên chưa từng tham gia FIRST."] },
+  { name: "Sustain Award", group: "Nhóm Team Attributes — TA (12 / 6 / 3đ)", portfolio: false, page: 55, required: ["Trình bày kế hoạch bền vững dài hạn (tài chính, kế hoạch mùa giải và/hoặc mục tiêu dài hạn).", "Giải thích cách đội đo lường, rà soát và theo dõi tiến độ các kế hoạch bền vững đó."] },
+  { name: "Innovate Award (RTX)", group: "Nhóm MCI (12 / 6 / 3đ)", portfolio: false, page: 56, required: ["Chứng minh năng lực kỹ thuật qua quá trình phát triển thiết kế.", "Thiết kế toàn Robot hoặc 1 cơ cấu có tính sáng tạo, độc đáo.", "Thiết kế sáng tạo phải ổn định, tin cậy và giúp đạt mục tiêu trận đấu trong đa số trận."] },
+  { name: "Control Award", group: "Nhóm MCI (12 / 6 / 3đ)", portfolio: true, page: 56, required: ["Bắt buộc nộp PORTFOLIO tóm tắt đủ 3 phần: linh kiện phần cứng/phần mềm điều khiển, bài toán từng hệ thống giải quyết, và chức năng của chúng (không cần in toàn bộ code).", "Sử dụng ít nhất 1 giải pháp phần cứng/phần mềm có phản hồi ngoại vi (external feedback / cảm biến) để cải thiện hiệu suất Robot."] },
+  { name: "Design Award", group: "Nhóm MCI (12 / 6 / 3đ)", portfolio: false, page: 57, required: ["Mô tả hoặc chứng minh Robot tinh gọn, hiệu quả (dễ chế tạo & vận hành) và/hoặc thực tế, dễ bảo trì.", "Xét thiết kế của TOÀN BỘ Robot hoặc quy trình chi tiết tạo ra nó — không chỉ 1 chi tiết đơn lẻ."] },
+  { name: "Compass Award", group: "Giải cá nhân tri ân Mentor (0đ Advancement · Tùy chọn)", portfolio: false, page: 58, required: ["Học sinh đề cử HLV/Mentor qua video dài 40–60 giây (tối đa 60s tính cả credit).", "Định dạng .mp4/.mov/.avi/.wmv (không nhận link streaming), nhạc có bản quyền/cho phép và ghi credit rõ ràng."] }
 ];
 
 // ============================================================================

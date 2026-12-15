@@ -2,496 +2,820 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FTC BIOBUZZ™ 2026–2027 — Cổng Học Luật & Kiểm Tra Đội (TU13)</title>
-  <meta name="description" content="Trang web học luật thi đấu FIRST Tech Challenge 2026–2027 BIOBUZZ Presented by RTX (Version TU13) kèm đường dẫn trích dẫn chính xác, bản đồ sân tương tác, máy tính điểm và bộ đề kiểm tra 45 câu." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FTC BIOBUZZ™ 2026–2027 · Học Luật &amp; Xem Đề TU13</title>
+  <meta name="description" content="Ứng dụng học, ôn toàn bộ luật FIRST Tech Challenge 2026–2027 BIOBUZZ (TU13), xem trực tiếp file đề PDF 175 trang không chuyển tab và lưu tiến độ từng học sinh." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- TOP NAVIGATION BAR -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="#rules" class="brand" id="brandHome" aria-label="FTC BIOBUZZ TU13 Rules Hub">
-        <span class="brand-hex" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
-            <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" fill="#F59E0B" stroke="#18181B" stroke-width="2.2" />
-            <polygon points="18,8 26.5,13 26.5,23 18,28 9.5,23 9.5,13" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5" />
-            <circle cx="18" cy="18" r="3.6" fill="#18181B" />
+  <!-- iOS FROSTED NAVIGATION BAR -->
+  <header class="ios-navbar">
+    <div class="ios-navbar-inner">
+      <a href="#rules" class="ios-brand" id="brandHome" aria-label="FTC BIOBUZZ TU13">
+        <span class="ios-app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <polygon points="12,2.5 20.5,7.25 20.5,16.75 12,21.5 3.5,16.75 3.5,7.25" />
+            <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
           </svg>
         </span>
-        <div class="brand-text">
-          <div class="brand-title">FTC BIOBUZZ™ <span class="version-pill">TU13</span></div>
-          <div class="brand-sub">2026–2027 Competition Manual · 100% chuẩn đề</div>
-        </div>
+        <span class="ios-brand-name">BIOBUZZ</span>
+        <span class="ios-version-tag">TU13</span>
       </a>
 
-      <nav class="main-nav" aria-label="Điều hướng chính">
+      <!-- Clean 5-Tab iOS Navigation (NO duplicate buttons!) -->
+      <nav class="ios-nav-tabs" aria-label="Điều hướng chính">
         <button type="button" class="nav-tab is-active" data-view="rules">
-          <span class="nav-icon" aria-hidden="true">📚</span>
-          <span>Học Luật</span>
+          <svg class="tab-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>Học luật</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="original">
+          <svg class="tab-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          <span>File đề</span>
         </button>
         <button type="button" class="nav-tab" data-view="field">
-          <span class="nav-icon" aria-hidden="true">🗺️</span>
-          <span>Sân &amp; Tính điểm</span>
+          <svg class="tab-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="12" y1="3" x2="12" y2="21" />
+          </svg>
+          <span>Sân &amp; Điểm</span>
         </button>
         <button type="button" class="nav-tab" data-view="quiz">
-          <span class="nav-icon" aria-hidden="true">📝</span>
+          <svg class="tab-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
           <span>Kiểm tra</span>
-          <span class="nav-badge" id="navQuizCount">45</span>
+          <span class="nav-count tabular" id="navQuizCount">70</span>
         </button>
         <button type="button" class="nav-tab" data-view="teach">
-          <span class="nav-icon" aria-hidden="true">🎓</span>
-          <span>Dạy đội &amp; Checklist</span>
-        </button>
-        <button type="button" class="nav-tab" data-view="sources">
-          <span class="nav-icon" aria-hidden="true">🔗</span>
-          <span>Nguồn &amp; Mục lục</span>
+          <svg class="tab-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <line x1="6" y1="10" x2="14" y2="10" />
+            <line x1="6" y1="14" x2="11" y2="14" />
+          </svg>
+          <span>Ôn nhanh</span>
         </button>
       </nav>
 
-      <div class="topbar-actions">
-        <label class="pdf-attach-btn" id="pdfAttachLabel" title="Chọn file PDF BIOBUZZ TU13 trên máy để mở thẳng đúng số trang khi bấm vào bất kỳ luật nào">
-          <input type="file" id="pdfFileInput" accept="application/pdf" hidden />
-          <span class="pdf-dot" id="pdfDot"></span>
-          <span id="pdfStatusText">Nạp PDF TU13</span>
-        </label>
-        <div class="mastery-pill" title="Tiến độ các điều luật đã đánh dấu nắm vững">
-          <span class="mastery-label">Đã học</span>
-          <strong class="tabular" id="masteryCounter">0/0</strong>
-        </div>
+      <!-- Minimal Right Actions: Text size + Student Profile & Data Save -->
+      <div class="ios-navbar-actions">
+        <button type="button" class="ios-icon-btn" id="textScaleBtn" title="Chuyển cỡ chữ lớn / vừa" aria-label="Chuyển cỡ chữ">Aa</button>
+        <button type="button" class="ios-profile-btn" id="openProfileModalBtn" title="Hồ sơ học sinh & Lưu / Sao lưu dữ liệu học tập">
+          <span class="ios-avatar" id="navProfileAvatar">H</span>
+          <span class="ios-profile-name" id="navProfileName">Hồ sơ</span>
+        </button>
+        <input type="file" id="pdfFileInput" accept="application/pdf" hidden />
+        <input type="file" id="importDataInput" accept="application/json,.json" multiple hidden />
       </div>
     </div>
   </header>
 
-  <!-- ZERO-HALLUCINATION SOURCE STRIP -->
-  <div class="source-strip">
-    <div class="source-strip-inner">
-      <div class="source-strip-left">
-        <span class="verified-chip">✓ CHUẨN SÁCH LUẬT TU13 (175 TRANG)</span>
-        <span>Mọi con số, hình phạt và lưu ý đều trích xuất nguyên gốc từ <strong>2026–2027 FTC Competition Manual — BIOBUZZ™ Presented by RTX (Version: TU13)</strong>.</span>
-      </div>
-      <div class="source-strip-links">
-        <a href="https://www.firstinspires.org/robotics/ftc" target="_blank" rel="noopener noreferrer">firstinspires.org/robotics/ftc ↗</a>
-        <a href="https://ftc-events.firstinspires.org/" target="_blank" rel="noopener noreferrer">FTC-Events ↗</a>
-      </div>
-    </div>
-  </div>
+  <!-- MAIN WORKSPACE -->
+  <main class="ios-main">
 
-  <!-- MAIN CONTENT WORKSPACE -->
-  <main class="workspace">
+    <!-- ==================== VIEW 1: GUIDED LEARNING HUB (WARM STUDENT EDTECH + iOS SMOOTHNESS) ==================== -->
+    <section id="view-rules" class="view is-active" aria-label="Học luật thi đấu FTC BIOBUZZ TU13">
+      <!-- LEVEL 1: STUDENT HOME OVERVIEW -->
+      <div id="rulesHomeStage">
+        <!-- Unified Friendly Student Hero & Continue Card -->
+        <div id="continueLearningCard" class="student-hero-card"></div>
 
-    <!-- ==================== VIEW 1: RULES LIBRARY ==================== -->
-    <section id="view-rules" class="view is-active" aria-label="Thư viện luật thi đấu BIOBUZZ TU13">
-      <div class="toolbar-card">
-        <div class="toolbar-top">
-          <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <!-- Clean Search Bar + Role Filter Pills -->
+        <div class="learn-top-controls">
+          <div class="ios-search-field">
+            <svg class="ios-search-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
               <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+              <path d="M20 20l-3.5-3.5" />
             </svg>
             <input
               type="search"
               id="ruleSearchInput"
-              placeholder="Tìm nhanh theo mã luật (vd: G410, G407, R105, R503, A201) hoặc từ khóa (NECTAR, PIN, servo, Wi-Fi...)"
+              placeholder="Tìm nhanh mã luật (G410, R105, A201...) hoặc từ khóa (NECTAR, PIN, servo...)"
               autocomplete="off"
             />
-            <button type="button" id="clearSearchBtn" class="clear-search" hidden aria-label="Xóa tìm kiếm">✕</button>
+            <button type="button" id="clearSearchBtn" class="ios-clear-btn" hidden aria-label="Xóa tìm kiếm">✕</button>
           </div>
-          <div class="toolbar-selects">
-            <select id="groupFilter" aria-label="Lọc theo chương sách luật">
-              <option value="all">Tất cả chương (I, E, A, G, R, T, C)</option>
-              <option value="game">Mục 11: Game Rules (G101–G428)</option>
-              <option value="robot">Mục 12: Thiết kế Robot (R101–R904)</option>
-              <option value="inspection">Mục 3: Tư cách &amp; Inspection (I101–I303)</option>
-              <option value="event">Mục 1 &amp; 5: CIC &amp; Sự kiện (E101–E703)</option>
-              <option value="awards">Mục 4 &amp; 6: Giải thưởng &amp; Thăng hạng (A, ADV)</option>
-              <option value="tournament">Mục 13–15: Giải đấu &amp; Championship (T, C)</option>
-            </select>
-            <select id="importanceFilter" aria-label="Lọc theo mức độ quan trọng">
-              <option value="all">Mọi mức độ quan trọng</option>
-              <option value="critical">🔥 Cực kỳ quan trọng (Sống còn)</option>
-              <option value="biobuzz">🐝 Chỉ luật ĐẶC THÙ BIOBUZZ 2026–27</option>
-              <option value="unmastered">⏳ Chưa đánh dấu đã học</option>
-            </select>
+
+          <div class="role-filter-bar">
+            <div class="role-pill-row" id="roleFilterRow" role="group" aria-label="Lọc theo vai trò trong đội">
+              <button type="button" class="role-pill is-active" data-role="all">Tất cả đội</button>
+              <button type="button" class="role-pill" data-role="drive">Drive Team</button>
+              <button type="button" class="role-pill" data-role="build">Cơ khí &amp; Điện</button>
+              <button type="button" class="role-pill" data-role="code">Lập trình &amp; Vision</button>
+              <button type="button" class="role-pill" data-role="event">Sự kiện &amp; Portfolio</button>
+            </div>
+            <div class="home-quick-links">
+              <button type="button" class="ios-tint-btn sm" id="openQuickOriginalBtn">Mở nhanh PDF</button>
+              <button type="button" class="ios-text-btn" id="openSaveFromHomeBtn">Tiến độ đội ›</button>
+            </div>
           </div>
         </div>
 
-        <div class="role-pills" role="group" aria-label="Lọc theo vai trò thành viên trong đội">
-          <button type="button" class="role-pill is-active" data-role="all">Tất cả vai trò</button>
-          <button type="button" class="role-pill" data-role="drive">🎮 Drive Team (Driver / Human Player / Coach)</button>
-          <button type="button" class="role-pill" data-role="build">🔧 Cơ khí &amp; Điện (Build &amp; Inspection)</button>
-          <button type="button" class="role-pill" data-role="code">💻 Lập trình &amp; Vision</button>
-          <button type="button" class="role-pill" data-role="event">🏆 Sự kiện, Portfolio &amp; Chiến lược</button>
-        </div>
+        <!-- Instant Search Results Panel (shown ONLY when typing) -->
+        <div id="rulesSearchResults" class="learn-search-panel" hidden></div>
 
-        <div class="legend-bar">
-          <div class="legend-items">
-            <span class="legend-item"><span class="tag-sample tag-biobuzz">BIOBUZZ</span> Luật đặc thù mùa 2026–2027 (tiêu đề cam trong sách luật)</span>
-            <span class="legend-item"><span class="tag-sample tag-evergreen">*Evergreen</span> Luật cố định nhiều mùa (tiêu đề xanh lá có dấu * — Sec 1.7.1)</span>
-            <span class="legend-item"><span class="tag-sample tag-orangebox">Hộp cam</span> Lưu ý giải thích từ sách luật (luật gốc ưu tiên nếu mâu thuẫn)</span>
+        <!-- 6 Guided Learning Modules Grid -->
+        <div id="rulesHomeContent">
+          <div class="ios-group-head-row" style="margin-bottom: 12px;">
+            <span class="section-kicker">6 Bài học trọn bộ đề BIOBUZZ™ TU13</span>
+            <span class="mastery-mini-chip tabular" title="Tổng số mục đã nắm vững">
+              <span class="ios-stat-dot"></span>
+              <span>Đã thuộc <strong id="masteryCounter">0/94</strong></span>
+            </span>
           </div>
-          <div class="result-count tabular" id="rulesResultCount">Đang tải...</div>
+          <div id="learningModulesGrid" class="modules-grid"></div>
         </div>
       </div>
 
-      <!-- Quick Jump Bar for Critical BIOBUZZ Rules -->
-      <div class="quick-jump">
-        <span class="quick-jump-label">Nhảy nhanh luật hay phạm:</span>
-        <div class="quick-jump-chips" id="quickJumpChips"></div>
-      </div>
+      <!-- LEVEL 2: FOCUSED LESSON READER (APPLE NOTES MASTER-DETAIL) -->
+      <div id="rulesLessonStage" hidden>
+        <div class="lesson-topbar">
+          <button type="button" class="ios-back-btn" id="backToModulesBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span>Tất cả bài học</span>
+          </button>
 
-      <!-- Rules List Container -->
-      <div id="rulesContainer" class="rules-list"></div>
+          <div class="lesson-topbar-center">
+            <strong id="lessonModuleTitle">Bài 1 · Ra sân, Pre-MATCH &amp; AUTO</strong>
+            <span class="tabular" id="lessonModuleProgress">0/16 đã thuộc</span>
+          </div>
+
+          <div class="lesson-topbar-right">
+            <div class="ios-segmented" role="group" aria-label="Lọc trong bài học">
+              <button type="button" class="ios-seg-btn is-active" data-lesson-filter="all">Tất cả</button>
+              <button type="button" class="ios-seg-btn" data-lesson-filter="biobuzz">BIOBUZZ</button>
+              <button type="button" class="ios-seg-btn" data-lesson-filter="unmastered">Chưa thuộc</button>
+            </div>
+            <button type="button" class="ios-tint-btn sm" id="lessonPracticeQuizBtn">Kiểm tra bài này</button>
+          </div>
+        </div>
+
+        <div class="lesson-split">
+          <!-- Left: Compact Rule List for THIS Module Only -->
+          <aside class="lesson-list-pane" aria-label="Danh sách điều luật trong bài">
+            <div class="ios-grouped-list" id="lessonRuleList"></div>
+          </aside>
+
+          <!-- Right: Calm, Spacious Single-Rule Reader -->
+          <article class="lesson-detail-pane" id="lessonRuleDetail" aria-live="polite"></article>
+        </div>
+      </div>
     </section>
 
-    <!-- ==================== VIEW 2: INTERACTIVE FIELD & SCORING ==================== -->
-    <section id="view-field" class="view" aria-label="Bản đồ sân BIOBUZZ, Tính điểm và Lỗi phạt">
-      <div class="section-header">
+    <!-- ==================== VIEW 2: FILE ĐỀ PDF GỐC (PDF-FIRST, ZERO TAB SWITCH) ==================== -->
+    <section id="view-original" class="view" aria-label="Xem trực tiếp File đề Competition Manual BIOBUZZ TU13">
+      <div class="ios-page-head">
         <div>
-          <h1>Bản đồ sân BIOBUZZ™ &amp; Hệ thống Tính điểm</h1>
-          <p>Bấm trực tiếp vào từng khu vực trên sân 6×6 TILE để xem kích thước chuẩn (Section 9), cách xếp bóng (Section 10.3.1) và các điều luật áp dụng.</p>
+          <h1 class="ios-large-title">File đề TU13</h1>
+          <p class="ios-subtitle">Xem trực tiếp bản PDF 175 trang ngay trong trang này (không chuyển tab), đánh dấu trang cần nhớ hoặc tra nguyên văn tiếng Anh.</p>
         </div>
-        <span class="citation-chip">Section 8–10 · Trang 62–97</span>
+        <div class="ios-segmented" role="tablist" aria-label="Chế độ xem đề gốc">
+          <button type="button" class="ios-seg-btn is-active" data-orig-view-mode="pdf">File PDF gốc</button>
+          <button type="button" class="ios-seg-btn" data-orig-view-mode="text">Nguyên văn</button>
+          <button type="button" class="ios-seg-btn" data-orig-view-mode="index">Mục lục</button>
+        </div>
       </div>
 
-      <!-- Interactive Field + Inspector Grid -->
-      <div class="field-grid">
-        <div class="panel field-canvas-panel">
-          <div class="panel-head">
-            <h2>Sơ đồ sân BIOBUZZ (144" × 144" · 36 TILES)</h2>
+      <!-- Sub-mode 1 (DEFAULT!): Direct In-Page Embedded PDF Viewer -->
+      <div id="originalPdfWorkspace" class="ios-card pdf-card">
+        <div class="ios-pdf-bar">
+          <div class="ios-pdf-meta">
+            <span class="ios-stat-dot" id="pdfDot"></span>
+            <strong id="inlinePdfFileName">BIOBUZZ_TU13.pdf · 175 trang</strong>
+          </div>
+          <div class="ios-pdf-controls">
+            <button type="button" class="ios-secondary-btn sm" id="inlinePdfPrevBtn">‹ Trước</button>
+            <label class="ios-page-stepper">
+              <span>Trang</span>
+              <input type="number" id="inlinePdfPageInput" min="1" max="175" value="1" />
+              <span>/ 175</span>
+            </label>
+            <button type="button" class="ios-secondary-btn sm" id="inlinePdfNextBtn">Sau ›</button>
+            <button type="button" class="ios-secondary-btn sm" id="bookmarkPdfPageBtn" title="Lưu trang này vào danh sách đánh dấu của bạn">Lưu trang</button>
+            <button type="button" class="ios-tint-btn sm" id="inlineChoosePdfBtn">Đổi file PDF</button>
+          </div>
+        </div>
+
+        <!-- 1-Click Chapter Jump Bar directly into the 175-page PDF -->
+        <div class="ios-pdf-chapters" id="pdfChapterBar" aria-label="Nhảy nhanh tới chương trong file PDF"></div>
+
+        <!-- Saved Student Page Bookmarks -->
+        <div class="ios-bookmark-row" id="pdfBookmarksBar" hidden></div>
+
+        <div id="inlinePdfEmptyState" class="ios-empty-state" hidden>
+          <h3>Chọn file PDF đề thi TU13</h3>
+          <p>Nếu mở offline hoặc muốn nạp bản Team Update mới hơn, chọn file PDF từ máy để xem trực tiếp ngay tại đây.</p>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+            <button type="button" class="ios-primary-btn sm" id="inlineEmptyChoosePdfBtn">Chọn file PDF từ máy</button>
+            <button type="button" class="ios-secondary-btn sm" id="inlineSwitchToTextBtn">Xem nguyên văn tích hợp</button>
+          </div>
+        </div>
+
+        <div id="inlinePdfFrameWrap" class="ios-pdf-frame-wrap">
+          <iframe id="inlinePdfIframe" title="2026-2027 FTC Competition Manual BIOBUZZ TU13 PDF" class="ios-pdf-iframe"></iframe>
+        </div>
+        <p class="ios-pdf-footnote">
+          Mẹo: Nếu xem trên iPhone/điện thoại mà khung PDF chỉ hiển thị trang đầu, hãy bấm tab <strong>Nguyên văn</strong> ở góc trên để đọc mượt toàn bộ 16 chương, hoặc nhấn tải file gốc <a href="docs/BIOBUZZ_TU13.pdf" download="BIOBUZZ_Competition_Manual_TU13.pdf">BIOBUZZ_TU13.pdf</a>.
+        </p>
+      </div>
+
+      <!-- Sub-mode 2: Full Searchable Original English Text -->
+      <div id="originalTextWorkspace" class="ios-split-layout" hidden>
+        <aside class="ios-sidebar">
+          <div class="ios-group-section">
+            <div class="ios-group-label">Các chương (Trang 1–175)</div>
+            <div class="ios-grouped-list" id="originalTocList"></div>
+          </div>
+
+          <div class="ios-group-section">
+            <div class="ios-group-label">Nhảy tới trang</div>
+            <div class="ios-grouped-list">
+              <div class="ios-page-jump-row">
+                <input type="number" id="originalPageJumpInput" min="1" max="175" value="99" aria-label="Số trang 1 đến 175" />
+                <button type="button" class="ios-primary-btn sm" id="originalPageJumpBtn">Đi tới</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="ios-content-col">
+          <div class="ios-search-field" style="margin-bottom: 14px;">
+            <svg class="ios-search-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              id="originalSearchInput"
+              placeholder="Tìm trong nguyên văn tiếng Anh (NECTAR, damper, 18 in., Limelight 3A...)"
+              autocomplete="off"
+            />
+          </div>
+          <div id="originalManualMount"></div>
+        </div>
+      </div>
+
+      <!-- Sub-mode 3: Official Index & Legal Principles -->
+      <div id="originalIndexWorkspace" hidden>
+        <div class="ios-card">
+          <div class="ios-card-head">
+            <h2>Nguyên tắc pháp lý (Section 1.7 · Trang 16–19)</h2>
+          </div>
+          <div class="principles-grid" id="manualPrinciplesMount"></div>
+        </div>
+
+        <div class="ios-two-col">
+          <div class="ios-card">
+            <div class="ios-card-head">
+              <h2>Đường dẫn chính thức FIRST</h2>
+            </div>
+            <div id="officialLinksMount" class="official-links-list"></div>
+          </div>
+
+          <div class="ios-card">
+            <div class="ios-card-head">
+              <h2>Quy ước mã luật (Section 1.7.1)</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="ios-table" id="rulePrefixesTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="ios-card">
+          <div class="ios-card-head">
+            <div>
+              <h2>Mục lục tra cứu toàn bộ 94 mục (Đề &amp; Luật)</h2>
+              <p class="ios-card-sub">Chạm mã luật để học hoặc bấm số trang để mở thẳng trang PDF gốc ngay bên cạnh.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ios-table" id="fullRuleIndexTable"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FIELD & SCORING ==================== -->
+    <section id="view-field" class="view" aria-label="Bản đồ sân BIOBUZZ và Tính điểm">
+      <div class="ios-page-head">
+        <div>
+          <h1 class="ios-large-title">Sân &amp; Điểm</h1>
+          <p class="ios-subtitle">Chạm vào từng vùng trên sân 6×6 TILE để xem kích thước gốc TU13 và thử tính điểm Ranking Points.</p>
+        </div>
+        <button type="button" class="ios-tint-btn" data-open-original-page="63" data-open-original-title="Section 9: ARENA">Mở PDF Mục 9 · tr.63</button>
+      </div>
+
+      <div class="ios-field-grid">
+        <div class="ios-card">
+          <div class="ios-card-head">
+            <div>
+              <h2>Sơ đồ sân 144" × 144"</h2>
+              <p class="ios-card-sub">Chạm HIVE, FLOWER, LOADING ZONE, GARDEN hoặc ALLIANCE AREA</p>
+            </div>
             <div class="field-legend-inline">
-              <span class="dot-red"></span> Đỏ (A–C)
-              <span class="dot-blue"></span> Xanh (D–F)
-              <span class="dot-amber"></span> 40 POLLEN · 4 FLOWERS
+              <span class="dot-red"></span> Đỏ
+              <span class="dot-blue"></span> Xanh
+              <span class="dot-amber"></span> 40 POLLEN
             </div>
           </div>
           <div id="biobuzzFieldSvgWrap" class="field-svg-wrap"></div>
           <div class="field-zone-buttons" id="fieldZoneButtons"></div>
         </div>
 
-        <aside class="panel field-detail-panel" id="fieldDetailPanel" aria-live="polite">
-          <!-- Populated dynamically by field-svg.js -->
-        </aside>
+        <aside class="ios-card field-detail-panel" id="fieldDetailPanel" aria-live="polite"></aside>
       </div>
 
-      <!-- Interactive Score & RP Calculator -->
-      <div class="panel calc-panel">
-        <div class="panel-head">
+      <div class="ios-card">
+        <div class="ios-card-head">
           <div>
-            <h2>Máy tính điểm trận &amp; Mô phỏng Ranking Points (Table 10-2 &amp; 10-3)</h2>
-            <p class="panel-sub">Thử nghiệm kịch bản ghi điểm cho 1 Liên minh (2 Robot) để dạy đội cách săn đủ 6 RP tối đa ở Vòng loại.</p>
+            <h2>Máy tính điểm trận &amp; Ranking Points</h2>
+            <p class="ios-card-sub">Mô phỏng 1 Liên minh (2 Robot) theo Table 10-2 &amp; 10-3 (Trang 91)</p>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="resetCalcBtn">Đặt lại 0</button>
+          <button type="button" class="ios-text-btn" id="resetCalcBtn">Đặt lại</button>
         </div>
         <div id="scoreCalculatorMount"></div>
       </div>
 
-      <!-- Official Scoring & RP Tables -->
-      <div class="two-col-grid">
-        <div class="panel">
-          <div class="panel-head">
+      <div class="ios-two-col">
+        <div class="ios-card">
+          <div class="ios-card-head">
             <h2>Bảng giá trị điểm (Table 10-2)</h2>
-            <button type="button" class="pdf-mini-btn" data-pdf-page="91">📄 Trang 91</button>
+            <button type="button" class="ios-text-btn" data-open-original-page="91" data-open-original-title="Table 10-2: Point Values">PDF · tr.91</button>
           </div>
           <div class="table-wrap">
-            <table class="data-table" id="scoringRefTable"></table>
+            <table class="ios-table" id="scoringRefTable"></table>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Mốc Ranking Points — RP (Table 10-3)</h2>
-            <button type="button" class="pdf-mini-btn" data-pdf-page="91">📄 Trang 91</button>
+        <div class="ios-card">
+          <div class="ios-card-head">
+            <h2>Mốc Ranking Points (Table 10-3)</h2>
+            <button type="button" class="ios-text-btn" data-open-original-page="91" data-open-original-title="Table 10-3: RP Thresholds">PDF · tr.91</button>
           </div>
           <div class="table-wrap">
-            <table class="data-table" id="rpRefTable"></table>
+            <table class="ios-table" id="rpRefTable"></table>
           </div>
-          <div class="orange-callout compact">
-            <strong>Lưu ý Table 10-3 (Trang 91):</strong> Ngưỡng RP cho FIRST Championship sẽ được công bố qua Team Updates. Các giải Premier Events có thể tự quy định ngưỡng RP riêng.
+          <div class="ios-callout orange" style="margin-top: 12px; margin-bottom: 0;">
+            <strong>Table 10-3 (Trang 91):</strong> Ngưỡng RP cho FIRST Championship công bố qua Team Updates. Premier Events có thể tự quy định ngưỡng riêng.
           </div>
         </div>
       </div>
 
-      <!-- Match Audio Timeline -->
-      <div class="panel">
-        <div class="panel-head">
+      <div class="ios-card">
+        <div class="ios-card-head">
           <div>
-            <h2>Tiến trình Trận đấu &amp; Hiệu lệnh Âm thanh (Table 9-1)</h2>
-            <p class="panel-sub">Lưu ý Mục 9.11: Âm thanh chỉ để hỗ trợ — <strong>Đồng hồ hiển thị trên sân (visual FIELD timer)</strong> là căn cứ pháp lý chính thức!</p>
+            <h2>Mốc thời gian &amp; Âm thanh (Table 9-1)</h2>
+            <p class="ios-card-sub">Mục 9.11: Đồng hồ hiển thị trên sân luôn là căn cứ chính thức.</p>
           </div>
-          <button type="button" class="pdf-mini-btn" data-pdf-page="79">📄 Trang 79</button>
+          <button type="button" class="ios-text-btn" data-open-original-page="79" data-open-original-title="Table 9-1: Audio Cues">PDF · tr.79</button>
         </div>
         <div class="timeline-grid" id="matchTimelineMount"></div>
       </div>
 
-      <!-- Penalties, Cards & Duration Terms -->
-      <div class="panel">
-        <div class="panel-head">
+      <div class="ios-card">
+        <div class="ios-card-head">
           <div>
-            <h2>Hệ thống Lỗi phạt, Thẻ Vàng / Thẻ Đỏ &amp; Thuật ngữ Thời lượng (Section 10.6)</h2>
-            <p class="panel-sub">Đọc kỹ để phân biệt phạt điểm (+5 / +20), thẻ cá nhân (Vòng loại) vs. thẻ Cả Liên minh (Playoff)!</p>
+            <h2>Hệ thống Lỗi phạt &amp; Thẻ (Section 10.6)</h2>
+            <p class="ios-card-sub">Minor (+5đ), Major (+20đ), Thẻ cá nhân ở Vòng loại vs. Thẻ cả Liên minh ở Playoff.</p>
           </div>
-          <button type="button" class="pdf-mini-btn" data-pdf-page="92">📄 Trang 92–96</button>
+          <button type="button" class="ios-text-btn" data-open-original-page="92" data-open-original-title="Section 10.6: Violations">PDF · tr.92</button>
         </div>
         <div class="duration-grid" id="durationTermsMount"></div>
         <div class="penalties-grid" id="penaltiesMount"></div>
       </div>
 
-      <!-- Glossary -->
-      <div class="panel">
-        <div class="panel-head">
+      <div class="ios-card">
+        <div class="ios-card-head">
           <div>
-            <h2>Từ điển Thuật ngữ Chính thức (Section 16 Glossary)</h2>
-            <p class="panel-sub">Trong sách luật, mọi từ viết IN HOA ĐỀU (ALL CAPS) mang đúng định nghĩa pháp lý tại Mục 16.</p>
+            <h2>Từ điển Thuật ngữ (Section 16)</h2>
+            <p class="ios-card-sub">Mọi từ viết IN HOA trong sách luật đều mang đúng định nghĩa pháp lý tại đây.</p>
           </div>
-          <button type="button" class="pdf-mini-btn" data-pdf-page="171">📄 Trang 171–175</button>
+          <button type="button" class="ios-text-btn" data-open-original-page="171" data-open-original-title="Section 16: Glossary">PDF · tr.171</button>
         </div>
         <div class="glossary-grid" id="glossaryMount"></div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: QUIZ & TESTING ==================== -->
-    <section id="view-quiz" class="view" aria-label="Hệ thống kiểm tra luật thi đấu FTC BIOBUZZ">
-      <div class="section-header">
+    <!-- ==================== VIEW 4: QUIZ ==================== -->
+    <section id="view-quiz" class="view" aria-label="Ôn tập và kiểm tra 70 câu chuẩn TU13">
+      <div class="ios-page-head">
         <div>
-          <h1>Kiểm tra Kiến thức Luật BIOBUZZ (45 câu chuẩn đề)</h1>
-          <p>Dùng để kiểm tra từng thành viên trước khi đi thi. Mọi câu hỏi đều trích nguồn trực tiếp từ TU13 và có nút nhảy thẳng tới điều luật gốc sau khi trả lời.</p>
+          <h1 class="ios-large-title">Kiểm tra</h1>
+          <p class="ios-subtitle">70 câu hỏi phủ đủ 16 chương TU13. Điểm thi và các câu làm sai được lưu riêng cho từng học sinh.</p>
         </div>
-        <span class="citation-chip">Chuẩn đạt yêu cầu đội: ≥ 80%</span>
+        <div class="ios-stat-pill">
+          <span class="ios-stat-dot"></span>
+          <span id="quizMasteredPill">Đã đúng 0/70</span>
+        </div>
       </div>
 
-      <!-- Quiz Setup Panel -->
-      <div id="quizSetupPanel" class="quiz-setup-grid">
-        <div class="panel">
-          <h2>Thiết lập bài kiểm tra</h2>
-          <div class="form-grid">
-            <div class="form-field">
-              <label for="quizMemberName">Tên thành viên / Vai trò (để lưu &amp; in phiếu kết quả)</label>
-              <input type="text" id="quizMemberName" placeholder="Ví dụ: Minh — Driver 1" maxlength="50" />
-            </div>
-
-            <div class="form-field">
-              <label for="quizModeSelect">Chế độ kiểm tra</label>
-              <select id="quizModeSelect">
-                <option value="exam20">🎯 Thi thử chuẩn đội — 20 câu ngẫu nhiên (tính giờ, chấm điểm đạt ≥ 80%)</option>
-                <option value="all45">📚 Tổng ôn toàn diện — Đủ 45 câu không giới hạn giờ</option>
-                <option value="traps">⚖️ Chế độ Trọng tài khó — Chỉ các câu 'Khó / Bẫy luật' &amp; Thực chiến</option>
-                <option value="topic">🗂️ Kiểm tra theo chuyên đề cụ thể</option>
-              </select>
-            </div>
-
-            <div class="form-field" id="quizTopicField" hidden>
-              <label for="quizTopicSelect">Chọn chuyên đề</label>
-              <select id="quizTopicSelect">
-                <option value="scoring">Tính điểm, RP, Sân đấu &amp; Luật chơi BIOBUZZ (10 câu)</option>
-                <option value="drive">Drive Team, Pre-MATCH, AUTO, Human Player &amp; Lỗi sân (12 câu)</option>
-                <option value="fouls">Lỗi phạt, PINNING, Gài bẫy &amp; Thẻ Vàng/Đỏ (8 câu)</option>
-                <option value="robot">Thiết kế Robot, Kích thước, Motor/Servo, Điện, Vision &amp; Inspection (10 câu)</option>
-                <option value="event_awards">An toàn Pit, Portfolio, Phỏng vấn, Question Box &amp; Thăng hạng (5 câu)</option>
-              </select>
-            </div>
-
-            <div class="form-field checkbox-field">
-              <label class="checkbox-label">
-                <input type="checkbox" id="quizImmediateFeedback" checked />
-                <span>Hiện giải thích &amp; đường dẫn điều luật ngay sau mỗi câu (bỏ tick nếu muốn thi thật, xem điểm cuối bài)</span>
-              </label>
-            </div>
+      <div id="quizSetupPanel" class="ios-quiz-setup">
+        <div>
+          <div class="ios-group-label">Chọn chế độ</div>
+          <div class="ios-grouped-list" id="quizModeCards" role="radiogroup" aria-label="Chế độ kiểm tra">
+            <button type="button" class="ios-mode-row is-selected" data-quiz-mode="exam20">
+              <span class="ios-mode-badge blue">20</span>
+              <span class="ios-mode-body">
+                <strong>Thi thử chuẩn đội (20 câu)</strong>
+                <span>Ngẫu nhiên 20 câu, có bấm giờ, đạt từ 80%</span>
+              </span>
+              <span class="ios-check-mark" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="ios-mode-row" data-quiz-mode="wrong" id="wrongReviewModeCard">
+              <span class="ios-mode-badge red" id="wrongCountBadge">0</span>
+              <span class="ios-mode-body">
+                <strong>Ôn lại câu từng sai</strong>
+                <span>Tự động gom các câu làm sai để luyện tới khi đúng</span>
+              </span>
+              <span class="ios-check-mark" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="ios-mode-row" data-quiz-mode="traps">
+              <span class="ios-mode-badge orange">!</span>
+              <span class="ios-mode-body">
+                <strong>Trọng tài khó &amp; Bẫy luật</strong>
+                <span>Tập trung tình huống dễ mất điểm trên sân</span>
+              </span>
+              <span class="ios-check-mark" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="ios-mode-row" data-quiz-mode="all60">
+              <span class="ios-mode-badge green">70</span>
+              <span class="ios-mode-body">
+                <strong>Tổng ôn toàn bộ (70 câu)</strong>
+                <span>Làm trọn vẹn 100% ngân hàng câu hỏi Mục 1–16</span>
+              </span>
+              <span class="ios-check-mark" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="ios-mode-row" data-quiz-mode="topic">
+              <span class="ios-mode-badge gray">≡</span>
+              <span class="ios-mode-body">
+                <strong>Luyện theo chuyên đề</strong>
+                <span>Chọn riêng Điểm số, Drive Team, Lỗi phạt, Robot hoặc Giải thưởng</span>
+              </span>
+              <span class="ios-check-mark" aria-hidden="true">✓</span>
+            </button>
           </div>
 
-          <div class="quiz-start-actions">
-            <button type="button" class="btn btn-primary btn-lg" id="startQuizBtn">Bắt đầu làm bài kiểm tra →</button>
+          <div class="ios-group-label" style="margin-top: 20px;">Tùy chọn bài làm</div>
+          <div class="ios-grouped-list">
+            <div class="ios-form-row" id="quizTopicField" hidden>
+              <label for="quizTopicSelect">Chuyên đề</label>
+              <select id="quizTopicSelect" class="ios-select">
+                <option value="scoring">Tính điểm, RP, Kích thước, AprilTags &amp; BIOBUZZ (16 câu)</option>
+                <option value="drive">Drive Team, Pre-MATCH, AUTO &amp; Hậu cần sân (17 câu)</option>
+                <option value="fouls">Lỗi phạt, PINNING, Hoarding &amp; Thẻ Vàng/Đỏ (12 câu)</option>
+                <option value="robot">Robot, Kích thước, Motor/Servo, Điện &amp; Inspection (14 câu)</option>
+                <option value="event_awards">Sự kiện, Pit, Portfolio, Giải thưởng &amp; Giải đấu (11 câu)</option>
+              </select>
+            </div>
+            <div class="ios-form-row">
+              <label for="quizMemberName">Tên học sinh</label>
+              <input type="text" id="quizMemberName" class="ios-inline-input" placeholder="Nhập tên bạn (tự lưu vào hồ sơ)" maxlength="50" />
+            </div>
+            <label class="ios-switch-row">
+              <span>Hiện đáp án &amp; giải thích ngay sau mỗi câu</span>
+              <input type="checkbox" id="quizImmediateFeedback" class="ios-toggle" checked />
+            </label>
+          </div>
+
+          <div style="margin-top: 18px;">
+            <button type="button" class="ios-primary-btn full" id="startQuizBtn">Bắt đầu làm bài</button>
           </div>
         </div>
 
-        <aside class="panel">
-          <div class="panel-head">
-            <h2>Lịch sử kiểm tra trên máy này</h2>
-            <button type="button" class="btn btn-ghost btn-sm" id="clearHistoryBtn">Xóa lịch sử</button>
+        <aside>
+          <div class="ios-group-head-row">
+            <span class="ios-group-label" style="margin:0;">Lịch sử điểm đã lưu</span>
+            <button type="button" class="ios-text-btn" id="clearHistoryBtn">Xóa</button>
           </div>
-          <div id="quizHistoryList" class="history-list"></div>
+          <div class="ios-card" style="margin-top:8px;">
+            <div id="quizHistoryList" class="history-list"></div>
+          </div>
         </aside>
       </div>
 
-      <!-- Active Quiz Panel -->
-      <div id="quizActivePanel" class="panel quiz-active-panel" hidden>
-        <div class="quiz-progress-bar-wrap">
-          <div class="quiz-progress-meta">
-            <span class="tabular" id="quizProgressLabel">Câu 1 / 20</span>
-            <div class="quiz-meta-right">
-              <span class="quiz-diff-pill" id="quizDiffBadge">Thực chiến</span>
-              <span class="quiz-timer tabular" id="quizTimerDisplay">00:00</span>
-              <button type="button" class="btn btn-ghost btn-sm" id="quitQuizBtn">Thoát bài</button>
-            </div>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="quizProgressFill" style="width: 0%"></div>
+      <div id="quizActivePanel" class="ios-card ios-quiz-stage" hidden>
+        <div class="ios-quiz-top">
+          <span class="tabular ios-quiz-step" id="quizProgressLabel">Câu 1 / 20</span>
+          <div class="ios-quiz-meta">
+            <span class="ios-mini-pill" id="quizDiffBadge">Thực chiến</span>
+            <span class="ios-timer tabular" id="quizTimerDisplay">00:00</span>
+            <button type="button" class="ios-text-btn danger" id="quitQuizBtn">Thoát</button>
           </div>
         </div>
-
-        <div class="quiz-question-block">
-          <h2 id="quizQuestionText" class="quiz-question-text"></h2>
-          <div id="quizOptionsList" class="quiz-options"></div>
+        <div class="ios-bar-track" style="margin-bottom: 22px;">
+          <div class="ios-bar-fill blue" id="quizProgressFill" style="width: 0%"></div>
         </div>
 
-        <div id="quizFeedbackBox" class="quiz-feedback" hidden></div>
+        <h2 id="quizQuestionText" class="ios-quiz-question"></h2>
+        <div id="quizOptionsList" class="ios-quiz-options"></div>
 
-        <div class="quiz-footer">
-          <button type="button" class="btn btn-secondary" id="prevQuestionBtn">← Câu trước</button>
-          <button type="button" class="btn btn-primary" id="nextQuestionBtn" disabled>Câu tiếp theo →</button>
+        <div id="quizFeedbackBox" class="ios-quiz-feedback" hidden></div>
+
+        <div class="ios-quiz-footer">
+          <button type="button" class="ios-secondary-btn" id="prevQuestionBtn">Câu trước</button>
+          <button type="button" class="ios-primary-btn" id="nextQuestionBtn" disabled>Tiếp theo</button>
         </div>
       </div>
 
-      <!-- Quiz Result Summary Panel -->
-      <div id="quizResultPanel" class="panel quiz-result-panel" hidden></div>
+      <div id="quizResultPanel" class="ios-card" hidden></div>
     </section>
 
-    <!-- ==================== VIEW 4: TEACHING MODE & CHECKLISTS ==================== -->
-    <section id="view-teach" class="view" aria-label="Giáo trình dạy đội, Flashcard và Checklist thực chiến">
-      <div class="section-header">
+    <!-- ==================== VIEW 5: QUICK STUDY ==================== -->
+    <section id="view-teach" class="view" aria-label="Ôn nhanh: Flashcard, Checklist, Giải thưởng và Giáo trình">
+      <div class="ios-page-head">
         <div>
-          <h1>Giáo trình Dạy đội (5 buổi), Flashcard &amp; Checklist Thực chiến</h1>
-          <p>Thiết kế sẵn cho Đội trưởng / Mentor đào tạo tân binh và rà soát toàn đội trước ngày thi đấu.</p>
+          <h1 class="ios-large-title">Ôn nhanh</h1>
+          <p class="ios-subtitle">24 thẻ ghi nhớ, Checklist ra sân &amp; Inspection, tiêu chí 9 Giải thưởng BGK và giáo trình 5 buổi.</p>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ In Checklist / Giáo trình</button>
+        <button type="button" class="ios-secondary-btn sm" onclick="window.print()">In tài liệu</button>
       </div>
 
-      <!-- Flashcard Interactive Drill -->
-      <div class="panel flashcard-panel">
-        <div class="panel-head">
+      <div class="ios-card">
+        <div class="ios-card-head">
           <div>
-            <h2>Thẻ lật ôn nhanh (Flashcard Drill — 14 kiến thức cốt lõi)</h2>
-            <p class="panel-sub">Dùng để hỏi đáp nhanh trong buổi họp đội — bấm vào thẻ hoặc nhấn phím <kbd>Space</kbd> để lật đáp án.</p>
+            <h2>Thẻ ghi nhớ (24 ý cốt lõi)</h2>
+            <p class="ios-card-sub">Chạm vào thẻ hoặc nhấn <kbd>Space</kbd> để lật · <kbd>←</kbd> <kbd>→</kbd> chuyển thẻ</p>
           </div>
-          <div class="flashcard-controls-top">
-            <span class="tabular flashcard-counter" id="flashcardCounter">1 / 14</span>
-            <button type="button" class="btn btn-secondary btn-sm" id="shuffleFlashcardsBtn">🔀 Xáo trộn</button>
+          <div class="ios-inline-actions">
+            <span class="ios-muted-count tabular" id="flashcardCounter">1 / 24</span>
+            <button type="button" class="ios-text-btn" id="shuffleFlashcardsBtn">Xáo trộn</button>
           </div>
+        </div>
+
+        <div class="ios-segmented scrollable" id="flashcardCatFilter" style="margin-bottom: 18px;">
+          <button type="button" class="ios-seg-btn is-active" data-fc-cat="all">Tất cả (24)</button>
+          <button type="button" class="ios-seg-btn" data-fc-cat="scoring">Điểm &amp; Sân (6)</button>
+          <button type="button" class="ios-seg-btn" data-fc-cat="fouls">Lỗi &amp; Drive (8)</button>
+          <button type="button" class="ios-seg-btn" data-fc-cat="robot">Robot (6)</button>
+          <button type="button" class="ios-seg-btn" data-fc-cat="event">Sự kiện (4)</button>
+          <button type="button" class="ios-seg-btn" data-fc-cat="need_review">Chưa thuộc</button>
         </div>
 
         <div class="flashcard-stage">
-          <button type="button" class="flashcard" id="flashcardCard" aria-pressed="false">
-            <div class="flashcard-label" id="flashcardSideLabel">CÂU HỎI ÔN TẬP</div>
-            <div class="flashcard-content" id="flashcardContent"></div>
-            <div class="flashcard-hint" id="flashcardHint">Bấm vào thẻ để xem đáp án &amp; nguồn TU13</div>
+          <button type="button" class="ios-flashcard" id="flashcardCard" aria-pressed="false">
+            <span class="ios-fc-kicker" id="flashcardSideLabel">CÂU HỎI ÔN TẬP</span>
+            <span class="ios-fc-text" id="flashcardContent"></span>
+            <span class="ios-fc-hint" id="flashcardHint">Chạm để lật xem đáp án chuẩn TU13</span>
           </button>
         </div>
 
-        <div class="flashcard-nav">
-          <button type="button" class="btn btn-secondary" id="prevFlashcardBtn">← Thẻ trước</button>
-          <button type="button" class="btn btn-ghost" id="jumpFlashcardRuleBtn">Xem điều luật gốc ↗</button>
-          <button type="button" class="btn btn-primary" id="nextFlashcardBtn">Thẻ tiếp theo →</button>
+        <div class="ios-fc-controls">
+          <button type="button" class="ios-secondary-btn sm" id="prevFlashcardBtn">Trước</button>
+          <div class="ios-fc-mid">
+            <button type="button" class="ios-secondary-btn sm" id="markFcReviewBtn">Cần ôn lại</button>
+            <button type="button" class="ios-green-btn sm" id="markFcKnownBtn">Đã thuộc</button>
+            <button type="button" class="ios-tint-btn sm" id="openFlashcardOriginalBtn">File đề</button>
+          </div>
+          <button type="button" class="ios-primary-btn sm" id="nextFlashcardBtn">Tiếp</button>
         </div>
       </div>
 
-      <!-- 5-Session Teaching Curriculum -->
-      <div class="panel">
-        <div class="panel-head">
-          <h2>Giáo trình Đào tạo Đội 5 buổi (Training Syllabus)</h2>
-          <span class="citation-chip">Bấm mã luật để mở ngay lúc giảng</span>
+      <div class="ios-two-col">
+        <div class="ios-card">
+          <div class="ios-card-head">
+            <div>
+              <h2>Checklist Trước trận</h2>
+              <p class="ios-card-sub" id="prematchProgressLabel">G303 · G304 · G305 · 0/8</p>
+            </div>
+            <button type="button" class="ios-text-btn" data-reset-checklist="prematch">Đặt lại</button>
+          </div>
+          <div class="ios-bar-track" style="margin-bottom: 12px;">
+            <div class="ios-bar-fill green" id="prematchProgressFill" style="width: 0%"></div>
+          </div>
+          <div id="prematchChecklistMount" class="ios-checklist"></div>
+        </div>
+
+        <div class="ios-card">
+          <div class="ios-card-head">
+            <div>
+              <h2>Checklist Kiểm tra Robot</h2>
+              <p class="ios-card-sub" id="inspectionProgressLabel">Section 3.3 &amp; 12 · 0/8</p>
+            </div>
+            <button type="button" class="ios-text-btn" data-reset-checklist="inspection">Đặt lại</button>
+          </div>
+          <div class="ios-bar-track" style="margin-bottom: 12px;">
+            <div class="ios-bar-fill green" id="inspectionProgressFill" style="width: 0%"></div>
+          </div>
+          <div id="inspectionChecklistMount" class="ios-checklist"></div>
+        </div>
+      </div>
+
+      <div class="ios-card">
+        <div class="ios-card-head">
+          <div>
+            <h2>Tiêu chí bắt buộc của 9 Giải thưởng (Mục 6.3)</h2>
+            <p class="ios-card-sub">Tóm tắt chính xác yêu cầu Required trong Tables 6-2 đến 6-10 (Trang 53–58).</p>
+          </div>
+          <button type="button" class="ios-text-btn" data-open-original-page="53" data-open-original-title="Section 6.3: Award Criteria">PDF · tr.53</button>
+        </div>
+        <div class="awards-grid" id="awardsGuideMount"></div>
+      </div>
+
+      <div class="ios-card">
+        <div class="ios-card-head">
+          <div>
+            <h2>Giáo trình dạy đội 5 buổi</h2>
+            <p class="ios-card-sub">Bấm vào mã luật để mở ngay lúc giảng bài.</p>
+          </div>
         </div>
         <div class="curriculum-list" id="curriculumMount"></div>
       </div>
-
-      <!-- Interactive Checklists -->
-      <div class="two-col-grid">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2>Checklist Trước mỗi trận (Pre-MATCH)</h2>
-              <p class="panel-sub">G303 · G304 · G305 · Sec 10.3.2 &amp; 10.8.2</p>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" data-reset-checklist="prematch">Làm mới</button>
-          </div>
-          <div id="prematchChecklistMount" class="checklist-list"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2>Checklist Tự kiểm tra Robot (Self-Inspection)</h2>
-              <p class="panel-sub">Section 3.3 &amp; Section 12 (R101–R904)</p>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" data-reset-checklist="inspection">Làm mới</button>
-          </div>
-          <div id="inspectionChecklistMount" class="checklist-list"></div>
-        </div>
-      </div>
     </section>
-
-    <!-- ==================== VIEW 5: OFFICIAL SOURCES & FULL INDEX ==================== -->
-    <section id="view-sources" class="view" aria-label="Đường dẫn nguồn chính thức và Mục lục trang sách luật TU13">
-      <div class="section-header">
-        <div>
-          <h1>Đường dẫn Nguồn Chính thức &amp; Cam kết Không bịa luật</h1>
-          <p>Toàn bộ tài nguyên, đường dẫn chính thức và bảng tra cứu nhanh số trang trong <strong>2026–2027 FTC Competition Manual — BIOBUZZ™ Presented by RTX (Version: TU13, 175 trang)</strong>.</p>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Nguyên tắc pháp lý từ Sách luật (Section 1.7 · Trang 16–19)</h2>
-        <div class="principles-grid" id="manualPrinciplesMount"></div>
-        <div class="pdf-helper-box">
-          <div>
-            <h3>Cách mở thẳng đúng số trang file PDF gốc từ trang web này</h3>
-            <p>Vì trình duyệt bảo mật không tự đọc file PDF trên máy tính nếu bạn chưa chọn, hãy bấm nút <strong>"Nạp PDF TU13"</strong> ở thanh trên cùng (hoặc nút bên phải) và chọn file PDF <code>Competition Manual BIOBUZZ TU13</code> trên máy bạn. Ngay sau đó, bấm vào bất kỳ nút <strong>📄 Trang XX</strong> ở mọi điều luật sẽ mở thẳng đúng trang đó trên tab mới (chạy 100% cục bộ trên máy, không tải lên mạng)!</p>
-          </div>
-          <button type="button" class="btn btn-primary" id="sourcesAttachPdfBtn">📂 Chọn file PDF TU13 trên máy</button>
-        </div>
-      </div>
-
-      <div class="two-col-grid">
-        <div class="panel">
-          <h2>Đường dẫn Chính thức có trong Sách luật TU13</h2>
-          <div id="officialLinksMount" class="official-links-list"></div>
-        </div>
-
-        <div class="panel">
-          <h2>Quy ước Mã số Điều luật (Section 1.7.1 · Trang 17)</h2>
-          <div class="table-wrap">
-            <table class="data-table" id="rulePrefixesTable"></table>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Mục lục Tra cứu nhanh toàn bộ Điều luật &amp; Đường dẫn neo (Deep-Links)</h2>
-            <p class="panel-sub">Bấm vào mã luật để mở ngay điều luật đó, hoặc bấm nút sao chép link (<code>#rule-XXX</code>) để gửi thẳng cho bạn trong đội.</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table" id="fullRuleIndexTable"></table>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <!-- iOS MOBILE BOTTOM TAB BAR -->
+  <nav class="ios-bottom-tabs" aria-label="Điều hướng di động">
+    <button type="button" class="nav-tab is-active" data-view="rules">
+      <svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+      <span>Học luật</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="original">
+      <svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+      </svg>
+      <span>File đề</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="field">
+      <svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="12" y1="3" x2="12" y2="21" />
+      </svg>
+      <span>Sân</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="quiz">
+      <svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 11l3 3L22 4" />
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+      </svg>
+      <span>Kiểm tra</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="teach">
+      <svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="5" width="20" height="14" rx="3" />
+        <line x1="6" y1="10" x2="14" y2="10" />
+        <line x1="6" y1="14" x2="11" y2="14" />
+      </svg>
+      <span>Ôn nhanh</span>
+    </button>
+  </nav>
 
-  <!-- MODAL FOR VERBATIM SOURCE WHEN PDF NOT ATTACHED -->
-  <div id="pdfPromptModal" class="modal-backdrop" hidden>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-head">
-        <h3 id="modalTitle">Mở trang PDF gốc (TU13)</h3>
-        <button type="button" class="icon-close-btn" id="closeModalBtn" aria-label="Đóng">✕</button>
+  <!-- ==================== iOS SLIDE-OVER SHEET: FILE ĐỀ GỐC (PDF-FIRST, ZERO TAB SWITCH) ==================== -->
+  <div id="originalDrawerBackdrop" class="ios-sheet-backdrop" hidden></div>
+  <aside id="originalDrawer" class="ios-sheet" aria-label="Xem trực tiếp File đề TU13 ngay trong trang" hidden>
+    <div class="ios-sheet-head">
+      <div class="ios-sheet-title-wrap">
+        <span class="ios-sheet-eyebrow">FILE ĐỀ GỐC TU13 · XEM NGAY TRONG TRANG</span>
+        <h3 id="drawerTitle">Section 11 — Game Rules</h3>
       </div>
-      <div class="modal-body" id="modalBody"></div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-secondary" id="modalCancelBtn">Đóng</button>
-        <button type="button" class="btn btn-primary" id="modalChoosePdfBtn">📂 Chọn file PDF TU13 để mở thẳng trang này</button>
+      <div class="ios-sheet-actions">
+        <button type="button" class="ios-text-btn" id="drawerExpandWidthBtn">Rộng</button>
+        <button type="button" class="ios-done-btn" id="drawerCloseBtn">Xong</button>
+      </div>
+    </div>
+
+    <div class="ios-sheet-bar">
+      <div class="ios-segmented">
+        <button type="button" class="drawer-tab is-active" data-drawer-mode="pdf">PDF gốc</button>
+        <button type="button" class="drawer-tab" data-drawer-mode="text">Nguyên văn</button>
+      </div>
+      <div class="ios-sheet-stepper">
+        <button type="button" class="ios-step-btn" id="drawerPrevPageBtn" aria-label="Trang trước">‹</button>
+        <label class="ios-page-stepper compact">
+          <span>Tr.</span>
+          <input type="number" id="drawerPageInput" min="1" max="175" value="99" />
+          <span>/175</span>
+        </label>
+        <button type="button" class="ios-step-btn" id="drawerNextPageBtn" aria-label="Trang sau">›</button>
+      </div>
+    </div>
+
+    <div id="drawerPdfPane" class="ios-sheet-pdf">
+      <div id="drawerPdfEmpty" class="ios-empty-state compact" hidden>
+        <h3>Chưa nạp file PDF</h3>
+        <p>Chọn file PDF TU13 từ máy để xem trực tiếp đúng trang ngay tại đây.</p>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
+          <button type="button" class="ios-primary-btn sm" id="drawerChoosePdfBtn">Chọn file PDF</button>
+          <button type="button" class="ios-secondary-btn sm" id="drawerFallbackTextBtn">Xem nguyên văn</button>
+        </div>
+      </div>
+      <iframe id="drawerPdfIframe" title="Bản gốc PDF TU13 nhúng" class="ios-pdf-iframe"></iframe>
+    </div>
+
+    <div id="drawerTextPane" class="ios-sheet-body" hidden></div>
+  </aside>
+
+  <!-- ==================== iOS MODAL SHEET: HỒ SƠ HỌC SINH & LƯU DỮ LIỆU ĐỘI ==================== -->
+  <div id="profileModalBackdrop" class="ios-sheet-backdrop" hidden></div>
+  <div id="profileModal" class="ios-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" hidden>
+    <div class="ios-sheet-head">
+      <div>
+        <span class="ios-sheet-eyebrow">LƯU TỰ ĐỘNG TRÊN MÁY &amp; SAO LƯU FILE</span>
+        <h3 id="profileModalTitle">Hồ sơ học sinh &amp; Dữ liệu đội</h3>
+      </div>
+      <button type="button" class="ios-done-btn" id="closeProfileModalBtn">Xong</button>
+    </div>
+
+    <div class="ios-modal-body">
+      <!-- Current Active Student Card -->
+      <div class="ios-group-label">Hồ sơ đang sử dụng</div>
+      <div class="ios-grouped-list" style="margin-bottom: 18px;">
+        <div class="ios-form-row">
+          <label for="profileNameInput">Tên học sinh</label>
+          <input type="text" id="profileNameInput" class="ios-inline-input" placeholder="Nhập tên bạn (vd: Minh)" maxlength="40" />
+        </div>
+        <div class="ios-form-row">
+          <label for="profileRoleSelect">Vai trò trong đội</label>
+          <select id="profileRoleSelect" class="ios-select">
+            <option value="drive">Drive Team</option>
+            <option value="build">Cơ khí &amp; Điện</option>
+            <option value="code">Lập trình &amp; Vision</option>
+            <option value="event">Sự kiện &amp; Portfolio</option>
+          </select>
+        </div>
+        <div class="ios-form-row">
+          <span style="font-size:0.86rem;color:var(--label-secondary);" id="profileSummaryLine">Đã học 0/94 mục · 0/70 câu đúng · 0/24 thẻ</span>
+          <button type="button" class="ios-primary-btn sm" id="saveProfileMetaBtn">Lưu tên</button>
+        </div>
+      </div>
+
+      <!-- Create / Switch Student Profiles -->
+      <div class="ios-group-head-row" style="margin-bottom: 6px;">
+        <span class="ios-group-label" style="margin:0;">Danh sách học sinh trên máy này</span>
+        <button type="button" class="ios-text-btn" id="addNewProfileBtn">+ Thêm bạn mới</button>
+      </div>
+      <div class="ios-grouped-list" id="profileListMount" style="margin-bottom: 18px;"></div>
+
+      <!-- Backup, Transfer & Team Aggregation -->
+      <div class="ios-group-label">Sao lưu &amp; Gửi dữ liệu học tập</div>
+      <div class="ios-grouped-list" style="margin-bottom: 18px;">
+        <button type="button" class="ios-list-row" id="exportCurrentProfileBtn">
+          <div>
+            <div style="font-weight:600;color:var(--blue);">Tải file dữ liệu của bạn (.json)</div>
+            <div style="font-size:0.78rem;color:var(--label-secondary);">Lưu trữ vĩnh viễn hoặc gửi file cho đội trưởng để tổng hợp tiến độ</div>
+          </div>
+          <span class="ios-row-count">↓</span>
+        </button>
+        <button type="button" class="ios-list-row" id="importProfilesBtn">
+          <div>
+            <div style="font-weight:600;color:var(--label);">Nhập file dữ liệu học sinh (.json)</div>
+            <div style="font-size:0.78rem;color:var(--label-secondary);">Khôi phục tiến độ cá nhân hoặc chọn nhiều file để gộp bảng điểm cả đội</div>
+          </div>
+          <span class="ios-row-count">↑</span>
+        </button>
+        <button type="button" class="ios-list-row" id="exportTeamCsvBtn">
+          <div>
+            <div style="font-weight:600;color:var(--green-ink);">Xuất bảng theo dõi cả đội ra Excel (.csv)</div>
+            <div style="font-size:0.78rem;color:var(--label-secondary);">Tổng hợp % thuộc luật, điểm kiểm tra cao nhất &amp; trạng thái đạt chuẩn</div>
+          </div>
+          <span class="ios-row-count">↓</span>
+        </button>
+      </div>
+
+      <!-- Team Progress Summary Table -->
+      <div class="ios-group-label">Bảng theo dõi tiến độ cả đội</div>
+      <div class="ios-card" style="margin-bottom: 0; padding: 12px 14px;">
+        <div class="table-wrap">
+          <table class="ios-table" id="teamProgressTable"></table>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- SCRIPTS (Zero-build compatible with both file:// and http://localhost) -->
+  <!-- FLOATING BACK TO TOP -->
+  <button type="button" id="backToTopBtn" class="ios-top-fab" hidden aria-label="Lên đầu trang">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15" />
+    </svg>
+  </button>
+
+  <!-- iOS PILL TOAST -->
+  <div id="toast" class="ios-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- SCRIPTS -->
   <script src="js/data-overview.js"></script>
+  <script src="js/data-game-guide.js"></script>
   <script src="js/data-rules-game.js"></script>
   <script src="js/data-rules-robot.js"></script>
   <script src="js/data-rules-event.js"></script>
+  <script src="js/data-original-manual.js"></script>
   <script src="js/data-quiz.js"></script>
   <script src="js/field-svg.js"></script>
   <script src="js/app.js"></script>

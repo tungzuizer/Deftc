@@ -1,15 +1,18 @@
 // ============================================================================
-// FTC BIOBUZZ™ 2026–2027 (TU13) — Ứng dụng Học Luật, Dạy Đội & Kiểm Tra
+// FTC BIOBUZZ™ 2026–2027 (TU13) — Minimalist iOS App + Multi-Student Data Save
+// + PDF-First In-Page Viewer (ZERO TAB SWITCHING!)
 // ============================================================================
 
 (function () {
   const ALL_RULES = [
+    ...(window.FTC_RULES_GUIDE || []),
     ...window.FTC_RULES_GAME,
     ...window.FTC_RULES_ROBOT,
     ...window.FTC_RULES_EVENT
   ];
 
-  // Bảng ánh xạ các mã luật gộp để bấm tham chiếu chéo KHÔNG BAO GIỜ bị gãy link
+  const ORIGINAL_SECTIONS = window.FTC_ORIGINAL_MANUAL || [];
+
   const RULE_ALIAS = {
     I304: "I303",
     E103: "E101",
@@ -81,40 +84,108 @@
     drive: "Drive Team",
     build: "Cơ khí & Điện",
     code: "Lập trình & Vision",
-    event: "Sự kiện & Giải thưởng"
+    event: "Sự kiện & Portfolio"
   };
 
-  const STORAGE_KEYS = {
+  const LEGACY_KEYS = {
     mastered: "ftc_biobuzz_tu13_mastered_v1",
     history: "ftc_biobuzz_tu13_quiz_history_v1",
-    checklists: "ftc_biobuzz_tu13_checklists_v1"
+    checklists: "ftc_biobuzz_tu13_checklists_v1",
+    wrongQs: "ftc_biobuzz_tu13_wrong_qs_v1",
+    correctQs: "ftc_biobuzz_tu13_correct_qs_v1",
+    flashMastered: "ftc_biobuzz_tu13_flash_mastered_v1"
   };
 
-  // ==================== STATE ====================
-  let currentView = "rules";
-  let pdfBlobUrl = null;
-  let pendingPdfPage = null;
+  const STORE_KEY = "ftc_biobuzz_profiles_v2";
+  const TEXT_LARGE_KEY = "ftc_biobuzz_tu13_text_large_v1";
 
-  const filters = {
-    search: "",
-    group: "all",
-    importance: "all",
-    role: "all"
-  };
+  const CHEVRON_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`;
 
-  let masteredSet = new Set(loadJson(STORAGE_KEYS.mastered, []));
-  let checklistState = loadJson(STORAGE_KEYS.checklists, {});
+  const PDF_CHAPTER_SHORTCUTS = [
+    { label: "Mục 1–2", page: 1 },
+    { label: "Mục 3", page: 22 },
+    { label: "Mục 4", page: 27 },
+    { label: "Mục 5", page: 33 },
+    { label: "Mục 6 Giải", page: 43 },
+    { label: "Mục 8–9 Sân", page: 62 },
+    { label: "Mục 10 Điểm", page: 81 },
+    { label: "Mục 11 (G)", page: 99 },
+    { label: "Mục 12 (R)", page: 119 },
+    { label: "Mục 13–15", page: 147 },
+    { label: "Mục 16", page: 171 }
+  ];
 
-  // Quiz state
-  let quizSession = null;
-  let quizTimerInterval = null;
+  // 6 Học phần phủ trọn 100% Đề thi BIOBUZZ (6 chuyên đề Mục 8–10 + 88 cụm luật = 94 mục)
+  const LEARNING_MODULES = [
+    {
+      id: "mod-game-overview",
+      number: "Bài 1",
+      section: "Mục 8–10 · tr.62–97",
+      title: "Chi tiết Đề thi BIOBUZZ, Sân & Tính điểm",
+      desc: "Toàn cảnh luật chơi, kích thước sân 144\", HIVE/FLOWER/AprilTags, xếp 56 quả bóng, quy tắc FLOWER Owner, 6 RP và Thẻ phạt.",
+      color: "orange",
+      quizTopic: "scoring",
+      icon: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      match: (r) => r.group === "guide"
+    },
+    {
+      id: "mod-scoring-control",
+      number: "Bài 2",
+      section: "Mục 11 · tr.99–117",
+      title: "Ra sân, AUTO, Bóng, HIVE & FLOWER",
+      desc: "An toàn trên sân, Setup trước trận, AUTO 30s, giới hạn 4 bóng, cấm hứng bóng, khóa FLOWER 60s cuối và Human Player thả NECTAR.",
+      color: "blue",
+      quizTopic: "drive",
+      icon: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
+      match: (r) => r.group === "game" && (/^(G1|G2|G3|G40|G41[0-8]$)/.test(r.id) || r.id === "G427")
+    },
+    {
+      id: "mod-contact-drive",
+      number: "Bài 3",
+      section: "Mục 11 · tr.113–118",
+      title: "Va chạm, PINNING & Vùng Bảo vệ",
+      desc: "Luật chặn PIN 3 giây, cấm làm hỏng Robot, vùng an toàn LOADING ZONE, Drive Team và khu vực điều khiển.",
+      color: "red",
+      quizTopic: "fouls",
+      icon: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      match: (r) => r.group === "game" && (/^G4(19|2[0-6]|28)$/.test(r.id))
+    },
+    {
+      id: "mod-robot-mech",
+      number: "Bài 4",
+      section: "Mục 12 · tr.119–134",
+      title: "Robot — Kích thước, Cơ khí & Motor",
+      desc: "Khung 18×18×18\", giới hạn mở rộng 18×24×29\", cân nặng, vật liệu COTS, bảng số ROBOT SIGN, 8 Motor & Servo.",
+      color: "indigo",
+      quizTopic: "robot",
+      icon: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      match: (r) => r.group === "robot" && /^R[1-5]/.test(r.id)
+    },
+    {
+      id: "mod-robot-elec",
+      number: "Bài 5",
+      section: "Mục 12 · tr.135–145",
+      title: "Điện, Pin, Điều khiển & Vision",
+      desc: "Pin 12V NiMH, công tắc nguồn, tiết diện dây 18/22/28 AWG, Control Hub, Limelight 3A, cấm FTC Dashboard & tay cầm không dây.",
+      color: "teal",
+      quizTopic: "robot",
+      icon: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      match: (r) => r.group === "robot" && /^R[6-9]/.test(r.id)
+    },
+    {
+      id: "mod-event-awards",
+      number: "Bài 6",
+      section: "Mục 1–6 & 13–15",
+      title: "Inspection, Sự kiện, Giải thưởng & Giải đấu",
+      desc: "Check-in 45 phút, kiểm tra Robot, an toàn Pit & Wi-Fi, Portfolio 15 trang, phỏng vấn BGK, Question Box & Playoff.",
+      color: "green",
+      quizTopic: "event_awards",
+      icon: `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+      match: (r) => ["inspection", "event", "awards", "tournament"].includes(r.group)
+    }
+  ];
 
-  // Flashcard state
-  let flashcards = [...window.FTC_FLASHCARDS];
-  let flashIdx = 0;
-  let flashFlipped = false;
-
-  // ==================== HELPERS ====================
+  // ==================== STORAGE & MULTI-STUDENT PROFILES ====================
   function loadJson(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -128,16 +199,152 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // Bỏ qua nếu trình duyệt chặn localStorage
+      // ignore storage quota errors
     }
   }
 
+  function makeEmptyProfile(id, name = "Học sinh 1", role = "drive") {
+    return {
+      id,
+      name,
+      role,
+      updatedAt: new Date().toISOString(),
+      mastered: [],
+      checklists: {},
+      wrongQs: [],
+      correctQs: [],
+      flashMastered: [],
+      history: [],
+      bookmarks: [],
+      lastPdfPage: 1
+    };
+  }
+
+  function loadProfileStore() {
+    const existing = loadJson(STORE_KEY, null);
+    if (existing && existing.profiles && Object.keys(existing.profiles).length > 0) {
+      if (!existing.profiles[existing.activeId]) {
+        existing.activeId = Object.keys(existing.profiles)[0];
+      }
+      return existing;
+    }
+
+    // Tự động chuyển dữ liệu cũ (nếu có) sang hồ sơ mặc định đầu tiên
+    const defId = "stu-default";
+    const defProfile = makeEmptyProfile(defId, "Học sinh 1", "drive");
+    defProfile.mastered = loadJson(LEGACY_KEYS.mastered, []);
+    defProfile.checklists = loadJson(LEGACY_KEYS.checklists, {});
+    defProfile.wrongQs = loadJson(LEGACY_KEYS.wrongQs, []);
+    defProfile.correctQs = loadJson(LEGACY_KEYS.correctQs, []);
+    defProfile.flashMastered = loadJson(LEGACY_KEYS.flashMastered, []);
+    defProfile.history = loadJson(LEGACY_KEYS.history, []);
+
+    const store = { activeId: defId, profiles: { [defId]: defProfile } };
+    saveJson(STORE_KEY, store);
+    return store;
+  }
+
+  let profileStore = loadProfileStore();
+
+  function getActiveProfile() {
+    return profileStore.profiles[profileStore.activeId];
+  }
+
+  function persistActiveProfile() {
+    const p = getActiveProfile();
+    if (!p) return;
+    p.mastered = [...masteredSet];
+    p.checklists = { ...checklistState };
+    p.wrongQs = [...wrongQuestionSet];
+    p.correctQs = [...correctQuestionSet];
+    p.flashMastered = [...flashMasteredSet];
+    p.bookmarks = [...pdfBookmarks];
+    p.lastPdfPage = inlinePdfPage;
+    p.updatedAt = new Date().toISOString();
+    saveJson(STORE_KEY, profileStore);
+  }
+
+  function hydrateStateFromActiveProfile() {
+    const p = getActiveProfile();
+    masteredSet = new Set(p.mastered || []);
+    checklistState = { ...(p.checklists || {}) };
+    wrongQuestionSet = new Set(p.wrongQs || []);
+    correctQuestionSet = new Set(p.correctQs || []);
+    flashMasteredSet = new Set(p.flashMastered || []);
+    pdfBookmarks = Array.isArray(p.bookmarks) ? [...p.bookmarks] : [];
+    inlinePdfPage = Math.max(1, Math.min(175, Number(p.lastPdfPage) || 1));
+
+    const nameInput = document.getElementById("quizMemberName");
+    if (nameInput) nameInput.value = p.name || "";
+
+    updateProfileChrome();
+    updateProgressWidgets();
+    renderRules();
+    renderQuizHistory();
+    renderFlashcard();
+    renderChecklists();
+    renderPdfBookmarks();
+  }
+
+  // ==================== APP STATE ====================
+  let currentView = "rules";
+  let pdfSourceUrl = null;
+  let pdfFileName = "";
+
+  const filters = {
+    search: "",
+    role: "all"
+  };
+  let activeModuleId = null; // null = Home 6-Module Grid; string = Focused Lesson Reader
+  let activeRuleId = null;
+  let lessonSubFilter = "all"; // "all" | "biobuzz" | "unmastered"
+
+  let masteredSet = new Set();
+  let checklistState = {};
+  let wrongQuestionSet = new Set();
+  let correctQuestionSet = new Set();
+  let flashMasteredSet = new Set();
+  let pdfBookmarks = [];
+
+  let selectedQuizMode = "exam20";
+  let quizSession = null;
+  let quizTimerInterval = null;
+
+  let flashCat = "all";
+  let flashPool = [...window.FTC_FLASHCARDS];
+  let flashIdx = 0;
+  let flashFlipped = false;
+
+  // PDF-FIRST default in both File đề tab AND Slide-Over Sheet!
+  let origViewMode = "pdf"; // "pdf" | "text" | "index"
+  let origSelectedSecId = ORIGINAL_SECTIONS[0]?.id || "sec-1";
+  let origSearchQuery = "";
+  let inlinePdfPage = 1;
+
+  let drawerState = {
+    open: false,
+    mode: "pdf", // "pdf" | "text"
+    page: 99,
+    secIdx: 0,
+    highlightRuleId: null,
+    wide: false
+  };
+
+  // ==================== HELPERS ====================
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function highlightMatches(text, query) {
+    const safe = escapeHtml(text);
+    const q = (query || "").trim();
+    if (!q || q.length < 2) return safe;
+    const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return safe.replace(new RegExp(`(${escapedQ})`, "gi"), `<mark class="orig-hl">$1</mark>`);
   }
 
   let toastTimer = null;
@@ -149,7 +356,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.hidden = true;
-    }, 2800);
+    }, 2400);
   }
 
   function resolveRuleId(code) {
@@ -160,71 +367,819 @@
   }
 
   function findRuleById(code) {
-    const resolved = resolveRuleId(code);
-    return ALL_RULES.find((r) => r.id === resolved) || null;
+    return ALL_RULES.find((r) => r.id === resolveRuleId(code)) || null;
   }
 
-  function updateMasteryUI() {
-    const el = document.getElementById("masteryCounter");
-    if (el) el.textContent = `${masteredSet.size}/${ALL_RULES.length}`;
+  function findOriginalSectionByPage(page) {
+    const p = Math.max(1, Math.min(175, Number(page) || 1));
+    let idx = ORIGINAL_SECTIONS.findIndex((s) => p >= s.pageStart && p <= s.pageEnd);
+    if (idx === -1) {
+      idx = 0;
+      for (let i = 0; i < ORIGINAL_SECTIONS.length; i++) {
+        if (p >= ORIGINAL_SECTIONS[i].pageStart) idx = i;
+      }
+    }
+    return idx;
   }
 
-  // ==================== PDF PAGE OPENER ====================
-  function openPdfPage(page, contextTitle) {
-    if (pdfBlobUrl) {
-      window.open(`${pdfBlobUrl}#page=${page}`, "_blank", "noopener");
-      showToast(`Đang mở file PDF TU13 tại Trang ${page}/175`);
+  function findOriginalSectionByRule(ruleId) {
+    const resolved = resolveRuleId(ruleId);
+    const rule = findRuleById(resolved);
+    if (rule) {
+      if (rule.group === "game") {
+        const gIdx = ORIGINAL_SECTIONS.findIndex((s) => s.autoPopulateFromGroup === "game");
+        if (gIdx !== -1) return gIdx;
+      }
+      if (rule.group === "robot") {
+        const rIdx = ORIGINAL_SECTIONS.findIndex((s) => s.autoPopulateFromGroup === "robot");
+        if (rIdx !== -1) return rIdx;
+      }
+    }
+    const blockIdx = ORIGINAL_SECTIONS.findIndex((s) =>
+      (s.blocks || []).some((b) => (b.ruleCodes || []).includes(resolved))
+    );
+    if (blockIdx !== -1) return blockIdx;
+    return rule ? findOriginalSectionByPage(rule.page) : 0;
+  }
+
+  function getInitials(name) {
+    const parts = String(name || "H").trim().split(/\s+/).filter(Boolean);
+    const letterWord = [...parts].reverse().find((w) => /[A-Za-zÀ-ỹ]/.test(w.charAt(0)));
+    if (letterWord) return letterWord.charAt(0).toUpperCase();
+    return parts[0] ? parts[0].charAt(0).toUpperCase() : "H";
+  }
+
+  function cleanRuleTitle(title) {
+    return String(title || "").replace(/^\[BIOBUZZ\]\s*/i, "").trim();
+  }
+
+  function formatShortDate(iso) {
+    if (!iso) return "—";
+    try {
+      return new Date(iso).toLocaleString("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    } catch {
+      return "—";
+    }
+  }
+
+  // ==================== PROFILE & TEAM DATA MODAL ====================
+  function updateProfileChrome() {
+    const p = getActiveProfile();
+    if (!p) return;
+    const navAvatar = document.getElementById("navProfileAvatar");
+    const navName = document.getElementById("navProfileName");
+    if (navAvatar) navAvatar.textContent = getInitials(p.name);
+    if (navName) navName.textContent = p.name || "Hồ sơ";
+  }
+
+  function renderProfileModal() {
+    const active = getActiveProfile();
+    const nameInp = document.getElementById("profileNameInput");
+    const roleSel = document.getElementById("profileRoleSelect");
+    const sumLine = document.getElementById("profileSummaryLine");
+    if (nameInp) nameInp.value = active.name || "";
+    if (roleSel) roleSel.value = active.role || "drive";
+    if (sumLine) {
+      sumLine.textContent = `Đã học ${masteredSet.size}/${ALL_RULES.length} luật · ${correctQuestionSet.size}/${window.FTC_QUIZ_BANK.length} câu đúng · ${flashMasteredSet.size}/${window.FTC_FLASHCARDS.length} thẻ`;
+    }
+
+    const profiles = Object.values(profileStore.profiles);
+
+    // 1. Profile Switcher List
+    const listMount = document.getElementById("profileListMount");
+    if (listMount) {
+      listMount.innerHTML = profiles
+        .map((p) => {
+          const isCurrent = p.id === profileStore.activeId;
+          const mCount = (p.mastered || []).length;
+          const qCount = (p.correctQs || []).length;
+          return `
+            <div class="profile-item-row">
+              <button type="button" class="profile-item-left" data-switch-profile="${escapeHtml(p.id)}">
+                <span class="ios-avatar" style="background:${isCurrent ? "var(--blue)" : "#8E8E93"};">${escapeHtml(getInitials(p.name))}</span>
+                <span class="profile-item-meta">
+                  <strong>${escapeHtml(p.name)}</strong>
+                  <span>${escapeHtml(ROLE_LABELS[p.role] || p.role)} · ${mCount}/${ALL_RULES.length} luật · ${qCount}/${window.FTC_QUIZ_BANK.length} câu</span>
+                </span>
+              </button>
+              <div class="profile-item-actions">
+                ${isCurrent ? `<span class="ios-tag evergreen">Đang dùng</span>` : `<button type="button" class="ios-text-btn" data-switch-profile="${escapeHtml(p.id)}">Chọn</button>`}
+                ${profiles.length > 1 ? `<button type="button" class="ios-text-btn danger" data-delete-profile="${escapeHtml(p.id)}">Xóa</button>` : ""}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      listMount.querySelectorAll("[data-switch-profile]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.switchProfile;
+          if (!profileStore.profiles[id]) return;
+          persistActiveProfile();
+          profileStore.activeId = id;
+          saveJson(STORE_KEY, profileStore);
+          hydrateStateFromActiveProfile();
+          renderProfileModal();
+          showToast(`Đã chuyển sang hồ sơ ${profileStore.profiles[id].name}`);
+        });
+      });
+
+      listMount.querySelectorAll("[data-delete-profile]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.deleteProfile;
+          const target = profileStore.profiles[id];
+          if (!target) return;
+          if (!window.confirm(`Xóa hồ sơ "${target.name}" khỏi máy này?`)) return;
+          delete profileStore.profiles[id];
+          if (profileStore.activeId === id) {
+            profileStore.activeId = Object.keys(profileStore.profiles)[0];
+          }
+          saveJson(STORE_KEY, profileStore);
+          hydrateStateFromActiveProfile();
+          renderProfileModal();
+          showToast(`Đã xóa hồ sơ ${target.name}`);
+        });
+      });
+    }
+
+    // 2. Team Progress Table
+    const tbl = document.getElementById("teamProgressTable");
+    if (tbl) {
+      tbl.innerHTML = `
+        <thead>
+          <tr>
+            <th>Học sinh</th>
+            <th>Vai trò</th>
+            <th>Thuộc luật</th>
+            <th>Câu đúng</th>
+            <th>Điểm thi cao nhất</th>
+            <th>Cập nhật</th>
+          </tr>
+        </thead>
+        <tbody class="tabular">
+          ${profiles
+            .map((p) => {
+              const mLen = (p.mastered || []).length;
+              const mPct = Math.round((mLen / ALL_RULES.length) * 100);
+              const cLen = (p.correctQs || []).length;
+              const bestScore = (p.history || []).reduce((mx, h) => Math.max(mx, Number(h.percent) || 0), -1);
+              const bestText =
+                bestScore >= 0
+                  ? `<span class="ios-tag ${bestScore >= 80 ? "evergreen" : "critical"}">${bestScore}%</span>`
+                  : `<span style="color:var(--label-tertiary);">Chưa thi</span>`;
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(p.name)}</strong></td>
+                  <td>${escapeHtml(ROLE_LABELS[p.role] || p.role)}</td>
+                  <td>${mLen}/${ALL_RULES.length} (${mPct}%)</td>
+                  <td>${cLen}/${window.FTC_QUIZ_BANK.length}</td>
+                  <td>${bestText}</td>
+                  <td style="font-size:0.78rem;color:var(--label-tertiary);white-space:nowrap;">${escapeHtml(formatShortDate(p.updatedAt))}</td>
+                </tr>
+              `;
+            })
+            .join("")}
+        </tbody>
+      `;
+    }
+  }
+
+  function openProfileModal() {
+    persistActiveProfile();
+    renderProfileModal();
+    document.getElementById("profileModalBackdrop").hidden = false;
+    document.getElementById("profileModal").hidden = false;
+  }
+
+  function closeProfileModal() {
+    document.getElementById("profileModalBackdrop").hidden = true;
+    document.getElementById("profileModal").hidden = true;
+  }
+
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function sanitizeFilename(name) {
+    return String(name || "HocSinh")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "") || "HocSinh";
+  }
+
+  function exportActiveProfileJson() {
+    persistActiveProfile();
+    const p = getActiveProfile();
+    const payload = {
+      schema: "ftc-biobuzz-tu13-student-v2",
+      exportedAt: new Date().toISOString(),
+      profile: p
+    };
+    downloadFile(
+      `FTC_BIOBUZZ_${sanitizeFilename(p.name)}.json`,
+      JSON.stringify(payload, null, 2),
+      "application/json;charset=utf-8"
+    );
+    showToast(`Đã tải file lưu dữ liệu của ${p.name}`);
+  }
+
+  function exportTeamCsv() {
+    persistActiveProfile();
+    const rows = [
+      ["Ten hoc sinh", "Vai tro", "Muc da thuoc", "Tong muc", "% Hoan thanh", `Cau dung (/${window.FTC_QUIZ_BANK.length})`, `The thuoc (/${window.FTC_FLASHCARDS.length})`, "Diem thi cao nhat (%)", "Dat chuan (>=80%)", "Cap nhat"]
+    ];
+    Object.values(profileStore.profiles).forEach((p) => {
+      const mLen = (p.mastered || []).length;
+      const mPct = Math.round((mLen / ALL_RULES.length) * 100);
+      const best = (p.history || []).reduce((mx, h) => Math.max(mx, Number(h.percent) || 0), -1);
+      rows.push([
+        p.name,
+        ROLE_LABELS[p.role] || p.role,
+        mLen,
+        ALL_RULES.length,
+        `${mPct}%`,
+        (p.correctQs || []).length,
+        (p.flashMastered || []).length,
+        best >= 0 ? `${best}%` : "Chua thi",
+        best >= 80 ? "Dat" : best >= 0 ? "Chua dat" : "Chua thi",
+        formatShortDate(p.updatedAt)
+      ]);
+    });
+    const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    downloadFile("FTC_BIOBUZZ_TienDoDoi.csv", csv, "text/csv;charset=utf-8");
+    showToast("Đã xuất bảng tiến độ cả đội (.csv)");
+  }
+
+  function initProfileModal() {
+    document.getElementById("openProfileModalBtn")?.addEventListener("click", openProfileModal);
+    document.getElementById("openSaveFromHomeBtn")?.addEventListener("click", openProfileModal);
+    document.getElementById("closeProfileModalBtn")?.addEventListener("click", closeProfileModal);
+    document.getElementById("profileModalBackdrop")?.addEventListener("click", closeProfileModal);
+
+    document.getElementById("saveProfileMetaBtn")?.addEventListener("click", () => {
+      const p = getActiveProfile();
+      const newName = document.getElementById("profileNameInput")?.value.trim();
+      const newRole = document.getElementById("profileRoleSelect")?.value || "drive";
+      if (newName) p.name = newName;
+      p.role = newRole;
+      persistActiveProfile();
+      updateProfileChrome();
+      const qInp = document.getElementById("quizMemberName");
+      if (qInp) qInp.value = p.name;
+      renderProfileModal();
+      showToast(`Đã lưu hồ sơ ${p.name}`);
+    });
+
+    document.getElementById("addNewProfileBtn")?.addEventListener("click", () => {
+      const name = window.prompt("Nhập tên học sinh mới (ví dụ: Lan - Cơ khí):");
+      if (!name || !name.trim()) return;
+      persistActiveProfile();
+      const id = `stu-${Date.now()}`;
+      profileStore.profiles[id] = makeEmptyProfile(id, name.trim().slice(0, 40), "drive");
+      profileStore.activeId = id;
+      saveJson(STORE_KEY, profileStore);
+      hydrateStateFromActiveProfile();
+      renderProfileModal();
+      showToast(`Đã tạo hồ sơ ${name.trim()}`);
+    });
+
+    document.getElementById("exportCurrentProfileBtn")?.addEventListener("click", exportActiveProfileJson);
+    document.getElementById("exportTeamCsvBtn")?.addEventListener("click", exportTeamCsv);
+
+    const importInput = document.getElementById("importDataInput");
+    document.getElementById("importProfilesBtn")?.addEventListener("click", () => importInput?.click());
+    importInput?.addEventListener("change", async (e) => {
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      let importedCount = 0;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const incomingList = [];
+          if (data && data.profile && data.profile.name) {
+            incomingList.push(data.profile);
+          } else if (data && data.profiles) {
+            Object.values(data.profiles).forEach((p) => incomingList.push(p));
+          }
+
+          incomingList.forEach((inc) => {
+            const safeId = inc.id && inc.id !== "stu-default" ? inc.id : `stu-imp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            profileStore.profiles[safeId] = {
+              ...makeEmptyProfile(safeId, inc.name || "Học sinh", inc.role || "drive"),
+              ...inc,
+              id: safeId
+            };
+            importedCount += 1;
+          });
+        } catch {
+          // ignore malformed file
+        }
+      }
+
+      importInput.value = "";
+      if (importedCount > 0) {
+        saveJson(STORE_KEY, profileStore);
+        renderProfileModal();
+        showToast(`Đã nhập thành công ${importedCount} hồ sơ học sinh`);
+      } else {
+        showToast("File không đúng định dạng dữ liệu FTC BIOBUZZ (.json)");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!document.getElementById("profileModal")?.hidden) closeProfileModal();
+      }
+    });
+  }
+
+  // ==================== PROGRESS WIDGETS ====================
+  function updateProgressWidgets() {
+    const total = ALL_RULES.length;
+    const count = masteredSet.size;
+
+    const topCounter = document.getElementById("masteryCounter");
+    if (topCounter) topCounter.textContent = `${count}/${total}`;
+
+    const qPill = document.getElementById("quizMasteredPill");
+    if (qPill) qPill.textContent = `Đã đúng ${correctQuestionSet.size}/${window.FTC_QUIZ_BANK.length}`;
+    const wBadge = document.getElementById("wrongCountBadge");
+    if (wBadge) wBadge.textContent = String(wrongQuestionSet.size);
+  }
+
+  // ==================== TEXT SCALE ====================
+  function initTextScale() {
+    const btn = document.getElementById("textScaleBtn");
+    let isLarge = Boolean(loadJson(TEXT_LARGE_KEY, false));
+
+    const apply = () => {
+      document.documentElement.classList.toggle("text-lg", isLarge);
+      btn?.classList.toggle("is-active", isLarge);
+    };
+
+    apply();
+    btn?.addEventListener("click", () => {
+      isLarge = !isLarge;
+      saveJson(TEXT_LARGE_KEY, isLarge);
+      apply();
+      showToast(isLarge ? "Đã bật cỡ chữ lớn" : "Đã về cỡ chữ mặc định");
+    });
+  }
+
+  // ==================== IN-PAGE EMBEDDED PDF (PDF-FIRST, ZERO TAB SWITCHING) ====================
+  function loadPdfIntoIframe(frameId, url, page) {
+    const frame = document.getElementById(frameId);
+    if (!frame) return;
+    const fresh = frame.cloneNode(false);
+    fresh.hidden = false;
+    fresh.src = `${url}#page=${page}&view=FitH`;
+    frame.replaceWith(fresh);
+  }
+
+  function setPdfSource(url, name) {
+    pdfSourceUrl = url;
+    pdfFileName = name;
+
+    const dot = document.getElementById("pdfDot");
+    if (dot) dot.style.background = "#34C759";
+
+    const inlineName = document.getElementById("inlinePdfFileName");
+    if (inlineName) inlineName.textContent = name;
+
+    syncInlinePdfFrame(inlinePdfPage, false);
+    if (drawerState.open && drawerState.mode === "pdf") {
+      syncDrawerPdfFrame(drawerState.page);
+    }
+  }
+
+  function renderPdfChapterBar() {
+    const bar = document.getElementById("pdfChapterBar");
+    if (!bar) return;
+    bar.innerHTML = PDF_CHAPTER_SHORTCUTS.map((ch, idx) => {
+      const nextP = PDF_CHAPTER_SHORTCUTS[idx + 1]?.page || 176;
+      const isActive = inlinePdfPage >= ch.page && inlinePdfPage < nextP;
+      return `<button type="button" class="pdf-chap-btn${isActive ? " is-active" : ""}" data-pdf-chap-page="${ch.page}">${ch.label} (${ch.page})</button>`;
+    }).join("");
+
+    bar.querySelectorAll("[data-pdf-chap-page]").forEach((btn) => {
+      btn.addEventListener("click", () => syncInlinePdfFrame(Number(btn.dataset.pdfChapPage), true));
+    });
+  }
+
+  function renderPdfBookmarks() {
+    const bar = document.getElementById("pdfBookmarksBar");
+    if (!bar) return;
+    if (!pdfBookmarks.length) {
+      bar.hidden = true;
       return;
     }
-    pendingPdfPage = page;
-    const modal = document.getElementById("pdfPromptModal");
-    const body = document.getElementById("modalBody");
-    const title = document.getElementById("modalTitle");
-    if (!modal || !body) return;
-
-    title.textContent = `Trích dẫn gốc: Trang ${page} / 175 (TU13)`;
-    body.innerHTML = `
-      <p>Nội dung <strong>${escapeHtml(contextTitle || "điều luật")}</strong> nằm tại <strong>Trang ${page} / 175</strong> trong tài liệu <em>2026–2027 FIRST Tech Challenge Competition Manual — BIOBUZZ™ Presented by RTX (Version: TU13)</em>.</p>
-      <p>Để mở thẳng đúng <strong>Trang ${page}</strong> trên trình duyệt, hãy chọn file PDF TU13 lưu trên máy tính của bạn (chỉ cần chọn 1 lần cho cả phiên học, dữ liệu ở hoàn toàn trên máy bạn).</p>
-      <p style="font-size:13px;color:#64748B;">Hoặc tải bản mới nhất từ trang chính thức: <a href="https://www.firstinspires.org/robotics/ftc" target="_blank" rel="noopener noreferrer">firstinspires.org/robotics/ftc ↗</a></p>
+    bar.hidden = false;
+    bar.innerHTML = `
+      <span style="color:var(--label-tertiary);font-weight:500;">Trang đã lưu:</span>
+      ${pdfBookmarks
+        .slice()
+        .sort((a, b) => a - b)
+        .map(
+          (pg) => `
+          <span class="bookmark-pill">
+            <button type="button" style="border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;" data-bm-jump="${pg}">Tr.${pg}</button>
+            <button type="button" class="bookmark-del" style="border:0;background:none;cursor:pointer;padding:0 2px;" data-bm-del="${pg}" aria-label="Xóa dấu trang ${pg}">×</button>
+          </span>
+        `
+        )
+        .join("")}
     `;
-    modal.hidden = false;
+
+    bar.querySelectorAll("[data-bm-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => syncInlinePdfFrame(Number(btn.dataset.bmJump), true));
+    });
+    bar.querySelectorAll("[data-bm-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pg = Number(btn.dataset.bmDel);
+        pdfBookmarks = pdfBookmarks.filter((x) => x !== pg);
+        persistActiveProfile();
+        renderPdfBookmarks();
+        showToast(`Đã bỏ lưu trang ${pg}`);
+      });
+    });
   }
 
-  function initPdfAttachment() {
-    const fileInput = document.getElementById("pdfFileInput");
-    const attachLabel = document.getElementById("pdfAttachLabel");
-    const statusText = document.getElementById("pdfStatusText");
-    const modal = document.getElementById("pdfPromptModal");
+  function syncInlinePdfFrame(page, shouldSave = true) {
+    const p = Math.max(1, Math.min(175, Number(page) || 1));
+    inlinePdfPage = p;
+    const empty = document.getElementById("inlinePdfEmptyState");
+    const wrap = document.getElementById("inlinePdfFrameWrap");
+    const inp = document.getElementById("inlinePdfPageInput");
+    if (inp) inp.value = String(p);
+    renderPdfChapterBar();
+    if (shouldSave) persistActiveProfile();
 
+    if (!pdfSourceUrl) {
+      if (empty) empty.hidden = false;
+      if (wrap) wrap.hidden = true;
+      return;
+    }
+
+    if (empty) empty.hidden = true;
+    if (wrap) wrap.hidden = false;
+    loadPdfIntoIframe("inlinePdfIframe", pdfSourceUrl, p);
+  }
+
+  function syncDrawerPdfFrame(page) {
+    const p = Math.max(1, Math.min(175, Number(page) || 1));
+    const empty = document.getElementById("drawerPdfEmpty");
+    const frame = document.getElementById("drawerPdfIframe");
+    const inp = document.getElementById("drawerPageInput");
+    if (inp) inp.value = String(p);
+
+    if (!pdfSourceUrl) {
+      if (empty) empty.hidden = false;
+      if (frame) frame.hidden = true;
+      return;
+    }
+
+    if (empty) empty.hidden = true;
+    loadPdfIntoIframe("drawerPdfIframe", pdfSourceUrl, p);
+  }
+
+  function initPdfSupport() {
+    const fileInput = document.getElementById("pdfFileInput");
     const triggerPick = () => fileInput && fileInput.click();
 
-    document.getElementById("sourcesAttachPdfBtn")?.addEventListener("click", triggerPick);
-    document.getElementById("modalChoosePdfBtn")?.addEventListener("click", triggerPick);
-    document.getElementById("closeModalBtn")?.addEventListener("click", () => (modal.hidden = true));
-    document.getElementById("modalCancelBtn")?.addEventListener("click", () => (modal.hidden = true));
-    modal?.addEventListener("click", (e) => {
-      if (e.target === modal) modal.hidden = true;
+    ["inlineChoosePdfBtn", "inlineEmptyChoosePdfBtn", "drawerChoosePdfBtn"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("click", triggerPick);
     });
 
     fileInput?.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      if (pdfBlobUrl) URL.revokeObjectURL(pdfBlobUrl);
-      pdfBlobUrl = URL.createObjectURL(file);
-      attachLabel?.classList.add("is-loaded");
-      if (statusText) statusText.textContent = "PDF TU13 đã nạp ✓";
-      if (modal) modal.hidden = true;
-      showToast(`Đã nạp "${file.name}"! Bấm vào bất kỳ số Trang nào để mở trực tiếp.`);
-      if (pendingPdfPage) {
-        const p = pendingPdfPage;
-        pendingPdfPage = null;
-        window.open(`${pdfBlobUrl}#page=${p}`, "_blank", "noopener");
+      if (pdfSourceUrl && pdfSourceUrl.startsWith("blob:")) URL.revokeObjectURL(pdfSourceUrl);
+      const blobUrl = URL.createObjectURL(file);
+      setPdfSource(blobUrl, file.name);
+      showToast(`Đã mở ${file.name} ngay trong trang`);
+      if (drawerState.open) {
+        switchDrawerMode("pdf");
+      } else if (currentView === "original") {
+        switchOrigViewMode("pdf");
       }
+    });
+
+    if (window.FTC_BUNDLED_PDF_PATH) {
+      if (window.location.protocol === "file:") {
+        setPdfSource(window.FTC_BUNDLED_PDF_PATH, "BIOBUZZ_TU13.pdf · 175 trang");
+      } else {
+        fetch(window.FTC_BUNDLED_PDF_PATH, { method: "HEAD" })
+          .then((res) => {
+            if (res.ok) setPdfSource(window.FTC_BUNDLED_PDF_PATH, "BIOBUZZ_TU13.pdf · 175 trang");
+          })
+          .catch(() => {});
+      }
+    }
+  }
+
+  // ==================== ORIGINAL MANUAL RENDERER ====================
+  function renderOriginalBlockHtml(b, searchQuery) {
+    const parasHtml = (b.paragraphs || [])
+      .map((p) => `<p class="orig-en-text">${highlightMatches(p, searchQuery)}</p>`)
+      .join("");
+
+    const tableHtml = b.table
+      ? `<div class="table-wrap" style="margin:10px 0;">
+          <table class="ios-table">
+            <thead><tr>${b.table.headers.map((h) => `<th>${highlightMatches(h, searchQuery)}</th>`).join("")}</tr></thead>
+            <tbody class="tabular">
+              ${b.table.rows
+                .map((row) => `<tr>${row.map((cell) => `<td>${highlightMatches(cell, searchQuery)}</td>`).join("")}</tr>`)
+                .join("")}
+            </tbody>
+          </table>
+        </div>`
+      : "";
+
+    const orangeHtml = b.orangeBox
+      ? `<div class="ios-callout orange" style="margin-top:8px;">
+          <span class="ios-callout-title">Orange Box · Page ${escapeHtml(b.page)}</span>
+          ${highlightMatches(b.orangeBox, searchQuery)}
+        </div>`
+      : "";
+
+    const codesHtml = (b.ruleCodes || []).length
+      ? `<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:0.78rem;color:var(--label-tertiary);">Giải thích Tiếng Việt:</span>
+          ${b.ruleCodes
+            .map((code) => `<button type="button" class="ref-chip" data-orig-jump-vi="${escapeHtml(code)}">${escapeHtml(code)}</button>`)
+            .join("")}
+        </div>`
+      : "";
+
+    return `
+      <div class="orig-block">
+        <div class="orig-block-head">
+          <h3>${highlightMatches(b.heading, searchQuery)}</h3>
+          <span class="orig-page-tag">Page ${escapeHtml(b.page)} / 175</span>
+        </div>
+        ${parasHtml}
+        ${tableHtml}
+        ${orangeHtml}
+        ${codesHtml}
+      </div>
+    `;
+  }
+
+  function renderOriginalSectionHtml(sec, options = {}) {
+    const { highlightRuleId = null, searchQuery = "", inDrawer = false } = options;
+    const parts = [];
+
+    parts.push(`
+      <div class="orig-doc-header">
+        <div>
+          <h2>${escapeHtml(sec.secNum)}: ${escapeHtml(sec.title)}</h2>
+          <div class="orig-doc-sub">${escapeHtml(sec.titleVi)} · Pages ${sec.pageStart}–${sec.pageEnd}</div>
+        </div>
+        ${
+          pdfSourceUrl && !inDrawer
+            ? `<button type="button" class="ios-tint-btn sm" data-orig-open-pdf-page="${sec.pageStart}">Mở PDF tr.${sec.pageStart}</button>`
+            : ""
+        }
+      </div>
+    `);
+
+    (sec.blocks || []).forEach((b) => parts.push(renderOriginalBlockHtml(b, searchQuery)));
+    (sec.extraTables || []).forEach((tb) => parts.push(renderOriginalBlockHtml(tb, searchQuery)));
+
+    if (sec.autoPopulateFromGroup) {
+      const targetResolved = highlightRuleId ? resolveRuleId(highlightRuleId) : null;
+      const rules = ALL_RULES.filter((r) => r.group === sec.autoPopulateFromGroup);
+
+      rules.forEach((r) => {
+        const isTarget = targetResolved && r.id === targetResolved;
+        parts.push(`
+          <div class="orig-rule-row${isTarget ? " is-target-highlight" : ""}" data-orig-rule="${escapeHtml(r.id)}">
+            <div class="orig-block-head">
+              <div>
+                <span class="rule-code-badge" style="margin-right:6px;">${escapeHtml(r.id)}</span>
+                <span class="orig-rule-headline">${highlightMatches(r.titleEn, searchQuery)}</span>
+              </div>
+              <span class="orig-page-tag">p.${r.page}</span>
+            </div>
+            <p class="orig-en-text">${highlightMatches(r.verbatimEn, searchQuery)}</p>
+            <div class="orig-violation-line">Violation: ${highlightMatches(r.violation, searchQuery)}</div>
+            ${
+              r.orangeBox
+                ? `<div class="ios-callout orange" style="margin-top:8px;">
+                    <span class="ios-callout-title">Orange Box · p.${r.page}</span>
+                    ${highlightMatches(r.orangeBox, searchQuery)}
+                  </div>`
+                : ""
+            }
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="ref-chip" data-orig-jump-vi="${escapeHtml(r.id)}">Bài giảng ${escapeHtml(r.id)}</button>
+              ${pdfSourceUrl ? `<button type="button" class="ios-tint-btn sm" style="height:28px;font-size:0.76rem;" data-orig-open-pdf-page="${r.page}">PDF tr.${r.page}</button>` : ""}
+            </div>
+          </div>
+        `);
+      });
+    }
+
+    if (sec.autoPopulateGlossary) {
+      const gl = window.FTC_OVERVIEW.glossary;
+      parts.push(`
+        <div class="table-wrap">
+          <table class="ios-table">
+            <thead><tr><th>Term</th><th>Official Definition (TU13)</th><th>Page</th></tr></thead>
+            <tbody>
+              ${gl
+                .map(
+                  (g) => `<tr>
+                  <td><strong style="font-family:var(--font-mono);">${highlightMatches(g.term, searchQuery)}</strong></td>
+                  <td>${highlightMatches(g.def, searchQuery)}</td>
+                  <td class="tabular">p.${g.page}</td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `);
+    }
+
+    return parts.join("");
+  }
+
+  // ==================== iOS SLIDE-OVER SHEET (PDF-FIRST, ZERO TAB SWITCH) ====================
+  function openOriginalDrawer({ page = 1, ruleId = null, title = "" } = {}) {
+    const secIdx = ruleId ? findOriginalSectionByRule(ruleId) : findOriginalSectionByPage(page);
+    const sec = ORIGINAL_SECTIONS[secIdx] || ORIGINAL_SECTIONS[0];
+    const resolvedRule = ruleId ? findRuleById(ruleId) : null;
+    const targetPage = Math.max(1, Math.min(175, Number(page) || (resolvedRule ? resolvedRule.page : sec.pageStart)));
+
+    drawerState.open = true;
+    drawerState.secIdx = secIdx;
+    drawerState.page = targetPage;
+    drawerState.highlightRuleId = ruleId ? resolveRuleId(ruleId) : null;
+    // Mặc định mở thẳng đúng trang PDF gốc nếu đã có file PDF!
+    drawerState.mode = pdfSourceUrl ? "pdf" : "text";
+
+    const drawer = document.getElementById("originalDrawer");
+    const backdrop = document.getElementById("originalDrawerBackdrop");
+    if (drawer) drawer.hidden = false;
+    if (backdrop) backdrop.hidden = false;
+
+    const titleEl = document.getElementById("drawerTitle");
+    if (titleEl) {
+      titleEl.textContent = title ? `${title} · tr.${targetPage}` : `${sec.secNum}: ${sec.title}`;
+    }
+
+    renderDrawerContent();
+  }
+
+  function closeOriginalDrawer() {
+    drawerState.open = false;
+    document.getElementById("originalDrawer").hidden = true;
+    document.getElementById("originalDrawerBackdrop").hidden = true;
+  }
+
+  function switchDrawerMode(mode) {
+    drawerState.mode = mode;
+    document.querySelectorAll(".drawer-tab").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.drawerMode === mode);
+    });
+    const paneText = document.getElementById("drawerTextPane");
+    const panePdf = document.getElementById("drawerPdfPane");
+    if (paneText) paneText.hidden = mode !== "text";
+    if (panePdf) panePdf.hidden = mode !== "pdf";
+
+    if (mode === "pdf") {
+      syncDrawerPdfFrame(drawerState.page);
+    }
+  }
+
+  function renderDrawerContent() {
+    const sec = ORIGINAL_SECTIONS[drawerState.secIdx] || ORIGINAL_SECTIONS[0];
+    const pageInp = document.getElementById("drawerPageInput");
+    if (pageInp) pageInp.value = String(drawerState.page);
+
+    const paneText = document.getElementById("drawerTextPane");
+    if (paneText) {
+      paneText.innerHTML = renderOriginalSectionHtml(sec, {
+        highlightRuleId: drawerState.highlightRuleId,
+        inDrawer: true
+      });
+
+      paneText.querySelectorAll("[data-orig-jump-vi]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          closeOriginalDrawer();
+          jumpToRule(btn.dataset.origJumpVi);
+        });
+      });
+
+      paneText.querySelectorAll("[data-orig-open-pdf-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          drawerState.page = Number(btn.dataset.origOpenPdfPage);
+          switchDrawerMode("pdf");
+        });
+      });
+
+      requestAnimationFrame(() => {
+        if (drawerState.highlightRuleId) {
+          const targetEl = paneText.querySelector(`[data-orig-rule="${drawerState.highlightRuleId}"]`);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+        }
+        paneText.scrollTop = 0;
+      });
+    }
+
+    switchDrawerMode(drawerState.mode);
+  }
+
+  function initDrawer() {
+    document.getElementById("drawerCloseBtn")?.addEventListener("click", closeOriginalDrawer);
+    document.getElementById("originalDrawerBackdrop")?.addEventListener("click", closeOriginalDrawer);
+    document.getElementById("drawerFallbackTextBtn")?.addEventListener("click", () => switchDrawerMode("text"));
+
+    document.getElementById("drawerExpandWidthBtn")?.addEventListener("click", () => {
+      drawerState.wide = !drawerState.wide;
+      document.getElementById("originalDrawer")?.classList.toggle("is-wide", drawerState.wide);
+      const btn = document.getElementById("drawerExpandWidthBtn");
+      if (btn) btn.textContent = drawerState.wide ? "Thu gọn" : "Rộng";
+    });
+
+    document.querySelectorAll(".drawer-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchDrawerMode(btn.dataset.drawerMode));
+    });
+
+    document.getElementById("drawerPrevPageBtn")?.addEventListener("click", () => {
+      if (drawerState.mode === "pdf" && pdfSourceUrl) {
+        drawerState.page = Math.max(1, drawerState.page - 1);
+        syncDrawerPdfFrame(drawerState.page);
+      } else {
+        drawerState.secIdx = (drawerState.secIdx - 1 + ORIGINAL_SECTIONS.length) % ORIGINAL_SECTIONS.length;
+        const sec = ORIGINAL_SECTIONS[drawerState.secIdx];
+        drawerState.page = sec.pageStart;
+        drawerState.highlightRuleId = null;
+        document.getElementById("drawerTitle").textContent = `${sec.secNum}: ${sec.title}`;
+        renderDrawerContent();
+      }
+    });
+
+    document.getElementById("drawerNextPageBtn")?.addEventListener("click", () => {
+      if (drawerState.mode === "pdf" && pdfSourceUrl) {
+        drawerState.page = Math.min(175, drawerState.page + 1);
+        syncDrawerPdfFrame(drawerState.page);
+      } else {
+        drawerState.secIdx = (drawerState.secIdx + 1) % ORIGINAL_SECTIONS.length;
+        const sec = ORIGINAL_SECTIONS[drawerState.secIdx];
+        drawerState.page = sec.pageStart;
+        drawerState.highlightRuleId = null;
+        document.getElementById("drawerTitle").textContent = `${sec.secNum}: ${sec.title}`;
+        renderDrawerContent();
+      }
+    });
+
+    document.getElementById("drawerPageInput")?.addEventListener("change", (e) => {
+      const p = Math.max(1, Math.min(175, Number(e.target.value) || 1));
+      drawerState.page = p;
+      e.target.value = String(p);
+      if (drawerState.mode === "pdf" && pdfSourceUrl) {
+        syncDrawerPdfFrame(p);
+      } else {
+        drawerState.secIdx = findOriginalSectionByPage(p);
+        const sec = ORIGINAL_SECTIONS[drawerState.secIdx];
+        drawerState.highlightRuleId = null;
+        document.getElementById("drawerTitle").textContent = `${sec.secNum}: ${sec.title} · tr.${p}`;
+        renderDrawerContent();
+      }
+    });
+
+    document.getElementById("openQuickOriginalBtn")?.addEventListener("click", () => {
+      openOriginalDrawer({ page: inlinePdfPage || 99, title: "Competition Manual TU13" });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawerState.open) closeOriginalDrawer();
     });
   }
 
-  // ==================== NAVIGATION & DEEP LINKING ====================
+  // ==================== NAVIGATION ====================
   function switchView(viewName, updateHash = true) {
     currentView = viewName;
     document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -233,36 +1188,69 @@
     document.querySelectorAll(".view").forEach((sec) => {
       sec.classList.toggle("is-active", sec.id === `view-${viewName}`);
     });
-    if (updateHash) {
-      history.replaceState(null, "", `#${viewName}`);
+    if (viewName === "original" && origViewMode === "pdf") {
+      syncInlinePdfFrame(inlinePdfPage, false);
     }
+    if (updateHash) history.replaceState(null, "", `#${viewName}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function getModuleForRule(rule) {
+    return LEARNING_MODULES.find((m) => m.match(rule)) || LEARNING_MODULES[0];
+  }
+
+  function getRulesForModule(mod, roleFilter = "all") {
+    return ALL_RULES.filter((r) => mod.match(r) && (roleFilter === "all" || (r.roles || []).includes(roleFilter)));
+  }
+
+  function openLesson(moduleId, focusRuleId = null) {
+    const mod = LEARNING_MODULES.find((m) => m.id === moduleId) || LEARNING_MODULES[0];
+    activeModuleId = mod.id;
+    lessonSubFilter = "all";
+    document.querySelectorAll("[data-lesson-filter]").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.lessonFilter === "all");
+    });
+
+    const modRules = getRulesForModule(mod, filters.role);
+    const pool = modRules.length ? modRules : getRulesForModule(mod, "all");
+    if (focusRuleId && pool.some((r) => r.id === focusRuleId)) {
+      activeRuleId = focusRuleId;
+    } else {
+      const firstUnmastered = pool.find((r) => !masteredSet.has(r.id));
+      activeRuleId = (firstUnmastered || pool[0])?.id || null;
+    }
+
+    renderRules();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function closeLessonToHome() {
+    activeModuleId = null;
+    activeRuleId = null;
+    renderRules();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function jumpToRule(rawCode) {
     const rule = findRuleById(rawCode);
     if (!rule) {
-      showToast(`Không tìm thấy mã luật ${rawCode}`);
+      showToast(`Không tìm thấy luật ${rawCode}`);
       return;
     }
-    // Reset filters so the target rule is guaranteed visible
     filters.search = "";
-    filters.group = "all";
-    filters.importance = "all";
     filters.role = "all";
-    syncFilterControls();
-    switchView("rules", false);
-    renderRules();
-    history.replaceState(null, "", `#rule-${rule.id}`);
-
-    requestAnimationFrame(() => {
-      const card = document.getElementById(`rule-${rule.id}`);
-      if (!card) return;
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
-      document.querySelectorAll(".rule-card.is-highlighted").forEach((c) => c.classList.remove("is-highlighted"));
-      card.classList.add("is-highlighted");
-      setTimeout(() => card.classList.remove("is-highlighted"), 2600);
+    const s = document.getElementById("ruleSearchInput");
+    const clr = document.getElementById("clearSearchBtn");
+    if (s) s.value = "";
+    if (clr) clr.hidden = true;
+    document.querySelectorAll("#roleFilterRow .role-pill").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.role === "all");
     });
+
+    const mod = getModuleForRule(rule);
+    switchView("rules", false);
+    openLesson(mod.id, rule.id);
+    history.replaceState(null, "", `#rule-${rule.id}`);
   }
 
   function handleUrlHash() {
@@ -272,7 +1260,12 @@
       jumpToRule(hash.slice(5));
       return;
     }
-    if (["rules", "field", "quiz", "teach", "sources"].includes(hash)) {
+    if (hash === "sources") {
+      switchView("original", false);
+      switchOrigViewMode("index");
+      return;
+    }
+    if (["rules", "field", "quiz", "teach", "original"].includes(hash)) {
       switchView(hash, false);
     }
   }
@@ -282,211 +1275,430 @@
     const url = `${base}#rule-${ruleId}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(
-        () => showToast(`Đã sao chép đường dẫn tới luật ${ruleId}!`),
-        () => showToast(`Đường dẫn luật: #rule-${ruleId}`)
+        () => showToast(`Đã sao chép liên kết luật ${ruleId}`),
+        () => showToast(`Liên kết: #rule-${ruleId}`)
       );
     } else {
-      window.prompt("Sao chép đường dẫn điều luật:", url);
+      window.prompt("Sao chép liên kết điều luật:", url);
     }
   }
 
-  // ==================== VIEW 1: RULES LIBRARY ====================
-  function syncFilterControls() {
-    const s = document.getElementById("ruleSearchInput");
-    const g = document.getElementById("groupFilter");
-    const i = document.getElementById("importanceFilter");
-    const clr = document.getElementById("clearSearchBtn");
-    if (s) s.value = filters.search;
-    if (g) g.value = filters.group;
-    if (i) i.value = filters.importance;
-    if (clr) clr.hidden = !filters.search;
-    document.querySelectorAll(".role-pill").forEach((pill) => {
-      pill.classList.toggle("is-active", pill.dataset.role === filters.role);
-    });
-  }
-
-  function getFilteredRules() {
-    const q = filters.search.trim().toLowerCase();
-    return ALL_RULES.filter((r) => {
-      if (filters.group !== "all" && r.group !== filters.group) return false;
-      if (filters.role !== "all" && !r.roles.includes(filters.role)) return false;
-      if (filters.importance === "critical" && r.importance !== "critical") return false;
-      if (filters.importance === "biobuzz" && r.evergreen !== false) return false;
-      if (filters.importance === "unmastered" && masteredSet.has(r.id)) return false;
-      if (q) {
-        const hay = [
-          r.id,
-          r.subsection,
-          r.titleVi,
-          r.titleEn,
-          r.summary,
-          r.violation,
-          r.orangeBox,
-          r.verbatimEn,
-          ...(r.details || [])
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }
-
-  function renderQuickJumpChips() {
-    const hotRules = ["G304", "G402", "G403", "G407", "G408", "G409", "G410", "G417", "G418", "G421", "G423", "G426", "G427", "R105", "R503", "A201", "T301"];
-    const mount = document.getElementById("quickJumpChips");
-    if (!mount) return;
-    mount.innerHTML = hotRules
-      .map((id) => `<button type="button" class="jump-chip" data-jump-rule="${id}">${id}</button>`)
-      .join("");
-    mount.querySelectorAll("[data-jump-rule]").forEach((btn) => {
-      btn.addEventListener("click", () => jumpToRule(btn.dataset.jumpRule));
-    });
-  }
-
+  // ==================== VIEW 1: GUIDED 6-MODULE HUB + FOCUSED READER ====================
   function renderRules() {
-    const list = getFilteredRules();
-    const container = document.getElementById("rulesContainer");
-    const countEl = document.getElementById("rulesResultCount");
-    if (countEl) countEl.textContent = `Hiển thị ${list.length} / ${ALL_RULES.length} cụm điều luật`;
-    if (!container) return;
+    const homeStage = document.getElementById("rulesHomeStage");
+    const lessonStage = document.getElementById("rulesLessonStage");
+    if (!homeStage || !lessonStage) return;
 
-    if (list.length === 0) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <h3>Không tìm thấy điều luật phù hợp</h3>
-          <p style="margin-top:6px;">Thử xóa bộ lọc hoặc tìm theo mã luật gốc (vd: G410, R105, A201, T301).</p>
-          <button type="button" class="btn btn-secondary btn-sm" id="resetAllFiltersBtn" style="margin-top:12px;">Đặt lại tất cả bộ lọc</button>
-        </div>
-      `;
-      document.getElementById("resetAllFiltersBtn")?.addEventListener("click", () => {
-        filters.search = "";
-        filters.group = "all";
-        filters.importance = "all";
-        filters.role = "all";
-        syncFilterControls();
-        renderRules();
-      });
+    if (activeModuleId) {
+      homeStage.hidden = true;
+      lessonStage.hidden = false;
+      renderFocusedLesson();
+    } else {
+      homeStage.hidden = false;
+      lessonStage.hidden = true;
+      renderRulesHome();
+    }
+  }
+
+  function renderRulesHome() {
+    const q = filters.search.trim().toLowerCase();
+    const searchPanel = document.getElementById("rulesSearchResults");
+    const homeContent = document.getElementById("rulesHomeContent");
+
+    // 1. Live Search Mode
+    if (q.length > 0) {
+      if (homeContent) homeContent.hidden = true;
+      if (searchPanel) {
+        searchPanel.hidden = false;
+        const hits = ALL_RULES.filter((r) => {
+          if (filters.role !== "all" && !(r.roles || []).includes(filters.role)) return false;
+          const hay = [r.id, r.subsection, r.titleVi, r.titleEn, r.summary, r.violation, r.orangeBox, r.verbatimEn, ...(r.details || [])]
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (hits.length === 0) {
+          searchPanel.innerHTML = `<div class="ios-empty-state"><h3>Không tìm thấy "${escapeHtml(filters.search)}"</h3><p>Thử mã luật khác (vd: G410, R105, A201) hoặc từ khóa như NECTAR, PIN, servo.</p></div>`;
+        } else {
+          searchPanel.innerHTML = `
+            <div class="ios-group-label" style="padding-left:4px;">Tìm thấy ${hits.length} điều luật khớp</div>
+            <div class="ios-grouped-list">
+              ${hits
+                .map((r) => {
+                  const mod = getModuleForRule(r);
+                  const done = masteredSet.has(r.id);
+                  return `
+                    <button type="button" class="search-hit-row" data-hit-rule="${r.id}">
+                      <div style="min-width:0;flex:1;">
+                        <div class="rule-meta-line" style="margin-bottom:3px;">
+                          <span class="rule-code-badge">${escapeHtml(r.id)}</span>
+                          ${r.evergreen ? `<span class="ios-tag evergreen">Evergreen</span>` : `<span class="ios-tag biobuzz">BIOBUZZ</span>`}
+                          <span class="rule-meta-page">${escapeHtml(mod.number)} · tr.${r.page}</span>
+                        </div>
+                        <div style="font-weight:600;font-size:0.94rem;color:var(--label);">${escapeHtml(cleanRuleTitle(r.titleVi))}</div>
+                        <div style="font-size:0.83rem;color:var(--label-secondary);margin-top:2px;">${escapeHtml(r.summary)}</div>
+                      </div>
+                      <span class="lesson-status-dot${done ? " is-done" : ""}" style="margin-top:0;">✓</span>
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          `;
+          searchPanel.querySelectorAll("[data-hit-rule]").forEach((btn) => {
+            btn.addEventListener("click", () => jumpToRule(btn.dataset.hitRule));
+          });
+        }
+      }
       return;
     }
 
-    let lastSub = "";
-    const htmlParts = [];
+    // 2. Normal Guided Home Mode (Continue Card + 6 Module Cards)
+    if (searchPanel) searchPanel.hidden = true;
+    if (homeContent) homeContent.hidden = false;
 
-    list.forEach((r) => {
-      if (r.subsection !== lastSub) {
-        lastSub = r.subsection;
-        htmlParts.push(`<div class="subsection-divider">${escapeHtml(r.subsection)}</div>`);
+    const scopedRules = ALL_RULES.filter((r) => filters.role === "all" || (r.roles || []).includes(filters.role));
+    const doneScoped = scopedRules.filter((r) => masteredSet.has(r.id)).length;
+    const pct = scopedRules.length ? Math.round((doneScoped / scopedRules.length) * 100) : 0;
+
+    // Recommend next unmastered important rule first, then any unmastered rule
+    const nextRule =
+      scopedRules.find((r) => !masteredSet.has(r.id) && r.importance === "critical") ||
+      scopedRules.find((r) => !masteredSet.has(r.id)) ||
+      scopedRules[0];
+    const nextMod = nextRule ? getModuleForRule(nextRule) : LEARNING_MODULES[0];
+
+    // Circular Progress Ring math (r = 28, C = 175.9)
+    const circ = 2 * Math.PI * 28;
+    const dashOffset = circ * (1 - pct / 100);
+    const activeName = getActiveProfile()?.name || "bạn";
+
+    const contCard = document.getElementById("continueLearningCard");
+    if (contCard) {
+      const roleTag = filters.role === "all" ? "Toàn bộ đề BIOBUZZ™ TU13" : `Lộ trình ${ROLE_LABELS[filters.role]}`;
+      contCard.innerHTML = `
+        <div class="hero-left">
+          <div class="ios-ring-wrap" aria-label="Tiến độ ${pct}%">
+            <svg width="68" height="68" viewBox="0 0 68 68">
+              <circle cx="34" cy="34" r="28" fill="none" stroke="#E2E8F0" stroke-width="6" />
+              <circle cx="34" cy="34" r="28" fill="none" stroke="#10B981" stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" />
+            </svg>
+            <span class="ios-ring-pct">${pct}%</span>
+          </div>
+          <div style="min-width:0;">
+            <div class="hero-greeting">Chào ${escapeHtml(activeName)} · ${escapeHtml(roleTag)}</div>
+            <div class="hero-title">
+              ${pct === 100 ? "Xuất sắc! Bạn đã thuộc sạch toàn bộ luật TU13" : `Học tiếp: ${escapeHtml(nextRule.id)} — ${escapeHtml(cleanRuleTitle(nextRule.titleVi))}`}
+            </div>
+            <div class="hero-sub">
+              ${
+                pct === 100
+                  ? `Thử làm bài thi thử 20 câu hoặc tổng ôn ${window.FTC_QUIZ_BANK.length} câu để kiểm chứng nhé.`
+                  : `${escapeHtml(nextMod.number)}: ${escapeHtml(nextMod.title)} · Đã thuộc ${doneScoped}/${scopedRules.length} luật`
+              }
+            </div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          ${
+            pct === 100
+              ? `<button type="button" class="ios-primary-btn" id="continueGoQuizBtn">Vào thi thử ngay →</button>`
+              : `<button type="button" class="ios-primary-btn" id="continueNextRuleBtn">Học tiếp ngay →</button>`
+          }
+        </div>
+      `;
+
+      document.getElementById("continueNextRuleBtn")?.addEventListener("click", () => {
+        openLesson(nextMod.id, nextRule.id);
+      });
+      document.getElementById("continueGoQuizBtn")?.addEventListener("click", () => switchView("quiz"));
+    }
+
+    // 6 Clean Pastel-Accented Guided Module Cards
+    const grid = document.getElementById("learningModulesGrid");
+    if (grid) {
+      grid.innerHTML = LEARNING_MODULES.map((mod) => {
+        const modRules = getRulesForModule(mod, filters.role);
+        const modDone = modRules.filter((r) => masteredSet.has(r.id)).length;
+        const modPct = modRules.length ? Math.round((modDone / modRules.length) * 100) : 0;
+        const bioCount = modRules.filter((r) => r.evergreen === false).length;
+
+        return `
+          <button type="button" class="module-card accent-${mod.color}" data-open-module="${mod.id}">
+            <div class="module-card-top">
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <span class="module-icon-badge ${mod.color}" aria-hidden="true">${mod.icon}</span>
+                <div>
+                  <div class="module-pill-row">
+                    <span class="module-num-pill">${escapeHtml(mod.number)}</span>
+                    <span class="module-pages-note">${escapeHtml(mod.section)}</span>
+                  </div>
+                  <div class="module-title">${escapeHtml(mod.title)}</div>
+                </div>
+              </div>
+              <span style="color:var(--label-tertiary);flex-shrink:0;margin-top:2px;">${CHEVRON_SVG}</span>
+            </div>
+            <div class="module-desc">${escapeHtml(mod.desc)}</div>
+            <div class="module-foot">
+              <div class="ios-bar-track">
+                <div class="ios-bar-fill green" style="width:${modPct}%"></div>
+              </div>
+              <div class="module-foot-meta tabular">
+                <span><strong>${modDone}/${modRules.length}</strong> luật${bioCount > 0 ? ` · ${bioCount} BIOBUZZ` : ""}</span>
+                <strong>${modPct}%</strong>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-open-module]").forEach((btn) => {
+        btn.addEventListener("click", () => openLesson(btn.dataset.openModule));
+      });
+    }
+  }
+
+  function renderFocusedLesson() {
+    const mod = LEARNING_MODULES.find((m) => m.id === activeModuleId) || LEARNING_MODULES[0];
+    const allModRules = getRulesForModule(mod, filters.role);
+    const basePool = allModRules.length ? allModRules : getRulesForModule(mod, "all");
+    const doneInMod = basePool.filter((r) => masteredSet.has(r.id)).length;
+
+    const titleEl = document.getElementById("lessonModuleTitle");
+    const progEl = document.getElementById("lessonModuleProgress");
+    if (titleEl) titleEl.textContent = `${mod.number} · ${mod.title}`;
+    if (progEl) progEl.textContent = `${doneInMod}/${basePool.length} đã thuộc`;
+
+    // Apply sub-filter inside the module
+    let visibleRules = basePool.filter((r) => {
+      if (lessonSubFilter === "biobuzz") return r.evergreen === false;
+      if (lessonSubFilter === "unmastered") return !masteredSet.has(r.id);
+      return true;
+    });
+
+    const listEl = document.getElementById("lessonRuleList");
+    const detailEl = document.getElementById("lessonRuleDetail");
+
+    if (visibleRules.length === 0) {
+      if (listEl) {
+        listEl.innerHTML = `<div style="padding:18px;text-align:center;font-size:0.86rem;color:var(--label-secondary);">Không còn luật nào ở mục lọc này.</div>`;
       }
+      if (detailEl) {
+        detailEl.innerHTML = `
+          <div class="ios-empty-state">
+            <h3>${lessonSubFilter === "unmastered" ? "Tuyệt vời! Bạn đã thuộc hết bài này" : "Không có luật khớp bộ lọc"}</h3>
+            <p>${lessonSubFilter === "unmastered" ? "Thử làm bài kiểm tra trắc nghiệm để củng cố kiến thức nhé." : "Chuyển về 'Tất cả' để xem đầy đủ các luật trong bài."}</p>
+            <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+              <button type="button" class="ios-secondary-btn sm" id="lessonResetSubBtn">Hiện tất cả bài này</button>
+              <button type="button" class="ios-primary-btn sm" id="lessonGoQuizDoneBtn">Kiểm tra bài này</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("lessonResetSubBtn")?.addEventListener("click", () => {
+          lessonSubFilter = "all";
+          document.querySelectorAll("[data-lesson-filter]").forEach((b) => b.classList.toggle("is-active", b.dataset.lessonFilter === "all"));
+          renderFocusedLesson();
+        });
+        document.getElementById("lessonGoQuizDoneBtn")?.addEventListener("click", () => {
+          switchView("quiz");
+          startQuiz(mod.quizTopic);
+        });
+      }
+      return;
+    }
 
-      const isMastered = masteredSet.has(r.id);
-      const typeTag = r.evergreen
-        ? `<span class="tag-sample tag-evergreen">*Evergreen</span>`
-        : `<span class="tag-sample tag-biobuzz">🐝 BIOBUZZ 2026–27</span>`;
-      const criticalTag = r.importance === "critical" ? `<span class="badge-critical">🔥 Luật sống còn</span>` : "";
+    if (!visibleRules.some((r) => r.id === activeRuleId)) {
+      activeRuleId = visibleRules[0].id;
+    }
 
-      const bulletsHtml = (r.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("");
-      const refsHtml = (r.refs || [])
+    const currentIdx = visibleRules.findIndex((r) => r.id === activeRuleId);
+    const rule = visibleRules[currentIdx];
+
+    // Left Pane: Compact Scannable Rule List
+    if (listEl) {
+      listEl.innerHTML = visibleRules
+        .map((r) => {
+          const isSel = r.id === rule.id;
+          const isDone = masteredSet.has(r.id);
+          return `
+            <button type="button" class="lesson-nav-item${isSel ? " is-selected" : ""}" data-select-rule="${r.id}">
+              <span class="lesson-status-dot${isDone ? " is-done" : ""}">✓</span>
+              <span class="lesson-nav-body">
+                <span class="lesson-nav-top">
+                  <span class="lesson-nav-code">${escapeHtml(r.id)}</span>
+                  ${r.evergreen ? "" : `<span class="ios-tag biobuzz" style="font-size:0.65rem;padding:1px 6px;">BIOBUZZ</span>`}
+                </span>
+                <span class="lesson-nav-title">${escapeHtml(cleanRuleTitle(r.titleVi))}</span>
+              </span>
+            </button>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll("[data-select-rule]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeRuleId = btn.dataset.selectRule;
+          history.replaceState(null, "", `#rule-${activeRuleId}`);
+          renderFocusedLesson();
+        });
+      });
+    }
+
+    // Right Pane: Calm, Spacious Single-Rule Reading Sheet
+    if (detailEl && rule) {
+      const isMastered = masteredSet.has(rule.id);
+      const isFirst = currentIdx === 0;
+      const isLast = currentIdx === visibleRules.length - 1;
+      const bulletsHtml = (rule.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("");
+      const tableHtml = rule.table
+        ? `<div class="reader-section-label">Bảng tra cứu nhanh chuẩn TU13</div>
+           <div class="table-wrap" style="margin-bottom:18px;">
+             <table class="ios-table">
+               <thead><tr>${rule.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+               <tbody class="tabular">
+                 ${rule.table.rows
+                   .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+                   .join("")}
+               </tbody>
+             </table>
+           </div>`
+        : "";
+      const refsHtml = (rule.refs || [])
         .map((ref) => `<button type="button" class="ref-chip" data-jump-rule="${ref}">${ref}</button>`)
         .join("");
-      const rolesHtml = (r.roles || [])
+      const rolesHtml = (rule.roles || [])
         .map((role) => `<span class="mini-role-tag">${ROLE_LABELS[role] || role}</span>`)
         .join("");
 
-      htmlParts.push(`
-        <article id="rule-${r.id}" class="rule-card${r.evergreen ? "" : " is-biobuzz"}${isMastered ? " is-mastered" : ""}">
-          <div class="rule-head">
-            <div class="rule-title-group">
-              <div class="rule-badges">
-                <span class="rule-code-badge">${escapeHtml(r.id)}</span>
-                ${typeTag}
-                ${criticalTag}
-                <span class="rule-meta-page">Trang ${r.page} / 175 · TU13</span>
-              </div>
-              <h3 class="rule-title-vi">${escapeHtml(r.titleVi)}</h3>
-              <div class="rule-title-en">${escapeHtml(r.titleEn)}</div>
-            </div>
-
-            <div class="rule-actions">
-              <button type="button" class="pdf-mini-btn" data-pdf-page="${r.page}" data-pdf-title="${escapeHtml(r.id + " — " + r.titleVi)}">📄 Trang ${r.page}</button>
-              <button type="button" class="rule-action-btn" data-copy-link="${r.id}" title="Sao chép đường dẫn trực tiếp tới điều luật này">🔗 Copy link</button>
-              <button type="button" class="rule-action-btn${isMastered ? " is-done" : ""}" data-toggle-master="${r.id}">
-                ${isMastered ? "✓ Đã học" : "○ Đánh dấu đã học"}
-              </button>
-            </div>
+      detailEl.innerHTML = `
+        <div class="reader-head-row">
+          <div class="rule-meta-line" style="margin-bottom:0;">
+            <span class="rule-code-badge">${escapeHtml(rule.id)}</span>
+            ${rule.evergreen ? `<span class="ios-tag evergreen">Evergreen</span>` : `<span class="ios-tag biobuzz">BIOBUZZ mới</span>`}
+            ${rule.importance === "critical" ? `<span class="ios-tag critical">Quan trọng</span>` : ""}
+            <span class="rule-meta-page">tr.${rule.page} · ${currentIdx + 1}/${visibleRules.length}</span>
           </div>
-
-          <div class="rule-violation-bar sev-${r.severity}">
-            <span>⚖️ Xử phạt / Hậu quả:</span>
-            <span>${escapeHtml(r.violation)}</span>
+          <div class="reader-head-actions">
+            <button type="button" class="ios-master-toggle compact${isMastered ? " is-done" : ""}" id="readerToggleMasterTopBtn">
+              <span>${isMastered ? "✓ Đã thuộc" : "○ Đánh dấu thuộc"}</span>
+            </button>
+            <button type="button" class="ios-tint-btn sm" id="readerOpenPdfTopBtn">Xem PDF · tr.${rule.page}</button>
           </div>
+        </div>
 
-          <p class="rule-summary">${escapeHtml(r.summary)}</p>
-          ${bulletsHtml ? `<ul class="rule-bullets">${bulletsHtml}</ul>` : ""}
+        <h2 class="reader-title-vi">${escapeHtml(cleanRuleTitle(rule.titleVi))}</h2>
+        <div class="reader-title-en">${escapeHtml(rule.titleEn)}</div>
+
+        <div class="reader-summary-box">${escapeHtml(rule.summary)}</div>
+
+        ${
+          bulletsHtml
+            ? `<div class="reader-section-label">Chi tiết cần nhớ</div>
+               <ul class="reader-bullets">${bulletsHtml}</ul>`
+            : ""
+        }
+
+        ${tableHtml}
+
+        <div class="reader-section-label">${rule.group === "guide" ? "Lưu ý thực chiến quan trọng" : "Mức phạt khi vi phạm"}</div>
+        <div class="reader-penalty-box sev-${rule.severity}">
+          <span class="penalty-dot sev-${rule.severity}" style="margin-top:6px;"></span>
+          <span><strong>${escapeHtml(rule.violation)}</strong></span>
+        </div>
+
+        ${
+          rule.orangeBox
+            ? `<div class="ios-callout orange">
+                <span class="ios-callout-title">Hộp cam lưu ý · Trang ${rule.page}</span>
+                ${escapeHtml(rule.orangeBox)}
+              </div>`
+            : ""
+        }
+
+        <details class="rule-verbatim">
+          <summary>Xem nguyên văn tiếng Anh (TU13)</summary>
+          <blockquote>"${escapeHtml(rule.verbatimEn)}" — <strong>Rule ${escapeHtml(rule.id)}, Page ${rule.page} of 175</strong></blockquote>
+        </details>
+
+        ${
+          refsHtml || rolesHtml
+            ? `<div class="ref-links" style="margin-top:10px;">
+                ${refsHtml ? `<span>Liên quan:</span> ${refsHtml}` : ""}
+                ${rolesHtml}
+              </div>`
+            : ""
+        }
+
+        <div class="reader-action-bar">
+          <button type="button" class="ios-secondary-btn sm" id="readerPrevRuleBtn" ${isFirst ? "disabled" : ""}>‹ Luật trước</button>
+
+          <div class="reader-action-mid">
+            <button type="button" class="ios-text-btn" id="readerCopyLinkBtn">Sao chép link</button>
+          </div>
 
           ${
-            r.orangeBox
-              ? `<div class="orange-callout">
-                  <span class="orange-callout-label">⚠ Lưu ý hộp cam (Competition Manual TU13 · Trang ${r.page})</span>
-                  ${escapeHtml(r.orangeBox)}
-                </div>`
-              : ""
+            isLast
+              ? `<button type="button" class="ios-primary-btn sm" id="readerFinishModQuizBtn">Kiểm tra bài này →</button>`
+              : `<button type="button" class="ios-primary-btn sm" id="readerNextRuleBtn">Luật tiếp ›</button>`
           }
+        </div>
+      `;
 
-          <details class="rule-verbatim">
-            <summary>Xem nguyên văn tiếng Anh (TU13 Verbatim — nguồn thẩm quyền cao nhất theo Sec 1.7.2)</summary>
-            <blockquote>"${escapeHtml(r.verbatimEn)}" — <strong>Rule ${escapeHtml(r.id)}, Page ${r.page} of 175 (TU13)</strong></blockquote>
-          </details>
-
-          <div class="rule-foot">
-            <div class="ref-links">
-              <span>Tham chiếu chéo:</span>
-              ${refsHtml || "<span>Không có</span>"}
-            </div>
-            <div class="role-tags">${rolesHtml}</div>
-          </div>
-        </article>
-      `);
-    });
-
-    container.innerHTML = htmlParts.join("");
-
-    // Bind events inside rule cards
-    container.querySelectorAll("[data-pdf-page]").forEach((btn) => {
-      btn.addEventListener("click", () => openPdfPage(Number(btn.dataset.pdfPage), btn.dataset.pdfTitle));
-    });
-    container.querySelectorAll("[data-copy-link]").forEach((btn) => {
-      btn.addEventListener("click", () => copyRuleLink(btn.dataset.copyLink));
-    });
-    container.querySelectorAll("[data-jump-rule]").forEach((btn) => {
-      btn.addEventListener("click", () => jumpToRule(btn.dataset.jumpRule));
-    });
-    container.querySelectorAll("[data-toggle-master]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.toggleMaster;
-        if (masteredSet.has(id)) {
-          masteredSet.delete(id);
-        } else {
-          masteredSet.add(id);
+      document.getElementById("readerPrevRuleBtn")?.addEventListener("click", () => {
+        if (currentIdx > 0) {
+          activeRuleId = visibleRules[currentIdx - 1].id;
+          renderFocusedLesson();
         }
-        saveJson(STORAGE_KEYS.mastered, [...masteredSet]);
-        updateMasteryUI();
-        renderRules();
       });
-    });
+
+      document.getElementById("readerNextRuleBtn")?.addEventListener("click", () => {
+        if (currentIdx < visibleRules.length - 1) {
+          activeRuleId = visibleRules[currentIdx + 1].id;
+          renderFocusedLesson();
+        }
+      });
+
+      document.getElementById("readerFinishModQuizBtn")?.addEventListener("click", () => {
+        switchView("quiz");
+        startQuiz(mod.quizTopic);
+      });
+
+      document.getElementById("readerToggleMasterTopBtn")?.addEventListener("click", () => {
+        if (masteredSet.has(rule.id)) {
+          masteredSet.delete(rule.id);
+          showToast(`Đã bỏ đánh dấu ${rule.id}`);
+        } else {
+          masteredSet.add(rule.id);
+          showToast(`Đã lưu thuộc luật ${rule.id}`);
+        }
+        persistActiveProfile();
+        updateProgressWidgets();
+        renderFocusedLesson();
+      });
+
+      document.getElementById("readerOpenPdfTopBtn")?.addEventListener("click", () => {
+        openOriginalDrawer({ page: rule.page, ruleId: rule.id, title: `${rule.id} — ${rule.titleEn}` });
+      });
+
+      document.getElementById("readerCopyLinkBtn")?.addEventListener("click", () => copyRuleLink(rule.id));
+
+      detailEl.querySelectorAll("[data-jump-rule]").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToRule(btn.dataset.jumpRule));
+      });
+    }
   }
 
-  // ==================== VIEW 2: STATIC TABLES IN FIELD VIEW ====================
+  // ==================== VIEW 3: FIELD REFERENCE TABLES ====================
   function renderFieldReferenceTables() {
     const ov = window.FTC_OVERVIEW;
 
-    // Table 10-2
     const scoreTbl = document.getElementById("scoringRefTable");
     if (scoreTbl) {
       scoreTbl.innerHTML = `
         <thead>
-          <tr><th>Nhóm</th><th>Hạng mục ghi điểm</th><th>AUTO</th><th>TELEOP</th><th>Nguồn</th></tr>
+          <tr><th>Nhóm</th><th>Hạng mục</th><th>AUTO</th><th>TELEOP</th><th>Nguồn</th></tr>
         </thead>
         <tbody class="tabular">
           ${ov.scoringTable
@@ -496,7 +1708,7 @@
               <td>${escapeHtml(r.item)}</td>
               <td><strong>${escapeHtml(r.auto)}</strong></td>
               <td><strong>${escapeHtml(r.teleop)}</strong></td>
-              <td style="font-size:12px;color:#64748B;">${escapeHtml(r.ref)}</td>
+              <td style="font-size:0.78rem;color:var(--label-tertiary);">${escapeHtml(r.ref)}</td>
             </tr>`
             )
             .join("")}
@@ -504,21 +1716,20 @@
       `;
     }
 
-    // Table 10-3
     const rpTbl = document.getElementById("rpRefTable");
     if (rpTbl) {
       rpTbl.innerHTML = `
         <thead>
-          <tr><th>Loại RP</th><th>Thưởng</th><th>Giải Khu vực &amp; Vòng loại</th><th>Championship</th></tr>
+          <tr><th>Loại RP</th><th>Thưởng</th><th>Khu vực / Vòng loại</th><th>Championship</th></tr>
         </thead>
         <tbody class="tabular">
           ${ov.rpThresholds
             .map(
               (r) => `<tr>
               <td><strong>${escapeHtml(r.name)}</strong></td>
-              <td><span class="tag-sample tag-evergreen">${escapeHtml(r.rp)}</span></td>
+              <td><span class="ios-tag evergreen">${escapeHtml(r.rp)}</span></td>
               <td>${escapeHtml(r.regional)}</td>
-              <td style="color:#64748B;">${escapeHtml(r.champ)}</td>
+              <td style="color:var(--label-tertiary);">${escapeHtml(r.champ)}</td>
             </tr>`
             )
             .join("")}
@@ -526,25 +1737,23 @@
       `;
     }
 
-    // Match Timeline Table 9-1
     const tlMount = document.getElementById("matchTimelineMount");
     if (tlMount) {
       tlMount.innerHTML = ov.matchTimeline
         .map(
           (t) => `
           <div class="timeline-item${t.critical ? " is-critical" : ""}">
-            <div class="timeline-time">⏱ ${escapeHtml(t.timer)}</div>
+            <div class="timeline-time">${escapeHtml(t.timer)}</div>
             <div class="timeline-phase">${escapeHtml(t.phase)}</div>
-            <div class="timeline-audio">🔊 ${escapeHtml(t.audio)}</div>
+            <div class="timeline-audio">Âm thanh: ${escapeHtml(t.audio)}</div>
             <div class="timeline-detail">${escapeHtml(t.detail)}</div>
-            <div style="font-family:var(--font-mono);font-size:11px;color:#64748B;margin-top:6px;">${escapeHtml(t.ref)}</div>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--label-tertiary);margin-top:6px;">${escapeHtml(t.ref)}</div>
           </div>
         `
         )
         .join("");
     }
 
-    // Duration Terms
     const durMount = document.getElementById("durationTermsMount");
     if (durMount) {
       durMount.innerHTML = ov.durationTerms
@@ -552,15 +1761,14 @@
           (d) => `
           <div class="duration-box">
             <strong>${escapeHtml(d.term)}</strong>
-            <div>${escapeHtml(d.meaning)}</div>
-            <div style="font-size:11px;color:#64748B;margin-top:4px;">${escapeHtml(d.ref)}</div>
+            <div style="color:var(--label-secondary);margin-top:2px;">${escapeHtml(d.meaning)}</div>
+            <div style="font-size:0.74rem;color:var(--label-tertiary);margin-top:4px;">${escapeHtml(d.ref)}</div>
           </div>
         `
         )
         .join("");
     }
 
-    // Penalties Table 10-4
     const penMount = document.getElementById("penaltiesMount");
     if (penMount) {
       penMount.innerHTML = ov.penalties
@@ -568,16 +1776,15 @@
           (p) => `
           <div class="penalty-card">
             <span class="penalty-badge ${p.badge}">${escapeHtml(p.type)}</span>
-            <p style="font-weight:650;font-size:14px;">${escapeHtml(p.effect)}</p>
-            <p style="font-size:13px;color:#52525B;margin-top:5px;">${escapeHtml(p.note)}</p>
-            <div style="font-family:var(--font-mono);font-size:11px;color:#64748B;margin-top:6px;">${escapeHtml(p.ref)}</div>
+            <p style="font-weight:600;font-size:0.89rem;">${escapeHtml(p.effect)}</p>
+            <p style="font-size:0.83rem;color:var(--label-secondary);margin-top:4px;">${escapeHtml(p.note)}</p>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--label-tertiary);margin-top:6px;">${escapeHtml(p.ref)}</div>
           </div>
         `
         )
         .join("");
     }
 
-    // Glossary
     const glMount = document.getElementById("glossaryMount");
     if (glMount) {
       glMount.innerHTML = ov.glossary
@@ -586,7 +1793,7 @@
           <div class="glossary-item">
             <div class="glossary-term">
               <span>${escapeHtml(g.term)}</span>
-              <button type="button" class="pdf-mini-btn" style="min-height:26px;padding:2px 7px;font-size:11px;" data-pdf-page="${g.page}" data-pdf-title="Glossary: ${escapeHtml(g.term)}">tr.${g.page}</button>
+              <button type="button" class="ios-text-btn" style="font-size:0.76rem;padding:2px 4px;" data-open-original-page="${g.page}" data-open-original-title="Glossary: ${escapeHtml(g.term)}">tr.${g.page}</button>
             </div>
             <p>${escapeHtml(g.def)}</p>
           </div>
@@ -595,13 +1802,17 @@
         .join("");
     }
 
-    // Bind pdf buttons in view-field
-    document.querySelectorAll("#view-field [data-pdf-page]").forEach((btn) => {
-      btn.addEventListener("click", () => openPdfPage(Number(btn.dataset.pdfPage), btn.dataset.pdfTitle || "Sách luật TU13"));
+    document.querySelectorAll("[data-open-original-page]").forEach((btn) => {
+      btn.addEventListener("click", () =>
+        openOriginalDrawer({
+          page: Number(btn.dataset.openOriginalPage),
+          title: btn.dataset.openOriginalTitle || "Competition Manual TU13"
+        })
+      );
     });
   }
 
-  // ==================== VIEW 3: QUIZ ENGINE ====================
+  // ==================== VIEW 4: 60-QUESTION QUIZ ====================
   function shuffle(arr) {
     const copy = [...arr];
     for (let i = copy.length - 1; i > 0; i--) {
@@ -617,12 +1828,21 @@
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
+  function selectQuizMode(mode) {
+    selectedQuizMode = mode;
+    document.querySelectorAll("#quizModeCards .ios-mode-row").forEach((c) => {
+      c.classList.toggle("is-selected", c.dataset.quizMode === mode);
+    });
+    const topicField = document.getElementById("quizTopicField");
+    if (topicField) topicField.hidden = mode !== "topic";
+  }
+
   function renderQuizHistory() {
-    const list = loadJson(STORAGE_KEYS.history, []);
+    const list = getActiveProfile()?.history || [];
     const mount = document.getElementById("quizHistoryList");
     if (!mount) return;
     if (list.length === 0) {
-      mount.innerHTML = `<p style="color:#64748B;font-size:13.5px;">Chưa có bài kiểm tra nào được lưu trên máy này. Hãy chọn chế độ bên trái để bắt đầu!</p>`;
+      mount.innerHTML = `<p style="color:var(--label-tertiary);font-size:0.88rem;">Chưa có bài kiểm tra nào cho hồ sơ <strong>${escapeHtml(getActiveProfile().name)}</strong>.</p>`;
       return;
     }
     mount.innerHTML = list
@@ -631,8 +1851,8 @@
         (h) => `
         <div class="history-item">
           <div>
-            <strong>${escapeHtml(h.member || "Thành viên ẩn danh")}</strong>
-            <div style="font-size:12px;color:#64748B;">${escapeHtml(h.modeLabel)} · ${escapeHtml(h.date)} · ⏱ ${escapeHtml(h.duration)}</div>
+            <strong style="font-size:0.9rem;">${escapeHtml(h.member || getActiveProfile().name)}</strong>
+            <div style="font-size:0.78rem;color:var(--label-tertiary);">${escapeHtml(h.modeLabel)} · ${escapeHtml(h.duration)} · ${escapeHtml(h.date || "")}</div>
           </div>
           <span class="history-score ${h.percent >= 80 ? "pass" : "fail"}">${h.correct}/${h.total} (${h.percent}%)</span>
         </div>
@@ -642,20 +1862,24 @@
   }
 
   function startQuiz(overrideTopic = null) {
-    const member = document.getElementById("quizMemberName")?.value.trim() || "Thành viên đội";
-    const modeSelect = document.getElementById("quizModeSelect");
+    const rawName = document.getElementById("quizMemberName")?.value.trim();
+    const profile = getActiveProfile();
+    if (rawName && rawName !== profile.name) {
+      profile.name = rawName;
+      persistActiveProfile();
+      updateProfileChrome();
+    }
+    const member = profile.name || "Thành viên đội";
     const topicSelect = document.getElementById("quizTopicSelect");
     const immediate = document.getElementById("quizImmediateFeedback")?.checked ?? true;
 
-    let mode = modeSelect?.value || "exam20";
+    let mode = selectedQuizMode;
     let topic = topicSelect?.value || "scoring";
     if (overrideTopic) {
       mode = "topic";
       topic = overrideTopic;
-      if (modeSelect) modeSelect.value = "topic";
+      selectQuizMode("topic");
       if (topicSelect) topicSelect.value = overrideTopic;
-      const tf = document.getElementById("quizTopicField");
-      if (tf) tf.hidden = false;
     }
 
     let pool = [];
@@ -664,12 +1888,19 @@
     if (mode === "exam20") {
       pool = shuffle(window.FTC_QUIZ_BANK).slice(0, 20);
       modeLabel = "Thi thử 20 câu";
-    } else if (mode === "all45") {
+    } else if (mode === "all60") {
       pool = shuffle(window.FTC_QUIZ_BANK);
-      modeLabel = "Tổng ôn 45 câu";
+      modeLabel = `Tổng ôn ${window.FTC_QUIZ_BANK.length} câu`;
+    } else if (mode === "wrong") {
+      pool = shuffle(window.FTC_QUIZ_BANK.filter((q) => wrongQuestionSet.has(q.id)));
+      if (pool.length === 0) {
+        showToast("Hiện không có câu nào từng làm sai");
+        return;
+      }
+      modeLabel = `Ôn ${pool.length} câu từng sai`;
     } else if (mode === "traps") {
       pool = shuffle(window.FTC_QUIZ_BANK.filter((q) => q.difficulty !== "Cơ bản"));
-      modeLabel = "Trọng tài khó";
+      modeLabel = "Trọng tài khó & Bẫy luật";
     } else {
       pool = shuffle(window.FTC_QUIZ_BANK.filter((q) => q.topic === topic));
       const topicNames = {
@@ -677,12 +1908,11 @@
         drive: "Drive Team & Sân đấu",
         fouls: "Lỗi phạt & Thẻ",
         robot: "Robot & Inspection",
-        event_awards: "Sự kiện & Portfolio"
+        event_awards: "Sự kiện, Giải & Giải đấu"
       };
-      modeLabel = `Chuyên đề: ${topicNames[topic] || topic}`;
+      modeLabel = topicNames[topic] || topic;
     }
 
-    // Xáo trộn thứ tự các phương án A/B/C/D cho mỗi câu hỏi để chống học vẹt vị trí!
     const prepared = pool.map((q) => {
       const indexed = q.options.map((text, idx) => ({ text, isRight: idx === q.answer }));
       const mixed = shuffle(indexed);
@@ -716,6 +1946,17 @@
     }, 1000);
 
     renderActiveQuestion();
+  }
+
+  function recordAnswerProgress(q, isCorrect) {
+    if (isCorrect) {
+      correctQuestionSet.add(q.id);
+      wrongQuestionSet.delete(q.id);
+    } else {
+      wrongQuestionSet.add(q.id);
+    }
+    persistActiveProfile();
+    updateProgressWidgets();
   }
 
   function renderActiveQuestion() {
@@ -753,7 +1994,9 @@
 
     optsMount.querySelectorAll("[data-opt-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        quizSession.answers[currentIdx] = Number(btn.dataset.optIdx);
+        const idx = Number(btn.dataset.optIdx);
+        quizSession.answers[currentIdx] = idx;
+        if (immediate) recordAnswerProgress(q, idx === q.correctIndex);
         renderActiveQuestion();
       });
     });
@@ -763,18 +2006,20 @@
       const isRight = chosen === q.correctIndex;
       const ruleObj = findRuleById(q.ruleId);
       fb.hidden = false;
-      fb.className = `quiz-feedback ${isRight ? "is-correct" : "is-wrong"}`;
+      fb.className = `ios-quiz-feedback ${isRight ? "is-correct" : "is-wrong"}`;
       fb.innerHTML = `
-        <strong>${isRight ? "✅ Chính xác!" : "❌ Chưa đúng!"}</strong>
+        <strong>${isRight ? "Chính xác" : "Chưa đúng — đã tự lưu vào mục Ôn lại câu sai"}</strong>
         <p style="margin-top:6px;">${escapeHtml(q.explanation)}</p>
-        <div style="font-family:var(--font-mono);font-size:12px;margin-top:6px;color:#475569;">Nguồn TU13: ${escapeHtml(q.refLabel)}</div>
+        <div style="font-family:var(--font-mono);font-size:0.78rem;margin-top:6px;color:var(--label-secondary);">${escapeHtml(q.refLabel)}</div>
         <div class="quiz-feedback-actions">
-          <button type="button" class="ref-chip" id="fbJumpRuleBtn">Xem luật ${escapeHtml(q.ruleId)} ↗</button>
-          ${ruleObj ? `<button type="button" class="pdf-mini-btn" id="fbPdfBtn">📄 Trang ${ruleObj.page}</button>` : ""}
+          ${ruleObj ? `<button type="button" class="ios-tint-btn sm" id="fbOrigBtn">Xem PDF · tr.${ruleObj.page}</button>` : ""}
+          <button type="button" class="ref-chip" id="fbJumpRuleBtn">Bài giảng ${escapeHtml(q.ruleId)}</button>
         </div>
       `;
+      document.getElementById("fbOrigBtn")?.addEventListener("click", () => {
+        openOriginalDrawer({ page: ruleObj.page, ruleId: q.ruleId, title: `${ruleObj.id} — Đối chiếu` });
+      });
       document.getElementById("fbJumpRuleBtn")?.addEventListener("click", () => jumpToRule(q.ruleId));
-      document.getElementById("fbPdfBtn")?.addEventListener("click", () => openPdfPage(ruleObj.page, `${ruleObj.id} — ${ruleObj.titleVi}`));
     } else {
       fb.hidden = true;
     }
@@ -783,35 +2028,39 @@
     const nextBtn = document.getElementById("nextQuestionBtn");
     prevBtn.disabled = currentIdx === 0;
     nextBtn.disabled = chosen === null;
-    nextBtn.textContent = currentIdx === questions.length - 1 ? "Nộp bài & Chấm điểm ✓" : "Câu tiếp theo →";
+    nextBtn.textContent = currentIdx === questions.length - 1 ? "Nộp bài" : "Tiếp theo";
   }
 
   function finishQuiz() {
     if (!quizSession) return;
     clearInterval(quizTimerInterval);
 
-    const { member, modeLabel, questions, answers, seconds } = quizSession;
+    const { member, modeLabel, questions, answers, seconds, immediate } = quizSession;
     let correct = 0;
     questions.forEach((q, idx) => {
-      if (answers[idx] === q.correctIndex) correct += 1;
+      const ok = answers[idx] === q.correctIndex;
+      if (ok) correct += 1;
+      if (!immediate) recordAnswerProgress(q, ok);
     });
     const total = questions.length;
     const percent = Math.round((correct / total) * 100);
     const passed = percent >= 80;
     const duration = formatSeconds(seconds);
 
-    // Lưu lịch sử
-    const history = loadJson(STORAGE_KEYS.history, []);
-    history.unshift({
-      member,
-      modeLabel,
-      correct,
-      total,
-      percent,
-      duration,
-      date: new Date().toLocaleString("vi-VN")
-    });
-    saveJson(STORAGE_KEYS.history, history.slice(0, 20));
+    const profile = getActiveProfile();
+    profile.history = [
+      {
+        member,
+        modeLabel,
+        correct,
+        total,
+        percent,
+        duration,
+        date: new Date().toLocaleDateString("vi-VN")
+      },
+      ...(profile.history || [])
+    ].slice(0, 25);
+    persistActiveProfile();
     renderQuizHistory();
 
     document.getElementById("quizActivePanel").hidden = true;
@@ -823,41 +2072,47 @@
       .map((q, idx) => ({ q, idx, chosen: answers[idx], ok: answers[idx] === q.correctIndex }))
       .sort((a, b) => Number(a.ok) - Number(b.ok));
 
+    const wrongInThisRun = wrongFirst.filter((x) => !x.ok).length;
+
     resPanel.innerHTML = `
       <div class="result-banner ${passed ? "pass" : "fail"}">
         <div>
-          <div style="font-size:13px;font-weight:700;text-transform:uppercase;">${passed ? "🎉 ĐẠT CHUẨN RA SÂN (≥ 80%)" : "⚠ CHƯA ĐẠT CHUẨN (< 80%) — CẦN ÔN LẠI CÁC CÂU SAI"}</div>
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:${passed ? "var(--green-ink)" : "var(--red-ink)"};">
+            ${passed ? "Đạt chuẩn ra sân (≥ 80%)" : "Chưa đạt chuẩn (< 80%)"}
+          </div>
           <h2 style="margin-top:4px;">${escapeHtml(member)} — ${escapeHtml(modeLabel)}</h2>
-          <p style="margin-top:4px;font-size:13.5px;">Thời gian: <strong>${duration}</strong> · Ngày kiểm tra: ${new Date().toLocaleString("vi-VN")} · Chuẩn sách luật BIOBUZZ TU13</p>
+          <p style="margin-top:3px;font-size:0.86rem;color:var(--label-secondary);">Đã tự động lưu vào hồ sơ · Thời gian ${duration}</p>
         </div>
         <div class="result-big-score">${correct}/${total} (${percent}%)</div>
       </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
-        <button type="button" class="btn btn-primary" id="retryQuizBtn">Làm bài kiểm tra mới</button>
-        <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ In phiếu kết quả cho Đội trưởng</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+        <button type="button" class="ios-primary-btn sm" id="retryQuizBtn">Làm bài mới</button>
+        ${wrongInThisRun > 0 ? `<button type="button" class="ios-tint-btn sm" id="drillWrongNowBtn">Ôn ngay ${wrongQuestionSet.size} câu sai</button>` : ""}
+        <button type="button" class="ios-secondary-btn sm" id="exportAfterQuizBtn">Tải file kết quả (.json)</button>
+        <button type="button" class="ios-secondary-btn sm" onclick="window.print()">In phiếu điểm</button>
       </div>
 
-      <h3>Chi tiết từng câu (Ưu tiên hiện câu sai trước để ôn tập)</h3>
+      <h3 style="font-size:1rem;">Chi tiết từng câu (Câu sai ở trên)</h3>
       <div class="review-list">
         ${wrongFirst
           .map(({ q, idx, chosen, ok }) => {
             const ruleObj = findRuleById(q.ruleId);
             return `
               <div class="review-item ${ok ? "is-correct" : "is-wrong"}">
-                <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div style="display:flex;justify-content:space-between;gap:10px;">
                   <strong>Câu ${idx + 1}: ${escapeHtml(q.question)}</strong>
-                  <span style="font-weight:800;color:${ok ? "#047857" : "#DC2626"};">${ok ? "✓ Đúng" : "✕ Sai"}</span>
+                  <span style="font-weight:700;white-space:nowrap;color:${ok ? "var(--green-ink)" : "var(--red-ink)"};">${ok ? "Đúng" : "Sai"}</span>
                 </div>
-                <p style="font-size:13.5px;margin-top:6px;">
+                <p style="font-size:0.88rem;margin-top:6px;">
                   Bạn chọn: <strong>${chosen !== null ? letters[chosen] + ". " + escapeHtml(q.mixedOptions[chosen]) : "Chưa chọn"}</strong>
-                  ${!ok ? `<br/>Đáp án đúng: <strong style="color:#047857;">${letters[q.correctIndex]}. ${escapeHtml(q.mixedOptions[q.correctIndex])}</strong>` : ""}
+                  ${!ok ? `<br/>Đáp án đúng: <strong style="color:var(--green-ink);">${letters[q.correctIndex]}. ${escapeHtml(q.mixedOptions[q.correctIndex])}</strong>` : ""}
                 </p>
-                <p style="font-size:13.5px;color:#3F3F46;margin-top:6px;">💡 ${escapeHtml(q.explanation)}</p>
+                <p style="font-size:0.86rem;color:var(--label-secondary);margin-top:6px;">${escapeHtml(q.explanation)}</p>
                 <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span style="font-family:var(--font-mono);font-size:12px;color:#64748B;">${escapeHtml(q.refLabel)}</span>
-                  <button type="button" class="ref-chip" data-jump-rule="${q.ruleId}">Mở luật ${q.ruleId} ↗</button>
-                  ${ruleObj ? `<button type="button" class="pdf-mini-btn" data-pdf-page="${ruleObj.page}" data-pdf-title="${escapeHtml(ruleObj.id)}">📄 Trang ${ruleObj.page}</button>` : ""}
+                  <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--label-tertiary);">${escapeHtml(q.refLabel)}</span>
+                  ${ruleObj ? `<button type="button" class="ios-tint-btn sm" style="height:28px;font-size:0.76rem;" data-rev-orig="${q.ruleId}" data-rev-page="${ruleObj.page}">PDF · tr.${ruleObj.page}</button>` : ""}
+                  <button type="button" class="ref-chip" data-jump-rule="${q.ruleId}">Luật ${q.ruleId}</button>
                 </div>
               </div>
             `;
@@ -870,26 +2125,32 @@
       resPanel.hidden = true;
       document.getElementById("quizSetupPanel").hidden = false;
     });
+    document.getElementById("drillWrongNowBtn")?.addEventListener("click", () => {
+      selectQuizMode("wrong");
+      startQuiz();
+    });
+    document.getElementById("exportAfterQuizBtn")?.addEventListener("click", exportActiveProfileJson);
     resPanel.querySelectorAll("[data-jump-rule]").forEach((b) => {
       b.addEventListener("click", () => jumpToRule(b.dataset.jumpRule));
     });
-    resPanel.querySelectorAll("[data-pdf-page]").forEach((b) => {
-      b.addEventListener("click", () => openPdfPage(Number(b.dataset.pdfPage), b.dataset.pdfTitle));
+    resPanel.querySelectorAll("[data-rev-orig]").forEach((b) => {
+      b.addEventListener("click", () =>
+        openOriginalDrawer({ page: Number(b.dataset.revPage), ruleId: b.dataset.revOrig, title: `Đối chiếu ${b.dataset.revOrig}` })
+      );
     });
   }
 
   function initQuizControls() {
-    const modeSelect = document.getElementById("quizModeSelect");
-    const topicField = document.getElementById("quizTopicField");
-    modeSelect?.addEventListener("change", () => {
-      if (topicField) topicField.hidden = modeSelect.value !== "topic";
+    document.querySelectorAll("#quizModeCards .ios-mode-row").forEach((card) => {
+      card.addEventListener("click", () => selectQuizMode(card.dataset.quizMode));
     });
 
     document.getElementById("startQuizBtn")?.addEventListener("click", () => startQuiz());
     document.getElementById("clearHistoryBtn")?.addEventListener("click", () => {
-      saveJson(STORAGE_KEYS.history, []);
+      getActiveProfile().history = [];
+      persistActiveProfile();
       renderQuizHistory();
-      showToast("Đã xóa lịch sử kiểm tra.");
+      showToast("Đã xóa lịch sử điểm");
     });
 
     document.getElementById("quitQuizBtn")?.addEventListener("click", () => {
@@ -914,32 +2175,63 @@
         finishQuiz();
       }
     });
-
-    renderQuizHistory();
   }
 
-  // ==================== VIEW 4: TEACHING, FLASHCARDS & CHECKLISTS ====================
+  // ==================== VIEW 5: FLASHCARDS, CHECKLISTS, AWARDS & SYLLABUS ====================
+  function rebuildFlashPool() {
+    if (flashCat === "all") {
+      flashPool = [...window.FTC_FLASHCARDS];
+    } else if (flashCat === "need_review") {
+      flashPool = window.FTC_FLASHCARDS.filter((c) => !flashMasteredSet.has(c.id));
+      if (flashPool.length === 0) {
+        showToast("Đã thuộc hết 24/24 thẻ ghi nhớ");
+        flashCat = "all";
+        document.querySelectorAll("#flashcardCatFilter [data-fc-cat]").forEach((c) => {
+          c.classList.toggle("is-active", c.dataset.fcCat === "all");
+        });
+        flashPool = [...window.FTC_FLASHCARDS];
+      }
+    } else {
+      flashPool = window.FTC_FLASHCARDS.filter((c) => c.cat === flashCat);
+    }
+    flashIdx = 0;
+    flashFlipped = false;
+    renderFlashcard();
+  }
+
   function renderFlashcard() {
-    const card = flashcards[flashIdx];
+    const card = flashPool[flashIdx];
     const el = document.getElementById("flashcardCard");
     if (!el || !card) return;
+    const isMastered = flashMasteredSet.has(card.id);
+
     el.classList.toggle("is-flipped", flashFlipped);
     el.setAttribute("aria-pressed", String(flashFlipped));
-    document.getElementById("flashcardCounter").textContent = `${flashIdx + 1} / ${flashcards.length}`;
+    document.getElementById("flashcardCounter").textContent = `${flashIdx + 1} / ${flashPool.length} · Thuộc ${flashMasteredSet.size}/${window.FTC_FLASHCARDS.length}`;
     document.getElementById("flashcardSideLabel").textContent = flashFlipped
-      ? `ĐÁP ÁN CHUẨN TU13 · LUẬT ${card.ruleId} (TRANG ${card.page})`
-      : "CÂU HỎI ÔN TẬP NHANH";
+      ? `ĐÁP ÁN CHUẨN TU13 · ${card.ruleId} (TRANG ${card.page})`
+      : `${isMastered ? "ĐÃ THUỘC · " : ""}CÂU HỎI ÔN TẬP`;
     document.getElementById("flashcardContent").textContent = flashFlipped ? card.back : card.front;
     document.getElementById("flashcardHint").textContent = flashFlipped
-      ? "Bấm lại để lật về câu hỏi · Hoặc bấm nút bên dưới để mở điều luật gốc"
-      : "Bấm vào thẻ (hoặc phím Space) để lật xem đáp án chuẩn sách luật";
+      ? "Chạm lần nữa để quay về câu hỏi"
+      : "Chạm vào thẻ để lật xem đáp án";
   }
 
   function renderChecklists() {
+    const meta = { prematch: "G303 · G304 · G305", inspection: "Section 3.3 & 12" };
+
     ["prematch", "inspection"].forEach((groupKey) => {
       const mount = document.getElementById(`${groupKey}ChecklistMount`);
       if (!mount) return;
       const items = window.FTC_TEACHING.checklists[groupKey];
+      const doneCount = items.filter((i) => Boolean(checklistState[i.id])).length;
+      const pct = Math.round((doneCount / items.length) * 100);
+
+      const lbl = document.getElementById(`${groupKey}ProgressLabel`);
+      const fill = document.getElementById(`${groupKey}ProgressFill`);
+      if (lbl) lbl.textContent = `${meta[groupKey]} · ${doneCount}/${items.length}`;
+      if (fill) fill.style.width = `${pct}%`;
+
       mount.innerHTML = items
         .map((item) => {
           const checked = Boolean(checklistState[item.id]);
@@ -956,15 +2248,45 @@
       mount.querySelectorAll("[data-chk-id]").forEach((inp) => {
         inp.addEventListener("change", () => {
           checklistState[inp.dataset.chkId] = inp.checked;
-          saveJson(STORAGE_KEYS.checklists, checklistState);
+          persistActiveProfile();
           renderChecklists();
         });
       });
     });
   }
 
+  function renderAwardsGuide() {
+    const mount = document.getElementById("awardsGuideMount");
+    if (!mount) return;
+    mount.innerHTML = window.FTC_AWARDS_GUIDE.map(
+      (a) => `
+      <div class="award-card">
+        <div class="award-card-head">
+          <div>
+            <h3>${escapeHtml(a.name)}</h3>
+            <div class="award-group-meta">${escapeHtml(a.group)}</div>
+          </div>
+          <span class="ios-tag ${a.portfolio ? "biobuzz" : "evergreen"}">${a.portfolio ? "Cần Portfolio" : "Tự chọn"}</span>
+        </div>
+        <ul class="award-req-list">
+          ${a.required.map((req) => `<li>${escapeHtml(req)}</li>`).join("")}
+        </ul>
+        <div class="award-card-foot">
+          <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--label-tertiary);">Mục 6.3 · tr.${a.page}</span>
+          <button type="button" class="ios-text-btn" style="font-size:0.8rem;" data-award-orig-page="${a.page}" data-award-name="${escapeHtml(a.name)}">PDF tr.${a.page}</button>
+        </div>
+      </div>
+    `
+    ).join("");
+
+    mount.querySelectorAll("[data-award-orig-page]").forEach((btn) => {
+      btn.addEventListener("click", () =>
+        openOriginalDrawer({ page: Number(btn.dataset.awardOrigPage), title: `Section 6.3 — ${btn.dataset.awardName}` })
+      );
+    });
+  }
+
   function renderTeachingView() {
-    // Curriculum
     const curMount = document.getElementById("curriculumMount");
     if (curMount) {
       curMount.innerHTML = window.FTC_TEACHING.curriculum
@@ -974,19 +2296,18 @@
             <div class="session-head">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span class="session-pill">${escapeHtml(s.session)} · ${escapeHtml(s.duration)}</span>
-                <h3>${escapeHtml(s.title)}</h3>
+                <h3 style="font-size:0.98rem;">${escapeHtml(s.title)}</h3>
               </div>
-              <span class="mini-role-tag">Đối tượng: ${escapeHtml(s.audience)}</span>
+              <span class="mini-role-tag">${escapeHtml(s.audience)}</span>
             </div>
             <ul class="session-objectives">
               ${s.objectives.map((o) => `<li>${escapeHtml(o)}</li>`).join("")}
             </ul>
             <div class="session-foot">
               <div class="ref-links">
-                <span>Luật trọng tâm:</span>
                 ${s.keyRules.map((r) => `<button type="button" class="ref-chip" data-jump-rule="${r}">${r}</button>`).join("")}
               </div>
-              <button type="button" class="btn btn-secondary btn-sm" data-start-topic-quiz="${s.suggestedQuizTopic}">📝 Kiểm tra cuối buổi →</button>
+              <button type="button" class="ios-tint-btn sm" data-start-topic-quiz="${s.suggestedQuizTopic}">Làm đề cuối buổi</button>
             </div>
           </div>
         `
@@ -1004,89 +2325,205 @@
       });
     }
 
-    // Flashcards
-    renderFlashcard();
+    document.querySelectorAll("#flashcardCatFilter [data-fc-cat]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        flashCat = chip.dataset.fcCat;
+        document.querySelectorAll("#flashcardCatFilter [data-fc-cat]").forEach((c) => {
+          c.classList.toggle("is-active", c.dataset.fcCat === flashCat);
+        });
+        rebuildFlashPool();
+      });
+    });
+
     document.getElementById("flashcardCard")?.addEventListener("click", () => {
       flashFlipped = !flashFlipped;
       renderFlashcard();
     });
     document.getElementById("prevFlashcardBtn")?.addEventListener("click", () => {
-      flashIdx = (flashIdx - 1 + flashcards.length) % flashcards.length;
+      flashIdx = (flashIdx - 1 + flashPool.length) % flashPool.length;
       flashFlipped = false;
       renderFlashcard();
     });
     document.getElementById("nextFlashcardBtn")?.addEventListener("click", () => {
-      flashIdx = (flashIdx + 1) % flashcards.length;
+      flashIdx = (flashIdx + 1) % flashPool.length;
       flashFlipped = false;
       renderFlashcard();
     });
     document.getElementById("shuffleFlashcardsBtn")?.addEventListener("click", () => {
-      flashcards = shuffle(flashcards);
+      flashPool = shuffle(flashPool);
       flashIdx = 0;
       flashFlipped = false;
       renderFlashcard();
-      showToast("Đã xáo trộn bộ Flashcard!");
+      showToast("Đã xáo trộn thẻ");
     });
-    document.getElementById("jumpFlashcardRuleBtn")?.addEventListener("click", () => {
-      jumpToRule(flashcards[flashIdx].ruleId);
+    document.getElementById("markFcKnownBtn")?.addEventListener("click", () => {
+      const card = flashPool[flashIdx];
+      if (!card) return;
+      flashMasteredSet.add(card.id);
+      persistActiveProfile();
+      updateProgressWidgets();
+      showToast(`Đã lưu thuộc thẻ ${card.ruleId}`);
+      if (flashCat === "need_review") {
+        rebuildFlashPool();
+      } else {
+        flashIdx = (flashIdx + 1) % flashPool.length;
+        flashFlipped = false;
+        renderFlashcard();
+      }
+    });
+    document.getElementById("markFcReviewBtn")?.addEventListener("click", () => {
+      const card = flashPool[flashIdx];
+      if (!card) return;
+      flashMasteredSet.delete(card.id);
+      persistActiveProfile();
+      updateProgressWidgets();
+      showToast(`Giữ ${card.ruleId} để ôn lại`);
+      flashIdx = (flashIdx + 1) % flashPool.length;
+      flashFlipped = false;
+      renderFlashcard();
+    });
+    document.getElementById("openFlashcardOriginalBtn")?.addEventListener("click", () => {
+      const card = flashPool[flashIdx];
+      if (!card) return;
+      openOriginalDrawer({ page: card.page, ruleId: card.ruleId, title: `Luật ${card.ruleId}` });
     });
 
-    // Keyboard shortcut Space/Arrows when on teach view
     document.addEventListener("keydown", (e) => {
-      if (currentView !== "teach") return;
+      if (currentView !== "teach" || drawerState.open || !document.getElementById("profileModal")?.hidden) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
       if (e.code === "Space") {
         e.preventDefault();
         flashFlipped = !flashFlipped;
         renderFlashcard();
       } else if (e.code === "ArrowRight") {
-        flashIdx = (flashIdx + 1) % flashcards.length;
+        flashIdx = (flashIdx + 1) % flashPool.length;
         flashFlipped = false;
         renderFlashcard();
       } else if (e.code === "ArrowLeft") {
-        flashIdx = (flashIdx - 1 + flashcards.length) % flashcards.length;
+        flashIdx = (flashIdx - 1 + flashPool.length) % flashPool.length;
         flashFlipped = false;
         renderFlashcard();
       }
     });
 
-    // Checklists
-    renderChecklists();
+    renderAwardsGuide();
     document.querySelectorAll("[data-reset-checklist]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.dataset.resetChecklist;
         window.FTC_TEACHING.checklists[key].forEach((i) => delete checklistState[i.id]);
-        saveJson(STORAGE_KEYS.checklists, checklistState);
+        persistActiveProfile();
         renderChecklists();
-        showToast("Đã đặt lại checklist.");
+        showToast("Đã đặt lại checklist");
       });
     });
   }
 
-  // ==================== VIEW 5: OFFICIAL SOURCES & FULL INDEX ====================
-  function renderSourcesView() {
+  // ==================== VIEW 2: FILE ĐỀ PDF + NGUYÊN VĂN + MỤC LỤC ====================
+  function switchOrigViewMode(mode) {
+    origViewMode = mode;
+    document.querySelectorAll(".ios-seg-btn[data-orig-view-mode]").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.origViewMode === mode);
+    });
+    const pdfWs = document.getElementById("originalPdfWorkspace");
+    const textWs = document.getElementById("originalTextWorkspace");
+    const idxWs = document.getElementById("originalIndexWorkspace");
+    if (pdfWs) pdfWs.hidden = mode !== "pdf";
+    if (textWs) textWs.hidden = mode !== "text";
+    if (idxWs) idxWs.hidden = mode !== "index";
+
+    if (mode === "pdf") {
+      syncInlinePdfFrame(inlinePdfPage, false);
+    }
+  }
+
+  function renderOriginalManualView() {
+    const toc = document.getElementById("originalTocList");
+    if (toc) {
+      toc.innerHTML = ORIGINAL_SECTIONS.map(
+        (s) => `
+          <button type="button" class="ios-list-row${s.id === origSelectedSecId ? " is-active" : ""}" data-orig-sec="${s.id}">
+            <span class="ios-row-title">${escapeHtml(s.secNum)} · ${escapeHtml(s.titleVi.split(",")[0])}</span>
+            <span class="ios-row-count tabular">${s.pageStart}</span>
+          </button>
+        `
+      ).join("");
+
+      toc.querySelectorAll("[data-orig-sec]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          origSelectedSecId = btn.dataset.origSec;
+          origSearchQuery = "";
+          const sInp = document.getElementById("originalSearchInput");
+          if (sInp) sInp.value = "";
+          renderOriginalManualView();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    const mount = document.getElementById("originalManualMount");
+    if (!mount) return;
+    const q = origSearchQuery.trim().toLowerCase();
+
+    let sectionsToRender = [];
+    if (q.length >= 2) {
+      sectionsToRender = ORIGINAL_SECTIONS.filter((s) => {
+        if (JSON.stringify(s).toLowerCase().includes(q)) return true;
+        if (s.autoPopulateFromGroup) {
+          return ALL_RULES.filter((r) => r.group === s.autoPopulateFromGroup).some((r) =>
+            `${r.id} ${r.titleEn} ${r.verbatimEn} ${r.orangeBox || ""}`.toLowerCase().includes(q)
+          );
+        }
+        if (s.autoPopulateGlossary) {
+          return window.FTC_OVERVIEW.glossary.some((g) => `${g.term} ${g.def}`.toLowerCase().includes(q));
+        }
+        return false;
+      });
+    } else {
+      const activeSec = ORIGINAL_SECTIONS.find((s) => s.id === origSelectedSecId) || ORIGINAL_SECTIONS[0];
+      sectionsToRender = [activeSec];
+    }
+
+    if (sectionsToRender.length === 0) {
+      mount.innerHTML = `<div class="ios-empty-state"><h3>Không tìm thấy "${escapeHtml(origSearchQuery)}"</h3><p>Thử từ khóa tiếng Anh như <code>NECTAR</code>, <code>damper</code>, <code>18 in.</code>, <code>Limelight</code>.</p></div>`;
+      return;
+    }
+
+    mount.innerHTML = sectionsToRender
+      .map((sec) => `<article class="orig-section-doc">${renderOriginalSectionHtml(sec, { searchQuery: origSearchQuery })}</article>`)
+      .join("");
+
+    mount.querySelectorAll("[data-orig-jump-vi]").forEach((btn) => {
+      btn.addEventListener("click", () => jumpToRule(btn.dataset.origJumpVi));
+    });
+    mount.querySelectorAll("[data-orig-open-pdf-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        inlinePdfPage = Number(btn.dataset.origOpenPdfPage || 1);
+        switchOrigViewMode("pdf");
+      });
+    });
+  }
+
+  function renderOriginalIndexPane() {
     const ov = window.FTC_OVERVIEW;
 
-    // Principles
     const pMount = document.getElementById("manualPrinciplesMount");
     if (pMount) {
       pMount.innerHTML = `
         <div class="principle-box">
-          <h3>📖 Nguồn thẩm quyền &amp; Đơn vị đo</h3>
+          <h3>Nguồn thẩm quyền &amp; Đơn vị đo</h3>
           <p>${escapeHtml(ov.manual.englishAuthorityNote)}</p>
         </div>
         <div class="principle-box">
-          <h3>🗓️ Lịch cập nhật Team Updates</h3>
+          <h3>Lịch cập nhật Team Updates</h3>
           <p>${escapeHtml(ov.manual.teamUpdatesNote)}</p>
         </div>
         <div class="principle-box">
-          <h3>❓ Hệ thống Hỏi–Đáp Q&amp;A</h3>
+          <h3>Hệ thống Hỏi–Đáp Q&amp;A</h3>
           <p>${escapeHtml(ov.manual.qaNote)}</p>
         </div>
       `;
     }
 
-    // Official Links
     const lMount = document.getElementById("officialLinksMount");
     if (lMount) {
       lMount.innerHTML = ov.officialLinks
@@ -1094,26 +2531,25 @@
           (l) => `
           <div class="official-link-item">
             <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.title)} ↗</a>
-            <div class="official-link-meta">${escapeHtml(l.url)} · ${escapeHtml(l.source)}</div>
-            <p style="font-size:13px;color:#52525B;">${escapeHtml(l.desc)}</p>
+            <div class="official-link-meta">${escapeHtml(l.url)}</div>
+            <p style="font-size:0.84rem;color:var(--label-secondary);">${escapeHtml(l.desc)}</p>
           </div>
         `
         )
         .join("");
     }
 
-    // Rule Prefixes Table
     const preTbl = document.getElementById("rulePrefixesTable");
     if (preTbl) {
       preTbl.innerHTML = `
         <thead>
-          <tr><th>Ký hiệu</th><th>Chương (Section)</th><th>Nội dung</th><th>Trang</th></tr>
+          <tr><th>Mã</th><th>Chương</th><th>Nội dung</th><th>Trang</th></tr>
         </thead>
         <tbody class="tabular">
           ${ov.rulePrefixes
             .map(
               (p) => `<tr>
-              <td><span class="rule-code-badge" style="font-size:12px;">${p.code}</span></td>
+              <td><span class="rule-code-badge">${p.code}</span></td>
               <td><strong>${escapeHtml(p.section)}</strong></td>
               <td>${escapeHtml(p.vi)}</td>
               <td style="white-space:nowrap;">${escapeHtml(p.pages)}</td>
@@ -1124,21 +2560,20 @@
       `;
     }
 
-    // Full Rule Index Table with deep-links & PDF triggers
     const idxTbl = document.getElementById("fullRuleIndexTable");
     if (idxTbl) {
       idxTbl.innerHTML = `
         <thead>
-          <tr><th>Mã luật</th><th>Loại</th><th>Nội dung chính</th><th>Trang TU13</th><th>Đường dẫn</th></tr>
+          <tr><th>Mã luật</th><th>Loại</th><th>Nội dung chính</th><th>PDF gốc</th><th>Link</th></tr>
         </thead>
         <tbody class="tabular">
           ${ALL_RULES.map(
             (r) => `<tr>
               <td><button type="button" class="ref-chip" data-jump-rule="${r.id}">${escapeHtml(r.id)}</button></td>
-              <td>${r.evergreen ? `<span class="tag-sample tag-evergreen">*Evergreen</span>` : `<span class="tag-sample tag-biobuzz">BIOBUZZ</span>`}</td>
+              <td>${r.evergreen ? `<span class="ios-tag evergreen">Evergreen</span>` : `<span class="ios-tag biobuzz">BIOBUZZ</span>`}</td>
               <td><strong>${escapeHtml(r.titleVi)}</strong></td>
-              <td><button type="button" class="pdf-mini-btn" data-pdf-page="${r.page}" data-pdf-title="${escapeHtml(r.id)}">📄 tr.${r.page}</button></td>
-              <td><button type="button" class="rule-action-btn" data-copy-link="${r.id}">🔗 #rule-${r.id}</button></td>
+              <td><button type="button" class="ios-text-btn" style="font-size:0.82rem;" data-idx-orig="${r.id}" data-idx-page="${r.page}">tr.${r.page}</button></td>
+              <td><button type="button" class="ios-text-btn" style="font-size:0.82rem;" data-copy-link="${r.id}">Sao chép</button></td>
             </tr>`
           ).join("")}
         </tbody>
@@ -1147,8 +2582,10 @@
       idxTbl.querySelectorAll("[data-jump-rule]").forEach((b) => {
         b.addEventListener("click", () => jumpToRule(b.dataset.jumpRule));
       });
-      idxTbl.querySelectorAll("[data-pdf-page]").forEach((b) => {
-        b.addEventListener("click", () => openPdfPage(Number(b.dataset.pdfPage), b.dataset.pdfTitle));
+      idxTbl.querySelectorAll("[data-idx-orig]").forEach((b) => {
+        b.addEventListener("click", () =>
+          openOriginalDrawer({ page: Number(b.dataset.idxPage), ruleId: b.dataset.idxOrig, title: `Luật ${b.dataset.idxOrig}` })
+        );
       });
       idxTbl.querySelectorAll("[data-copy-link]").forEach((b) => {
         b.addEventListener("click", () => copyRuleLink(b.dataset.copyLink));
@@ -1156,22 +2593,94 @@
     }
   }
 
+  function initOriginalManualControls() {
+    document.querySelectorAll(".ios-seg-btn[data-orig-view-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => switchOrigViewMode(btn.dataset.origViewMode));
+    });
+    document.getElementById("inlineSwitchToTextBtn")?.addEventListener("click", () => switchOrigViewMode("text"));
+
+    document.getElementById("originalSearchInput")?.addEventListener("input", (e) => {
+      origSearchQuery = e.target.value;
+      renderOriginalManualView();
+    });
+
+    const jumpByPageNum = () => {
+      const val = Number(document.getElementById("originalPageJumpInput")?.value);
+      if (!val || val < 1 || val > 175) {
+        showToast("Nhập số trang từ 1 đến 175");
+        return;
+      }
+      const idx = findOriginalSectionByPage(val);
+      origSelectedSecId = ORIGINAL_SECTIONS[idx].id;
+      origSearchQuery = "";
+      const sInp = document.getElementById("originalSearchInput");
+      if (sInp) sInp.value = "";
+      renderOriginalManualView();
+      showToast(`Đã mở ${ORIGINAL_SECTIONS[idx].secNum} (chứa tr.${val})`);
+    };
+
+    document.getElementById("originalPageJumpBtn")?.addEventListener("click", jumpByPageNum);
+    document.getElementById("originalPageJumpInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") jumpByPageNum();
+    });
+
+    document.getElementById("inlinePdfPrevBtn")?.addEventListener("click", () => syncInlinePdfFrame(inlinePdfPage - 1, true));
+    document.getElementById("inlinePdfNextBtn")?.addEventListener("click", () => syncInlinePdfFrame(inlinePdfPage + 1, true));
+    document.getElementById("inlinePdfPageInput")?.addEventListener("change", (e) => syncInlinePdfFrame(Number(e.target.value), true));
+
+    document.getElementById("bookmarkPdfPageBtn")?.addEventListener("click", () => {
+      if (!pdfBookmarks.includes(inlinePdfPage)) {
+        pdfBookmarks.push(inlinePdfPage);
+        persistActiveProfile();
+        renderPdfBookmarks();
+        showToast(`Đã lưu dấu trang ${inlinePdfPage}`);
+      } else {
+        showToast(`Trang ${inlinePdfPage} đã có trong danh sách lưu`);
+      }
+    });
+
+    renderPdfChapterBar();
+    renderOriginalManualView();
+    renderOriginalIndexPane();
+  }
+
+  // ==================== BACK TO TOP ====================
+  function initBackToTop() {
+    const btn = document.getElementById("backToTopBtn");
+    if (!btn) return;
+    window.addEventListener(
+      "scroll",
+      () => {
+        btn.hidden = window.scrollY < 420;
+      },
+      { passive: true }
+    );
+    btn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
   // ==================== BOOTSTRAP ====================
   function init() {
-    // Topbar navigation
     document.querySelectorAll(".nav-tab").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
+      btn.addEventListener("click", () => {
+        if (btn.dataset.view === "rules" && currentView === "rules" && activeModuleId) {
+          closeLessonToHome();
+          return;
+        }
+        switchView(btn.dataset.view);
+      });
     });
     document.getElementById("brandHome")?.addEventListener("click", (e) => {
       e.preventDefault();
+      activeModuleId = null;
       switchView("rules");
+      renderRules();
     });
 
-    // Quiz count badge
     const qBadge = document.getElementById("navQuizCount");
     if (qBadge) qBadge.textContent = String(window.FTC_QUIZ_BANK.length);
 
-    // Filter controls
     const searchInput = document.getElementById("ruleSearchInput");
     const clearSearch = document.getElementById("clearSearchBtn");
     searchInput?.addEventListener("input", () => {
@@ -1187,34 +2696,55 @@
       searchInput?.focus();
     });
 
-    document.getElementById("groupFilter")?.addEventListener("change", (e) => {
-      filters.group = e.target.value;
-      renderRules();
-    });
-    document.getElementById("importanceFilter")?.addEventListener("change", (e) => {
-      filters.importance = e.target.value;
-      renderRules();
-    });
-    document.querySelectorAll(".role-pill").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        filters.role = pill.dataset.role;
-        syncFilterControls();
+    document.querySelectorAll("#roleFilterRow .role-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filters.role = btn.dataset.role;
+        document.querySelectorAll("#roleFilterRow .role-pill").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.role === filters.role);
+        });
         renderRules();
       });
     });
 
-    // Initialize modules
-    updateMasteryUI();
-    initPdfAttachment();
-    renderQuickJumpChips();
-    renderRules();
-    window.FTC_FIELD_UI.init(jumpToRule, openPdfPage);
+    document.getElementById("backToModulesBtn")?.addEventListener("click", closeLessonToHome);
+    document.querySelectorAll("[data-lesson-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lessonSubFilter = btn.dataset.lessonFilter;
+        document.querySelectorAll("[data-lesson-filter]").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.lessonFilter === lessonSubFilter);
+        });
+        renderFocusedLesson();
+      });
+    });
+    document.getElementById("lessonPracticeQuizBtn")?.addEventListener("click", () => {
+      const mod = LEARNING_MODULES.find((m) => m.id === activeModuleId);
+      switchView("quiz");
+      if (mod) startQuiz(mod.quizTopic);
+    });
+
+    // Keyboard navigation ← / → inside Focused Lesson Reader
+    document.addEventListener("keydown", (e) => {
+      if (currentView !== "rules" || !activeModuleId || drawerState.open || !document.getElementById("profileModal")?.hidden) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (e.key === "ArrowRight") document.getElementById("readerNextRuleBtn")?.click();
+      else if (e.key === "ArrowLeft") document.getElementById("readerPrevRuleBtn")?.click();
+    });
+
+    initTextScale();
+    initProfileModal();
+    initDrawer();
+
+    window.FTC_FIELD_UI.init(jumpToRule, (page, title) => openOriginalDrawer({ page, title }));
     renderFieldReferenceTables();
     initQuizControls();
     renderTeachingView();
-    renderSourcesView();
+    initOriginalManualControls();
+    initBackToTop();
 
-    // Handle initial hash & back/forward
+    // Hydrate active student profile data BEFORE loading PDF so lastPdfPage & bookmarks restore cleanly
+    hydrateStateFromActiveProfile();
+    initPdfSupport();
+
     handleUrlHash();
     window.addEventListener("hashchange", handleUrlHash);
   }
