@@ -10,8 +10,8 @@
 // ============================================================================
 
 window.FTC_SYNC_CONFIG = {
-  // Dán URL Google Apps Script Web App dạng "https://script.google.com/macros/s/.../exec"
-  defaultSyncUrl: "",
+  // URL Google Apps Script Web App đã kết nối Google Sheets của đội
+  defaultSyncUrl: "https://script.google.com/macros/s/AKfycbxyCsTJBXIbRrKkPCN0XGfa4mfGJfdwaNVH93_7Nfo6q2p_LzulmHmB9_OR019_1nKMwA/exec",
 
   // Tài khoản Admin mặc định (có thể đổi mật khẩu trực tiếp trong trang Admin)
   // Tên đăng nhập: admin | Mật khẩu mặc định: FTC2027
