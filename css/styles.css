@@ -4679,6 +4679,331 @@ kbd {
   }
 }
 
+/* ==================== DETAILED RELATED RESOURCES (STATIONS, 94 LESSONS & DOCS LIBRARY) ==================== */
+.station-resources-wrap {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.station-res-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.station-res-header h3 {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--label);
+}
+
+.station-res-count {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+.res-sub-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--label-secondary);
+  margin: 16px 0 9px;
+}
+
+.res-pdf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.res-pdf-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #F8FAFC;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition-property: border-color, background-color, transform;
+  transition-duration: 140ms;
+}
+
+.res-pdf-card:hover {
+  border-color: var(--blue);
+  background: #EFF6FF;
+  transform: translateY(-1px);
+}
+
+.res-pdf-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.res-pdf-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--label);
+  line-height: 1.38;
+}
+
+.res-playbooks-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.res-playbook-box {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.res-playbook-box summary {
+  padding: 12px 15px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--label);
+  background: #F8FAFC;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.res-playbook-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.res-playbook-box summary::after {
+  content: "▾";
+  color: var(--blue);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.res-playbook-box[open] summary::after {
+  content: "▴";
+}
+
+.res-playbook-list {
+  margin: 0;
+  padding: 12px 16px 14px 32px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.87rem;
+  line-height: 1.54;
+  color: var(--label);
+}
+
+.res-docs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.res-docs-grid.compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 10px;
+}
+
+.res-doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #FFFFFF;
+  text-decoration: none;
+  color: inherit;
+  transition-property: border-color, box-shadow, transform;
+  transition-duration: 140ms;
+}
+
+.res-doc-card:hover {
+  border-color: var(--blue);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.09);
+  transform: translateY(-1px);
+}
+
+.res-doc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.res-doc-badge {
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+.res-doc-page {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--label-tertiary);
+}
+
+.res-doc-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--label);
+  line-height: 1.35;
+}
+
+.res-doc-desc {
+  font-size: 0.78rem;
+  line-height: 1.44;
+  color: var(--label-secondary);
+}
+
+.res-fig-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.res-fig-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #FFFFFF;
+  text-align: left;
+  font-family: inherit;
+  cursor: zoom-in;
+  transition-property: border-color, box-shadow, transform;
+  transition-duration: 140ms;
+}
+
+.res-fig-thumb:hover {
+  border-color: var(--blue);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.11);
+  transform: translateY(-1px);
+}
+
+.res-fig-thumb img {
+  width: 100%;
+  height: 92px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #FFFFFF;
+}
+
+.res-fig-thumb span {
+  font-size: 0.74rem;
+  color: var(--label-secondary);
+  line-height: 1.3;
+}
+
+.res-fig-thumb strong {
+  color: var(--blue);
+}
+
+/* Lesson Reader Related Resources Box */
+.reader-resources-box {
+  margin-top: 18px;
+  padding: 15px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #F8FAFC;
+}
+
+.reader-coach-tip {
+  padding: 10px 13px;
+  margin-bottom: 11px;
+  border-radius: 11px;
+  border: 1px solid #A7F3D0;
+  background: #ECFDF5;
+  color: #065F46;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.reader-res-pdf-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Filterable Full Official Docs Library inside File đề -> Mục lục */
+.docs-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.docs-chip {
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: #FFFFFF;
+  color: var(--label-secondary);
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.docs-chip.is-active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #FFFFFF;
+}
+
+.official-docs-scroll {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+@media (max-width: 960px) {
+  .res-docs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .res-docs-grid,
+  .res-docs-grid.compact {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ==================== PRINT ==================== */
 @media print {
   .ios-navbar,

@@ -1923,8 +1923,9 @@
              </table>
            </div>`
         : "";
-      const ruleFigId = (window.FTC_RULE_FIGURES || {})[rule.id];
-      const ruleFig = ruleFigId && window.FTC_MANUAL_FIGURES ? window.FTC_MANUAL_FIGURES[ruleFigId] : null;
+      const ruleRes = window.getRuleResources ? window.getRuleResources(rule) : null;
+      const ruleFigId = ruleRes?.figureId || (window.FTC_RULE_FIGURES || {})[rule.id];
+      const ruleFig = ruleRes?.figure || (ruleFigId && window.FTC_MANUAL_FIGURES ? window.FTC_MANUAL_FIGURES[ruleFigId] : null);
       const figureHtml = ruleFig
         ? `<div class="reader-section-label">Hình minh họa chính thức (TU13 · tr.${ruleFig.page})</div>
            <div class="reader-figure-card">
@@ -1940,6 +1941,42 @@
                <button type="button" class="ios-tint-btn sm" data-fig-open-pdf="${ruleFig.page}" data-fig-title="${escapeHtml(ruleFig.title)}">Mở PDF · tr.${ruleFig.page}</button>
              </div>
            </div>`
+        : "";
+      const relatedResourcesHtml = ruleRes
+        ? `<div class="reader-resources-box">
+            <div class="reader-section-label" style="margin-top:0;">Tài liệu liên quan &amp; Nguồn đối chiếu chi tiết (${escapeHtml(rule.id)})</div>
+            ${
+              ruleRes.tip
+                ? `<div class="reader-coach-tip"><strong>Mẹo thực hành cho đội:</strong> ${escapeHtml(ruleRes.tip)}</div>`
+                : ""
+            }
+            <div class="reader-res-pdf-row">
+              ${ruleRes.pdfRefs
+                .map(
+                  (pr) => `<button type="button" class="ios-tint-btn sm" data-fig-open-pdf="${pr.page}" data-fig-title="${escapeHtml(pr.label)}">PDF tr.${pr.page} · ${escapeHtml(pr.label)}</button>`
+                )
+                .join("")}
+            </div>
+            ${
+              ruleRes.docs.length
+                ? `<div class="res-docs-grid compact">
+                    ${ruleRes.docs
+                      .map(
+                        (d) => `
+                      <a class="res-doc-card compact" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
+                        <div class="res-doc-top">
+                          <span class="res-doc-badge">${escapeHtml(d.badge)}</span>
+                          <span class="res-doc-page">tr.${d.sourcePage} ↗</span>
+                        </div>
+                        <strong class="res-doc-title">${escapeHtml(d.title)}</strong>
+                        <span class="res-doc-desc">${escapeHtml(d.desc)}</span>
+                      </a>`
+                      )
+                      .join("")}
+                  </div>`
+                : ""
+            }
+          </div>`
         : "";
       const refsHtml = (rule.refs || [])
         .map((ref) => `<button type="button" class="ref-chip" data-jump-rule="${ref}">${ref}</button>`)
@@ -1999,6 +2036,8 @@
           <summary>Xem nguyên văn tiếng Anh (TU13)</summary>
           <blockquote>"${escapeHtml(rule.verbatimEn)}" — <strong>Rule ${escapeHtml(rule.id)}, Page ${rule.page} of 175</strong></blockquote>
         </details>
+
+        ${relatedResourcesHtml}
 
         ${
           refsHtml || rolesHtml
@@ -3074,17 +3113,55 @@
 
     const lMount = document.getElementById("officialLinksMount");
     if (lMount) {
-      lMount.innerHTML = ov.officialLinks
-        .map(
-          (l) => `
-          <div class="official-link-item">
-            <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.title)} ↗</a>
-            <div class="official-link-meta">${escapeHtml(l.url)}</div>
-            <p style="font-size:0.84rem;color:var(--label-secondary);">${escapeHtml(l.desc)}</p>
+      const allOfficialDocs = Object.values(window.FTC_OFFICIAL_DOCS || {});
+      const cats = [
+        { key: "all", label: `Tất cả (${allOfficialDocs.length})` },
+        { key: "field", label: "Sân & CAD" },
+        { key: "robot", label: "Robot & Điện" },
+        { key: "code", label: "Lập trình & Wi-Fi" },
+        { key: "inspect", label: "Kiểm định & An toàn" },
+        { key: "awards", label: "Portfolio & BGK" },
+        { key: "game", label: "Luật & Q&A" },
+        { key: "event", label: "Giải đấu & Sự kiện" }
+      ];
+      let activeDocCat = "all";
+
+      const paintDocs = () => {
+        const filtered = activeDocCat === "all" ? allOfficialDocs : allOfficialDocs.filter((d) => d.cat === activeDocCat);
+        lMount.innerHTML = `
+          <div class="docs-filter-chips">
+            ${cats
+              .map(
+                (c) => `<button type="button" class="docs-chip${c.key === activeDocCat ? " is-active" : ""}" data-doc-cat="${c.key}">${escapeHtml(c.label)}</button>`
+              )
+              .join("")}
           </div>
-        `
-        )
-        .join("");
+          <div class="official-docs-scroll">
+            ${filtered
+              .map(
+                (d) => `
+                <a class="res-doc-card compact" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
+                  <div class="res-doc-top">
+                    <span class="res-doc-badge">${escapeHtml(d.badge)}</span>
+                    <span class="res-doc-page">TU13 · tr.${d.sourcePage} ↗</span>
+                  </div>
+                  <strong class="res-doc-title">${escapeHtml(d.title)}</strong>
+                  <span class="res-doc-desc">${escapeHtml(d.desc)}</span>
+                </a>
+              `
+              )
+              .join("")}
+          </div>
+        `;
+        lMount.querySelectorAll("[data-doc-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeDocCat = btn.dataset.docCat;
+            paintDocs();
+          });
+        });
+      };
+
+      paintDocs();
     }
 
     const preTbl = document.getElementById("rulePrefixesTable");
@@ -3304,6 +3381,10 @@
       onSwitchView: (v) => switchView(v),
       onOpenPdf: (page, title) => openOriginalDrawer({ page, title }),
       onZoomFigure: (figId, cite) => openFigureLightbox(figId, cite),
+      onStartTopicQuiz: (topic) => {
+        switchView("quiz");
+        startQuiz(topic);
+      },
       onStartRoleTrack: (role) => {
         filters.role = role || "all";
         document.querySelectorAll("#roleFilterRow .role-pill").forEach((b) => {

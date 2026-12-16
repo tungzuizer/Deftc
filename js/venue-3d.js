@@ -835,6 +835,71 @@
     const fig = st.figureId && window.FTC_MANUAL_FIGURES ? window.FTC_MANUAL_FIGURES[st.figureId] : null;
     const idx = VENUE_STATIONS.findIndex((s) => s.id === st.id);
     const nextSt = VENUE_STATIONS[(idx + 1) % VENUE_STATIONS.length];
+    const pack = (window.FTC_STATION_RESOURCES || {})[st.id] || null;
+    const docsCatalog = window.FTC_OFFICIAL_DOCS || {};
+    const figsCatalog = window.FTC_MANUAL_FIGURES || {};
+
+    const pdfRefsHtml = pack
+      ? pack.pdfRefs
+          .map(
+            (r) => `
+          <button type="button" class="res-pdf-card" data-res-pdf-page="${r.page}" data-res-pdf-title="${escapeHtml(r.code + ": " + r.title)}">
+            <span class="res-pdf-badge">${escapeHtml(r.code)} · tr.${r.page}</span>
+            <span class="res-pdf-title">${escapeHtml(r.title)}</span>
+          </button>`
+          )
+          .join("")
+      : "";
+
+    const playbooksHtml = pack
+      ? pack.playbooks
+          .map(
+            (pb, pbIdx) => `
+          <details class="res-playbook-box" ${pbIdx === 0 ? "open" : ""}>
+            <summary>${escapeHtml(pb.title)}</summary>
+            <ul class="res-playbook-list">
+              ${pb.items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}
+            </ul>
+          </details>`
+          )
+          .join("")
+      : "";
+
+    const officialDocsHtml = pack
+      ? pack.officialDocs
+          .map((did) => docsCatalog[did])
+          .filter(Boolean)
+          .map(
+            (d) => `
+          <a class="res-doc-card" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="res-doc-top">
+              <span class="res-doc-badge">${escapeHtml(d.badge)}</span>
+              <span class="res-doc-page">TU13 · tr.${d.sourcePage} ↗</span>
+            </div>
+            <strong class="res-doc-title">${escapeHtml(d.title)}</strong>
+            <span class="res-doc-desc">${escapeHtml(d.desc)}</span>
+          </a>`
+          )
+          .join("")
+      : "";
+
+    const galleryHtml = pack
+      ? pack.figures
+          .map((fid) => ({ fid, f: figsCatalog[fid] }))
+          .filter((x) => Boolean(x.f))
+          .map(
+            ({ fid, f }) => `
+          <button type="button" class="res-fig-thumb" data-res-zoom-fig="${escapeHtml(fid)}" data-res-zoom-cite="${escapeHtml(f.title)}">
+            <img src="${escapeHtml(f.src)}" alt="${escapeHtml(f.title)}" loading="lazy" />
+            <span><strong>tr.${f.page}</strong> · ${escapeHtml(f.title.split(":")[0])}</span>
+          </button>`
+          )
+          .join("")
+      : "";
+
+    const relatedRulesHtml = pack
+      ? pack.relatedRules.map((rid) => `<button type="button" class="ref-chip" data-res-jump-rule="${escapeHtml(rid)}">${escapeHtml(rid)}</button>`).join("")
+      : "";
 
     mount.innerHTML = `
       <div class="venue-detail-head">
@@ -872,6 +937,7 @@
           <div class="venue-detail-actions">
             <button type="button" class="ios-primary-btn sm" id="venuePrimaryActionBtn">${escapeHtml(st.primaryAction.label)} →</button>
             <button type="button" class="ios-secondary-btn sm" id="venueSecondaryActionBtn">${escapeHtml(st.secondaryAction.label)}</button>
+            ${pack && pack.quizTopic ? `<button type="button" class="ios-tint-btn sm" id="venueTopicQuizBtn">Luyện câu hỏi khu vực này</button>` : ""}
           </div>
         </div>
 
@@ -890,6 +956,41 @@
             : ""
         }
       </div>
+
+      ${
+        pack
+          ? `<div class="station-resources-wrap">
+              <div class="station-res-header">
+                <h3>Kho tài liệu chi tiết &amp; hướng dẫn thực hành — ${escapeHtml(st.name)}</h3>
+                <span class="station-res-count">${pack.pdfRefs.length} mục PDF · ${pack.playbooks.length} cẩm nang · ${pack.officialDocs.length} tài liệu FIRST · ${pack.figures.length} sơ đồ gốc</span>
+              </div>
+
+              <div class="res-sub-label">1. Các trang PDF gốc TU13 cần đọc (bấm mở trực tiếp ngay trong trang)</div>
+              <div class="res-pdf-grid">${pdfRefsHtml}</div>
+
+              <div class="res-sub-label">2. Hướng dẫn thực hành, Mẫu cấu trúc &amp; Checklist chi tiết</div>
+              <div class="res-playbooks-stack">${playbooksHtml}</div>
+
+              <div class="res-sub-label">3. Tài liệu &amp; Công cụ chính thức từ FIRST® (trích trực tiếp từ PDF TU13)</div>
+              <div class="res-docs-grid">${officialDocsHtml}</div>
+
+              ${
+                galleryHtml
+                  ? `<div class="res-sub-label">4. Thư viện hình ảnh &amp; bảng gốc TU13 liên quan (chạm để phóng to)</div>
+                     <div class="res-fig-strip">${galleryHtml}</div>`
+                  : ""
+              }
+
+              ${
+                relatedRulesHtml
+                  ? `<div class="ref-links" style="margin-top:14px;">
+                      <span>Mã luật liên quan:</span> ${relatedRulesHtml}
+                    </div>`
+                  : ""
+              }
+            </div>`
+          : ""
+      }
     `;
 
     const runAction = (act) => {
@@ -901,12 +1002,30 @@
 
     document.getElementById("venuePrimaryActionBtn")?.addEventListener("click", () => runAction(st.primaryAction));
     document.getElementById("venueSecondaryActionBtn")?.addEventListener("click", () => runAction(st.secondaryAction));
+    document.getElementById("venueTopicQuizBtn")?.addEventListener("click", () => {
+      if (pack && pack.quizTopic) state.callbacks.onStartTopicQuiz?.(pack.quizTopic);
+    });
     document.getElementById("venueOpenPdfBtn")?.addEventListener("click", () => {
       state.callbacks.onOpenPdf?.(st.pdfPage, st.pdfTitle);
     });
     document.getElementById("venueNextStationBtn")?.addEventListener("click", () => selectStation(nextSt.id, true));
     document.getElementById("venueZoomFigBtn")?.addEventListener("click", () => {
       if (st.figureId && state.callbacks.onZoomFigure) state.callbacks.onZoomFigure(st.figureId, st.pdfTitle);
+    });
+    mount.querySelectorAll("[data-res-pdf-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.callbacks.onOpenPdf?.(Number(btn.dataset.resPdfPage), btn.dataset.resPdfTitle);
+      });
+    });
+    mount.querySelectorAll("[data-res-zoom-fig]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.callbacks.onZoomFigure?.(btn.dataset.resZoomFig, btn.dataset.resZoomCite);
+      });
+    });
+    mount.querySelectorAll("[data-res-jump-rule]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.callbacks.onJumpRule?.(btn.dataset.resJumpRule);
+      });
     });
   }
 
