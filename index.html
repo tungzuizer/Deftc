@@ -73,6 +73,13 @@
           </svg>
           <span>Ôn nhanh</span>
         </button>
+        <button type="button" class="nav-tab nav-tab-admin" id="navAdminTab" data-view="admin" hidden>
+          <svg class="tab-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+          <span>Admin</span>
+        </button>
       </nav>
 
       <!-- Minimal Right Actions: Text size + Student Profile & Live Auto-Save -->
@@ -637,8 +644,11 @@
               </select>
             </div>
             <div class="ios-form-row">
-              <label for="quizMemberName">Tên học sinh</label>
-              <input type="text" id="quizMemberName" class="ios-inline-input" placeholder="Nhập tên bạn (tự lưu vào hồ sơ)" maxlength="50" />
+              <label for="quizMemberName">Học sinh làm bài</label>
+              <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;">
+                <input type="text" id="quizMemberName" class="ios-inline-input" placeholder="Bắt buộc nhập tên" maxlength="50" readonly />
+                <button type="button" class="ios-text-btn" id="quizSwitchStudentBtn" style="white-space:nowrap;">Đổi tên</button>
+              </div>
             </div>
             <label class="ios-switch-row">
               <span>Hiện đáp án &amp; giải thích ngay sau mỗi câu</span>
@@ -791,6 +801,11 @@
         <div class="curriculum-list" id="curriculumMount"></div>
       </div>
     </section>
+
+    <!-- ==================== VIEW 6: ADMIN DASHBOARD (CHỈ HIỆN KHI ĐĂNG NHẬP ADMIN) ==================== -->
+    <section id="view-admin" class="view" aria-label="Bảng quản trị kết quả học sinh (Admin)">
+      <div id="adminDashboardMount"></div>
+    </section>
   </main>
 
   <!-- iOS MOBILE BOTTOM TAB BAR -->
@@ -839,6 +854,13 @@
         <line x1="6" y1="14" x2="11" y2="14" />
       </svg>
       <span>Ôn nhanh</span>
+    </button>
+    <button type="button" class="nav-tab nav-tab-admin" id="mobileAdminTab" data-view="admin" hidden>
+      <svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+      <span>Admin</span>
     </button>
   </nav>
 
@@ -895,7 +917,8 @@
         <span class="ios-sheet-eyebrow">HỆ THỐNG LƯU TIẾN TRÌNH THEO TÊN HỌC SINH</span>
         <h3 id="profileModalTitle">Hồ sơ học sinh &amp; Dữ liệu đội</h3>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="ios-secondary-btn sm" id="openAdminFromModalBtn">Admin</button>
         <button type="button" class="ios-tint-btn sm" id="openWelcomeFromModalBtn">Đổi người học</button>
         <button type="button" class="ios-done-btn" id="closeProfileModalBtn">Xong</button>
       </div>
@@ -912,8 +935,12 @@
       </div>
       <div class="ios-grouped-list" style="margin-bottom: 18px;">
         <div class="ios-form-row">
-          <label for="profileNameInput">Tên học sinh</label>
+          <label for="profileNameInput">Họ và tên</label>
           <input type="text" id="profileNameInput" class="ios-inline-input" placeholder="Nhập tên bạn (vd: Minh Anh)" maxlength="40" />
+        </div>
+        <div class="ios-form-row">
+          <label for="profileClassInput">Lớp / Nhóm</label>
+          <input type="text" id="profileClassInput" class="ios-inline-input" placeholder="VD: 10A1, Team 25xxx (tùy chọn)" maxlength="30" />
         </div>
         <div class="ios-form-row">
           <label for="profileRoleSelect">Vai trò trong đội</label>
@@ -926,7 +953,7 @@
         </div>
         <div class="ios-form-row">
           <span style="font-size:0.84rem;color:var(--label-secondary);" id="profileSummaryLine">Đã học 0/94 mục · 0/70 câu đúng · 0/24 thẻ</span>
-          <button type="button" class="ios-primary-btn sm" id="saveProfileMetaBtn">Lưu tên</button>
+          <button type="button" class="ios-primary-btn sm" id="saveProfileMetaBtn">Lưu hồ sơ</button>
         </div>
       </div>
 
@@ -973,17 +1000,28 @@
         </button>
       </div>
 
-      <!-- Team Progress Summary Table -->
-      <div class="ios-group-label">Bảng theo dõi tiến độ cả đội</div>
-      <div class="ios-card" style="margin-bottom: 0; padding: 12px 14px;">
-        <div class="table-wrap">
-          <table class="ios-table" id="teamProgressTable"></table>
+      <!-- Admin Coach Callout inside Profile Modal -->
+      <div class="adm-modal-callout">
+        <div>
+          <strong>Bạn là Huấn luyện viên / Admin?</strong>
+          <p id="profileAdminBannerDesc">Đăng nhập tài khoản Admin để xem bảng điểm, câu làm sai chi tiết và đồng bộ Google Sheets của cả đội.</p>
+        </div>
+        <button type="button" class="ios-tint-btn sm" id="profileOpenAdminCtaBtn">Đăng nhập Admin →</button>
+      </div>
+
+      <!-- Team Progress Summary Table (chỉ hiển thị cho Admin) -->
+      <div id="profileTeamTableWrap" hidden>
+        <div class="ios-group-label" style="margin-top:16px;">Bảng theo dõi tiến độ trên máy này</div>
+        <div class="ios-card" style="margin-bottom: 0; padding: 12px 14px;">
+          <div class="table-wrap">
+            <table class="ios-table" id="teamProgressTable"></table>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== WELCOME STUDENT NAME LOGIN MODAL ==================== -->
+  <!-- ==================== MANDATORY STUDENT / ADMIN LOGIN GATE ==================== -->
   <div id="welcomeGateBackdrop" class="ios-lightbox-backdrop" hidden></div>
   <div id="welcomeGateModal" class="welcome-gate-modal" role="dialog" aria-modal="true" aria-labelledby="welcomeGateTitle" hidden>
     <div class="welcome-gate-head">
@@ -996,43 +1034,95 @@
         </span>
         <div>
           <div class="welcome-eyebrow">FTC BIOBUZZ™ 2026–2027 · TU13</div>
-          <h2 id="welcomeGateTitle" class="welcome-title">Nhập tên để lưu tiến trình học</h2>
+          <h2 id="welcomeGateTitle" class="welcome-title">Bắt buộc nhập tên để tham gia</h2>
         </div>
       </div>
-      <button type="button" class="ios-close-btn" id="closeWelcomeGateBtn" aria-label="Đóng cửa sổ nhập tên">✕</button>
+      <button type="button" class="ios-close-btn" id="closeWelcomeGateBtn" aria-label="Đóng cửa sổ" hidden>✕</button>
     </div>
 
-    <p class="welcome-sub">
-      Mọi mục luật đã thuộc, điểm kiểm tra, câu làm sai, flashcard và trang PDF đánh dấu sẽ <strong>tự động lưu riêng theo tên của bạn</strong>.
-    </p>
+    <!-- Mode Switcher: Học sinh vs Quản trị (Admin) -->
+    <div class="welcome-mode-tabs" role="tablist" aria-label="Chế độ đăng nhập">
+      <button type="button" role="tab" class="welcome-mode-tab is-active" data-gate-mode="student" aria-selected="true">Học sinh tham gia</button>
+      <button type="button" role="tab" class="welcome-mode-tab" data-gate-mode="admin" aria-selected="false">Quản trị (Admin)</button>
+    </div>
 
-    <form id="welcomeNameForm" class="welcome-form" autocomplete="off">
-      <label for="welcomeNameInput" class="welcome-field-label">Tên học sinh / Thành viên đội</label>
-      <div class="welcome-input-wrap">
-        <input type="text" id="welcomeNameInput" class="welcome-name-input" placeholder="Nhập tên của bạn (VD: Minh Anh, Gia Huy)..." maxlength="40" />
+    <!-- PANE 1: STUDENT MANDATORY NAME ENTRY -->
+    <div id="welcomeStudentPane">
+      <p class="welcome-sub">
+        Hãy điền <strong>Họ và tên</strong> của bạn trước khi học luật &amp; làm bài kiểm tra để hệ thống tự động lưu điểm và gửi kết quả cho giáo viên/đội trưởng.
+      </p>
+
+      <form id="welcomeNameForm" class="welcome-form" autocomplete="off" novalidate>
+        <label for="welcomeNameInput" class="welcome-field-label">Họ và tên học sinh <span class="req-star">*</span></label>
+        <div class="welcome-input-wrap">
+          <input type="text" id="welcomeNameInput" class="welcome-name-input" placeholder="Nhập họ tên đầy đủ (VD: Nguyễn Minh Anh)..." maxlength="40" required />
+        </div>
+        <div id="welcomeNameError" class="welcome-field-error" hidden></div>
+        <div id="welcomeMatchBanner" class="welcome-match-banner" hidden></div>
+
+        <label for="welcomeClassInput" class="welcome-field-label" style="margin-top:12px;">Lớp / Nhóm (tùy chọn)</label>
+        <div class="welcome-input-wrap">
+          <input type="text" id="welcomeClassInput" class="welcome-name-input sm" placeholder="VD: 10A1, Nhóm Cơ khí, Team 25xxx..." maxlength="30" />
+        </div>
+
+        <div class="welcome-field-label" style="margin-top:12px;">Vai trò của bạn trong đội</div>
+        <div class="welcome-role-grid" id="welcomeRoleGrid" role="radiogroup" aria-label="Chọn vai trò trong đội">
+          <button type="button" class="welcome-role-pill is-active" data-welcome-role="drive">Drive Team</button>
+          <button type="button" class="welcome-role-pill" data-welcome-role="build">Cơ khí &amp; Điện</button>
+          <button type="button" class="welcome-role-pill" data-welcome-role="code">Lập trình &amp; Vision</button>
+          <button type="button" class="welcome-role-pill" data-welcome-role="event">Sự kiện &amp; Portfolio</button>
+        </div>
+
+        <button type="submit" class="ios-primary-btn full welcome-submit-btn" id="welcomeSubmitBtn">Vào học &amp; Lưu kết quả →</button>
+      </form>
+
+      <div id="welcomeExistingSection" class="welcome-existing" hidden>
+        <div class="welcome-existing-title">Hoặc chạm vào tên của bạn đã lưu trên máy này:</div>
+        <div id="welcomeExistingList" class="welcome-existing-list"></div>
       </div>
-      <div id="welcomeMatchBanner" class="welcome-match-banner" hidden></div>
 
-      <div class="welcome-field-label" style="margin-top:14px;">Vai trò của bạn trong đội</div>
-      <div class="welcome-role-grid" id="welcomeRoleGrid" role="radiogroup" aria-label="Chọn vai trò trong đội">
-        <button type="button" class="welcome-role-pill is-active" data-welcome-role="drive">Drive Team</button>
-        <button type="button" class="welcome-role-pill" data-welcome-role="build">Cơ khí &amp; Điện</button>
-        <button type="button" class="welcome-role-pill" data-welcome-role="code">Lập trình &amp; Vision</button>
-        <button type="button" class="welcome-role-pill" data-welcome-role="event">Sự kiện &amp; Portfolio</button>
+      <div class="welcome-foot">
+        <button type="button" class="ios-text-btn" id="welcomeImportJsonBtn">Khôi phục từ file (.json)</button>
+        <span class="welcome-req-note" id="welcomeReqNote">Bắt buộc nhập tên để bắt đầu</span>
       </div>
-
-      <button type="submit" class="ios-primary-btn full welcome-submit-btn" id="welcomeSubmitBtn">Bắt đầu học &amp; Lưu tiến trình →</button>
-    </form>
-
-    <div id="welcomeExistingSection" class="welcome-existing" hidden>
-      <div class="welcome-existing-title">Hoặc chạm vào tên đã lưu trên máy này để học tiếp:</div>
-      <div id="welcomeExistingList" class="welcome-existing-list"></div>
     </div>
 
-    <div class="welcome-foot">
-      <button type="button" class="ios-text-btn" id="welcomeImportJsonBtn">Khôi phục từ file (.json)</button>
-      <button type="button" class="ios-text-btn muted" id="welcomeSkipBtn">Để sau (xem thử)</button>
+    <!-- PANE 2: ADMIN LOGIN -->
+    <div id="welcomeAdminPane" hidden>
+      <p class="welcome-sub">
+        Đăng nhập bằng tài khoản <strong>Admin</strong> để xem bảng điểm, tiến độ học luật, từng câu làm sai của các bạn và cấu hình đồng bộ Google Sheets.
+      </p>
+      <form id="adminLoginForm" class="welcome-form" autocomplete="off" novalidate>
+        <label for="adminUserInput" class="welcome-field-label">Tên đăng nhập Admin</label>
+        <input type="text" id="adminUserInput" class="welcome-name-input" placeholder="Nhập tên đăng nhập..." maxlength="40" required />
+
+        <label for="adminPassInput" class="welcome-field-label" style="margin-top:12px;">Mật khẩu Admin</label>
+        <div class="welcome-pass-wrap">
+          <input type="password" id="adminPassInput" class="welcome-name-input" placeholder="Nhập mật khẩu Admin..." maxlength="64" required />
+          <button type="button" class="welcome-pass-toggle" id="toggleAdminPassBtn" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button>
+        </div>
+
+        <div id="adminLoginError" class="welcome-field-error" hidden></div>
+
+        <button type="submit" class="ios-primary-btn full welcome-submit-btn admin-btn" id="adminSubmitBtn">Đăng nhập trang Quản trị (Admin) →</button>
+      </form>
+      <div class="welcome-foot">
+        <span class="welcome-req-note">Chỉ dành cho Huấn luyện viên / Quản trị viên của đội</span>
+      </div>
     </div>
+  </div>
+
+  <!-- ==================== ADMIN STUDENT DETAIL MODAL ==================== -->
+  <div id="adminStudentModalBackdrop" class="ios-sheet-backdrop" hidden></div>
+  <div id="adminStudentModal" class="ios-modal" role="dialog" aria-modal="true" aria-labelledby="adminStudentModalTitle" hidden>
+    <div class="ios-sheet-head">
+      <div>
+        <span class="ios-sheet-eyebrow">CHI TIẾT KẾT QUẢ HỌC SINH · ADMIN</span>
+        <h3 id="adminStudentModalTitle">Kết quả học sinh</h3>
+      </div>
+      <button type="button" class="ios-done-btn" id="closeAdminStudentModalBtn">Đóng</button>
+    </div>
+    <div class="ios-modal-body" id="adminStudentModalBody"></div>
   </div>
 
   <!-- IN-PAGE OFFICIAL FIGURE ZOOM LIGHTBOX -->
@@ -1076,6 +1166,8 @@
   <script src="js/data-resources.js"></script>
   <script src="js/venue-3d.js"></script>
   <script src="js/field-svg.js"></script>
+  <script src="js/sync-config.js"></script>
+  <script src="js/admin-sync.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

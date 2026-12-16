@@ -203,10 +203,11 @@
     }
   }
 
-  function makeEmptyProfile(id, name = "Học sinh 1", role = "drive", named = false) {
+  function makeEmptyProfile(id, name = "Học sinh 1", role = "drive", named = false, className = "") {
     return {
       id,
       name,
+      className,
       role,
       named,
       createdAt: new Date().toISOString(),
@@ -221,6 +222,11 @@
       lastPdfPage: 1,
       lastRuleId: null
     };
+  }
+
+  function isGateRequired() {
+    if (window.FTCAdminSync?.isAdminLoggedIn?.()) return false;
+    return isDefaultUnnamedProfile(getActiveProfile());
   }
 
   function normalizeStudentName(name) {
@@ -284,6 +290,7 @@
   }
 
   function flashSavedIndicator() {
+    if (window.FTCAdminSync?.isAdminLoggedIn?.()) return;
     const pill = document.getElementById("navSaveStatus");
     const lbl = document.getElementById("navSaveLabel");
     if (!pill || !lbl) return;
@@ -291,6 +298,7 @@
     lbl.textContent = "Đã lưu ✓";
     clearTimeout(savePulseTimer);
     savePulseTimer = setTimeout(() => {
+      if (window.FTCAdminSync?.isAdminLoggedIn?.()) return;
       pill.classList.remove("is-pulsing");
       lbl.textContent = "Đã lưu";
     }, 1800);
@@ -309,23 +317,32 @@
     if (activeRuleId) p.lastRuleId = activeRuleId;
     p.updatedAt = new Date().toISOString();
     saveJson(STORE_KEY, profileStore);
-    if (!silent) flashSavedIndicator();
+    if (!silent) {
+      flashSavedIndicator();
+      if (p.named && !isDefaultUnnamedProfile(p)) {
+        window.FTCAdminSync?.syncStudentProfile?.(p, false);
+      }
+    }
   }
 
-  function signInOrCreateStudent(rawName, role = "drive", updateRoleIfExists = false) {
+  function signInOrCreateStudent(rawName, role = "drive", updateRoleIfExists = false, rawClass = "") {
     const cleanName = String(rawName || "").trim().replace(/\s+/g, " ").slice(0, 40);
-    if (!cleanName) return null;
+    const cleanClass = String(rawClass || "").trim().replace(/\s+/g, " ").slice(0, 30);
+    if (cleanName.length < 2) return null;
 
     persistActiveProfile(true);
     const existing = findProfileByName(cleanName);
     if (existing) {
       existing.named = true;
       if (updateRoleIfExists && role) existing.role = role;
+      if (cleanClass) existing.className = cleanClass;
+      existing.updatedAt = new Date().toISOString();
       profileStore.activeId = existing.id;
       profileStore.welcomed = true;
       saveJson(STORE_KEY, profileStore);
       hydrateStateFromActiveProfile();
       flashSavedIndicator();
+      window.FTCAdminSync?.syncStudentProfile?.(existing, true);
       return { profile: existing, resumed: true };
     }
 
@@ -339,6 +356,7 @@
 
     if (current && isDefaultUnnamedProfile(current) && (!currentHasData || Object.keys(profileStore.profiles).length === 1)) {
       current.name = cleanName;
+      current.className = cleanClass || current.className || "";
       current.role = role || current.role || "drive";
       current.named = true;
       current.updatedAt = new Date().toISOString();
@@ -346,17 +364,19 @@
       saveJson(STORE_KEY, profileStore);
       hydrateStateFromActiveProfile();
       flashSavedIndicator();
+      window.FTCAdminSync?.syncStudentProfile?.(current, true);
       return { profile: current, resumed: false };
     }
 
     const id = `stu-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
-    const fresh = makeEmptyProfile(id, cleanName, role || "drive", true);
+    const fresh = makeEmptyProfile(id, cleanName, role || "drive", true, cleanClass);
     profileStore.profiles[id] = fresh;
     profileStore.activeId = id;
     profileStore.welcomed = true;
     saveJson(STORE_KEY, profileStore);
     hydrateStateFromActiveProfile();
     flashSavedIndicator();
+    window.FTCAdminSync?.syncStudentProfile?.(fresh, true);
     return { profile: fresh, resumed: false };
   }
 
@@ -523,14 +543,38 @@
     }
   }
 
-  // ==================== PROFILE, WELCOME NAME LOGIN & TEAM DATA MODAL ====================
+  // ==================== PROFILE, MANDATORY NAME GATE & ADMIN LOGIN ====================
   function updateProfileChrome() {
     const p = getActiveProfile();
     if (!p) return;
+    const isAdmin = Boolean(window.FTCAdminSync?.isAdminLoggedIn?.());
     const unnamed = isDefaultUnnamedProfile(p);
+
+    const navAdminTab = document.getElementById("navAdminTab");
+    const mobileAdminTab = document.getElementById("mobileAdminTab");
+    if (navAdminTab) navAdminTab.hidden = !isAdmin;
+    if (mobileAdminTab) mobileAdminTab.hidden = !isAdmin;
+
     const navAvatar = document.getElementById("navProfileAvatar");
     const navName = document.getElementById("navProfileName");
     const navSave = document.getElementById("navSaveStatus");
+    const navSaveLbl = document.getElementById("navSaveLabel");
+    if (isAdmin) {
+      if (navAvatar) {
+        navAvatar.textContent = "AD";
+        navAvatar.style.background = "#6D28D9";
+      }
+      if (navName) navName.textContent = "Admin";
+      if (navSave) {
+        navSave.hidden = false;
+        navSave.classList.add("is-admin");
+      }
+      if (navSaveLbl) navSaveLbl.textContent = "Quản trị";
+      return;
+    }
+
+    if (navSave) navSave.classList.remove("is-admin");
+    if (navSaveLbl) navSaveLbl.textContent = "Đã lưu";
     if (navAvatar) {
       navAvatar.textContent = unnamed ? "+" : getInitials(p.name);
       navAvatar.style.background = unnamed ? "#D97706" : getAvatarColor(p.name);
@@ -540,18 +584,58 @@
   }
 
   let welcomeSelectedRole = "drive";
+  let welcomeGateMode = "student"; // "student" | "admin"
+
+  function switchWelcomeGateMode(mode) {
+    welcomeGateMode = mode === "admin" ? "admin" : "student";
+    const stuPane = document.getElementById("welcomeStudentPane");
+    const admPane = document.getElementById("welcomeAdminPane");
+    const title = document.getElementById("welcomeGateTitle");
+    document.querySelectorAll("[data-gate-mode]").forEach((btn) => {
+      const act = btn.dataset.gateMode === welcomeGateMode;
+      btn.classList.toggle("is-active", act);
+      btn.setAttribute("aria-selected", String(act));
+    });
+    if (stuPane) stuPane.hidden = welcomeGateMode !== "student";
+    if (admPane) admPane.hidden = welcomeGateMode !== "admin";
+    if (title) {
+      title.textContent =
+        welcomeGateMode === "admin"
+          ? "Đăng nhập Quản trị (Admin)"
+          : isGateRequired()
+            ? "Bắt buộc nhập tên để tham gia"
+            : "Đổi tên / Hồ sơ học sinh";
+    }
+    const errStu = document.getElementById("welcomeNameError");
+    const errAdm = document.getElementById("adminLoginError");
+    if (errStu) errStu.hidden = true;
+    if (errAdm) errAdm.hidden = true;
+    setTimeout(() => {
+      if (welcomeGateMode === "admin") {
+        const u = document.getElementById("adminUserInput");
+        if (u && !u.value.trim()) u.focus();
+        else document.getElementById("adminPassInput")?.focus();
+      } else {
+        document.getElementById("welcomeNameInput")?.focus();
+      }
+    }, 50);
+  }
 
   function updateWelcomeMatchHint() {
     const inp = document.getElementById("welcomeNameInput");
+    const clsInp = document.getElementById("welcomeClassInput");
     const banner = document.getElementById("welcomeMatchBanner");
+    const errEl = document.getElementById("welcomeNameError");
     const submitBtn = document.getElementById("welcomeSubmitBtn");
     if (!inp || !banner || !submitBtn) return;
+    if (errEl) errEl.hidden = true;
     const raw = inp.value.trim();
     const match = findProfileByName(raw);
     if (match && !isDefaultUnnamedProfile(match)) {
       const mLen = (match.mastered || []).length;
       const qLen = (match.correctQs || []).length;
       welcomeSelectedRole = match.role || "drive";
+      if (clsInp && !clsInp.value.trim() && match.className) clsInp.value = match.className;
       document.querySelectorAll("#welcomeRoleGrid [data-welcome-role]").forEach((b) => {
         b.classList.toggle("is-active", b.dataset.welcomeRole === welcomeSelectedRole);
       });
@@ -561,8 +645,8 @@
     } else {
       banner.hidden = true;
       submitBtn.textContent = raw
-        ? `Lưu tên "${raw}" & Bắt đầu học →`
-        : "Bắt đầu học & Lưu tiến trình →";
+        ? `Xác nhận tên "${raw}" & Vào học →`
+        : "Vào học & Lưu kết quả →";
     }
   }
 
@@ -613,11 +697,15 @@
     });
   }
 
-  function openWelcomeGate(prefillCurrent = false) {
+  function openWelcomeGate(prefillCurrent = false, mode = "student") {
     const backdrop = document.getElementById("welcomeGateBackdrop");
     const modal = document.getElementById("welcomeGateModal");
     const inp = document.getElementById("welcomeNameInput");
+    const clsInp = document.getElementById("welcomeClassInput");
+    const closeBtn = document.getElementById("closeWelcomeGateBtn");
+    const reqNote = document.getElementById("welcomeReqNote");
     if (!backdrop || !modal) return;
+    const mandatory = isGateRequired();
     const active = getActiveProfile();
     welcomeSelectedRole = active?.role || "drive";
     document.querySelectorAll("#welcomeRoleGrid [data-welcome-role]").forEach((b) => {
@@ -626,23 +714,47 @@
     if (inp) {
       inp.value = prefillCurrent && active && !isDefaultUnnamedProfile(active) ? active.name : "";
     }
+    if (clsInp) {
+      clsInp.value = prefillCurrent && active && !isDefaultUnnamedProfile(active) ? (active.className || "") : "";
+    }
+    if (closeBtn) closeBtn.hidden = mandatory;
+    if (reqNote) {
+      reqNote.textContent = mandatory ? "Bắt buộc nhập tên để bắt đầu" : "Chọn học sinh khác hoặc bấm ✕ để quay lại";
+    }
+    if (mandatory) document.body.classList.add("gate-locked");
     renderWelcomeExistingList();
     updateWelcomeMatchHint();
     backdrop.hidden = false;
     modal.hidden = false;
-    setTimeout(() => inp?.focus(), 60);
+    switchWelcomeGateMode(mode);
   }
 
-  function closeWelcomeGate() {
+  function closeWelcomeGate(force = false) {
+    if (!force && isGateRequired()) {
+      const errEl = document.getElementById("welcomeNameError");
+      if (welcomeGateMode === "student" && errEl) {
+        errEl.textContent = "Bạn bắt buộc phải điền Họ và tên (hoặc đăng nhập Admin) trước khi sử dụng trang web.";
+        errEl.hidden = false;
+      }
+      showToast("Bắt buộc nhập tên của bạn để tham gia!");
+      return;
+    }
     const backdrop = document.getElementById("welcomeGateBackdrop");
     const modal = document.getElementById("welcomeGateModal");
     if (backdrop) backdrop.hidden = true;
     if (modal) modal.hidden = true;
+    document.body.classList.remove("gate-locked");
   }
 
   function initWelcomeGate() {
     const form = document.getElementById("welcomeNameForm");
     const inp = document.getElementById("welcomeNameInput");
+    const clsInp = document.getElementById("welcomeClassInput");
+    const errEl = document.getElementById("welcomeNameError");
+
+    document.querySelectorAll("[data-gate-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => switchWelcomeGateMode(btn.dataset.gateMode));
+    });
 
     inp?.addEventListener("input", updateWelcomeMatchHint);
 
@@ -657,27 +769,83 @@
 
     form?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = inp?.value.trim();
-      if (!val) {
+      const val = (inp?.value || "").trim().replace(/\s+/g, " ");
+      const clsVal = (clsInp?.value || "").trim().replace(/\s+/g, " ");
+      if (val.length < 2) {
+        if (errEl) {
+          errEl.textContent = "Vui lòng nhập Họ và tên hợp lệ (tối thiểu 2 ký tự) để tham gia.";
+          errEl.hidden = false;
+        }
         inp?.focus();
-        showToast("Hãy nhập tên của bạn để bắt đầu lưu tiến trình");
         return;
       }
-      const res = signInOrCreateStudent(val, welcomeSelectedRole);
+      if (normalizeStudentName(val) === "học sinh 1") {
+        if (errEl) {
+          errEl.textContent = "Hãy nhập tên thật của bạn thay vì tên mặc định.";
+          errEl.hidden = false;
+        }
+        inp?.focus();
+        return;
+      }
+      const res = signInOrCreateStudent(val, welcomeSelectedRole, true, clsVal);
       if (!res) return;
-      closeWelcomeGate();
+      if (errEl) errEl.hidden = true;
+      closeWelcomeGate(true);
       showToast(
         res.resumed
-          ? `Đã khôi phục tiến trình của ${res.profile.name}!`
-          : `Xin chào ${res.profile.name}! Tiến trình sẽ tự động lưu.`
+          ? `Chào mừng ${res.profile.name} quay lại!`
+          : `Xin chào ${res.profile.name}! Kết quả sẽ tự động lưu.`
       );
     });
 
+    // Admin Login Form
+    const adminForm = document.getElementById("adminLoginForm");
+    const adminPassInp = document.getElementById("adminPassInput");
+    const togglePassBtn = document.getElementById("toggleAdminPassBtn");
+    togglePassBtn?.addEventListener("click", () => {
+      if (!adminPassInp) return;
+      const isHidden = adminPassInp.type === "password";
+      adminPassInp.type = isHidden ? "text" : "password";
+      togglePassBtn.textContent = isHidden ? "Ẩn" : "Hiện";
+    });
+
+    adminForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const userVal = document.getElementById("adminUserInput")?.value.trim() || "";
+      const passVal = adminPassInp?.value || "";
+      const errAdm = document.getElementById("adminLoginError");
+      const subBtn = document.getElementById("adminSubmitBtn");
+      if (errAdm) errAdm.hidden = true;
+      if (subBtn) {
+        subBtn.disabled = true;
+        subBtn.textContent = "Đang xác thực Admin...";
+      }
+      try {
+        const res = await window.FTCAdminSync?.loginAdmin?.(userVal, passVal);
+        if (res && res.ok) {
+          if (adminPassInp) adminPassInp.value = "";
+          updateProfileChrome();
+          closeWelcomeGate(true);
+          switchView("admin");
+          showToast("Đăng nhập Admin thành công!");
+        } else if (errAdm) {
+          errAdm.textContent = res?.error || "Sai tên đăng nhập hoặc mật khẩu Admin.";
+          errAdm.hidden = false;
+          adminPassInp?.focus();
+        }
+      } finally {
+        if (subBtn) {
+          subBtn.disabled = false;
+          subBtn.textContent = "Đăng nhập trang Quản trị (Admin) →";
+        }
+      }
+    });
+
     const dismissWelcome = () => {
+      if (isGateRequired()) return;
       closeWelcomeGate();
     };
     document.getElementById("closeWelcomeGateBtn")?.addEventListener("click", dismissWelcome);
-    document.getElementById("welcomeSkipBtn")?.addEventListener("click", dismissWelcome);
     document.getElementById("welcomeGateBackdrop")?.addEventListener("click", dismissWelcome);
 
     document.getElementById("welcomeImportJsonBtn")?.addEventListener("click", () => {
@@ -686,19 +854,34 @@
 
     document.addEventListener("keydown", (e) => {
       const m = document.getElementById("welcomeGateModal");
-      if (e.key === "Escape" && m && !m.hidden) closeWelcomeGate();
+      if (e.key === "Escape" && m && !m.hidden && !isGateRequired()) closeWelcomeGate();
     });
   }
 
   function renderProfileModal() {
     const active = getActiveProfile();
+    const isAdmin = Boolean(window.FTCAdminSync?.isAdminLoggedIn?.());
     const nameInp = document.getElementById("profileNameInput");
+    const classInp = document.getElementById("profileClassInput");
     const roleSel = document.getElementById("profileRoleSelect");
     const sumLine = document.getElementById("profileSummaryLine");
     const savedMeta = document.getElementById("profileLastSavedMeta");
     const statsGrid = document.getElementById("profileStatsGrid");
+    const teamWrap = document.getElementById("profileTeamTableWrap");
+    const admHeadBtn = document.getElementById("openAdminFromModalBtn");
+    const admCtaBtn = document.getElementById("profileOpenAdminCtaBtn");
+    const admDesc = document.getElementById("profileAdminBannerDesc");
     if (nameInp) nameInp.value = isDefaultUnnamedProfile(active) ? "" : (active.name || "");
+    if (classInp) classInp.value = isDefaultUnnamedProfile(active) ? "" : (active.className || "");
     if (roleSel) roleSel.value = active.role || "drive";
+    if (teamWrap) teamWrap.hidden = !isAdmin;
+    if (admHeadBtn) admHeadBtn.textContent = isAdmin ? "Trang Admin" : "Admin";
+    if (admCtaBtn) admCtaBtn.textContent = isAdmin ? "Mở bảng kết quả Admin →" : "Đăng nhập Admin →";
+    if (admDesc) {
+      admDesc.textContent = isAdmin
+        ? "Bạn đang đăng nhập quyền Quản trị viên (Admin). Bấm để xem bảng tổng hợp bài làm của tất cả học sinh."
+        : "Đăng nhập tài khoản Admin để xem bảng điểm, câu làm sai chi tiết và đồng bộ Google Sheets của cả đội.";
+    }
 
     const bestActive = (active.history || []).reduce((mx, h) => Math.max(mx, Number(h.percent) || 0), -1);
     const totalChecks =
@@ -917,23 +1100,37 @@
     document.getElementById("profileModalBackdrop")?.addEventListener("click", closeProfileModal);
     document.getElementById("openWelcomeFromModalBtn")?.addEventListener("click", () => {
       closeProfileModal();
-      openWelcomeGate(false);
+      openWelcomeGate(false, "student");
     });
+
+    const openAdminAction = () => {
+      closeProfileModal();
+      if (window.FTCAdminSync?.isAdminLoggedIn?.()) {
+        switchView("admin");
+      } else {
+        openWelcomeGate(false, "admin");
+      }
+    };
+    document.getElementById("openAdminFromModalBtn")?.addEventListener("click", openAdminAction);
+    document.getElementById("profileOpenAdminCtaBtn")?.addEventListener("click", openAdminAction);
 
     const saveCurrentMeta = () => {
       const p = getActiveProfile();
       const newName = document.getElementById("profileNameInput")?.value.trim();
+      const newClass = document.getElementById("profileClassInput")?.value.trim() || "";
       const newRole = document.getElementById("profileRoleSelect")?.value || "drive";
-      if (!newName) {
-        showToast("Vui lòng nhập tên học sinh");
+      if (!newName || newName.length < 2) {
+        showToast("Vui lòng nhập họ tên học sinh (tối thiểu 2 ký tự)");
         document.getElementById("profileNameInput")?.focus();
         return;
       }
       p.name = newName.slice(0, 40);
+      p.className = newClass.slice(0, 30);
       p.role = newRole;
       p.named = true;
       profileStore.welcomed = true;
       persistActiveProfile();
+      window.FTCAdminSync?.syncStudentProfile?.(p, true);
       updateProfileChrome();
       const qInp = document.getElementById("quizMemberName");
       if (qInp) qInp.value = p.name;
@@ -1014,7 +1211,10 @@
         saveJson(STORE_KEY, profileStore);
         hydrateStateFromActiveProfile();
         renderProfileModal();
-        closeWelcomeGate();
+        closeWelcomeGate(true);
+        if (window.FTCAdminSync?.isAdminLoggedIn?.()) {
+          window.FTCAdminSync.renderAdminDashboard();
+        }
         showToast(`Đã nhập thành công ${importedCount} hồ sơ học sinh`);
       } else {
         showToast("File không đúng định dạng dữ liệu FTC BIOBUZZ (.json)");
@@ -1500,6 +1700,10 @@
 
   // ==================== NAVIGATION ====================
   function switchView(viewName, updateHash = true) {
+    if (viewName === "admin" && !window.FTCAdminSync?.isAdminLoggedIn?.()) {
+      openWelcomeGate(false, "admin");
+      return;
+    }
     currentView = viewName;
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.view === viewName);
@@ -1509,6 +1713,12 @@
     });
     if (viewName === "original" && origViewMode === "pdf") {
       syncInlinePdfFrame(inlinePdfPage, false);
+    }
+    if (viewName === "admin") {
+      window.FTCAdminSync?.renderAdminDashboard?.();
+      if (window.FTCAdminSync?.getSyncUrl?.()) {
+        window.FTCAdminSync.fetchAdminCloudData(false);
+      }
     }
     window.FTC_VENUE_3D?.setActive(viewName === "discover");
     if (updateHash) history.replaceState(null, "", `#${viewName}`);
@@ -1601,7 +1811,7 @@
       switchOrigViewMode("index");
       return;
     }
-    if (["discover", "rules", "field", "quiz", "teach", "original"].includes(hash)) {
+    if (["discover", "rules", "field", "quiz", "teach", "original", "admin"].includes(hash)) {
       switchView(hash, false);
     }
   }
@@ -2292,13 +2502,18 @@
   }
 
   function startQuiz(overrideTopic = null) {
-    const rawName = document.getElementById("quizMemberName")?.value.trim();
     let profile = getActiveProfile();
+    if (isDefaultUnnamedProfile(profile) && !window.FTCAdminSync?.isAdminLoggedIn?.()) {
+      openWelcomeGate(false, "student");
+      showToast("Bắt buộc nhập tên học sinh trước khi làm bài kiểm tra!");
+      return;
+    }
+    const rawName = document.getElementById("quizMemberName")?.value.trim();
     if (rawName && normalizeStudentName(rawName) !== normalizeStudentName(profile.name)) {
       const res = signInOrCreateStudent(rawName, profile.role || "drive");
       if (res) profile = res.profile;
     }
-    const member = profile.name || "Thành viên đội";
+    const member = isDefaultUnnamedProfile(profile) ? "Admin (Xem thử)" : profile.name;
     const topicSelect = document.getElementById("quizTopicSelect");
     const immediate = document.getElementById("quizImmediateFeedback")?.checked ?? true;
 
@@ -2621,38 +2836,60 @@
     clearInterval(quizTimerInterval);
 
     const { member, modeLabel, questions, answers, seconds, immediate } = quizSession;
+    const letters = ["A", "B", "C", "D"];
     let correct = 0;
+    const wrongRulesSet = new Set();
+    const wrongDetails = [];
     questions.forEach((q, idx) => {
-      const ok = answers[idx] === q.correctIndex;
-      if (ok) correct += 1;
+      const chosen = answers[idx];
+      const ok = chosen === q.correctIndex;
+      if (ok) {
+        correct += 1;
+      } else {
+        if (q.ruleId) wrongRulesSet.add(q.ruleId);
+        wrongDetails.push({
+          id: q.id,
+          ruleId: q.ruleId || "TU13",
+          question: q.question,
+          chosenText: chosen !== null ? `${letters[chosen]}. ${q.mixedOptions[chosen]}` : "Chưa chọn",
+          correctText: `${letters[q.correctIndex]}. ${q.mixedOptions[q.correctIndex]}`
+        });
+      }
       if (!immediate) recordAnswerProgress(q, ok);
     });
     const total = questions.length;
     const percent = Math.round((correct / total) * 100);
     const passed = percent >= 80;
     const duration = formatSeconds(seconds);
+    const nowIso = new Date().toISOString();
 
     const profile = getActiveProfile();
-    profile.history = [
-      {
-        member,
-        modeLabel,
-        correct,
-        total,
-        percent,
-        duration,
-        date: new Date().toLocaleDateString("vi-VN")
-      },
-      ...(profile.history || [])
-    ].slice(0, 25);
+    const attemptRecord = {
+      id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: nowIso,
+      member,
+      className: profile.className || "",
+      role: profile.role || "drive",
+      modeLabel,
+      correct,
+      total,
+      percent,
+      duration,
+      date: new Date().toLocaleDateString("vi-VN"),
+      wrongRules: [...wrongRulesSet],
+      wrongDetails
+    };
+
+    profile.history = [attemptRecord, ...(profile.history || [])].slice(0, 40);
     persistActiveProfile();
     renderQuizHistory();
+
+    const hasSyncUrl = Boolean(window.FTCAdminSync?.getSyncUrl?.());
 
     document.getElementById("quizActivePanel").hidden = true;
     const resPanel = document.getElementById("quizResultPanel");
     resPanel.hidden = false;
 
-    const letters = ["A", "B", "C", "D"];
     const wrongFirst = questions
       .map((q, idx) => ({ q, idx, chosen: answers[idx], ok: answers[idx] === q.correctIndex }))
       .sort((a, b) => Number(a.ok) - Number(b.ok));
@@ -2666,7 +2903,9 @@
             ${passed ? "Đạt chuẩn ra sân (≥ 80%)" : "Chưa đạt chuẩn (< 80%)"}
           </div>
           <h2 style="margin-top:4px;">${escapeHtml(member)} — ${escapeHtml(modeLabel)}</h2>
-          <p style="margin-top:3px;font-size:0.86rem;color:var(--label-secondary);">Đã tự động lưu vào hồ sơ · Thời gian ${duration}</p>
+          <p id="quizCloudSyncStatus" style="margin-top:3px;font-size:0.86rem;color:var(--label-secondary);">
+            ${hasSyncUrl ? "Đang gửi kết quả lên hệ thống Admin..." : "Đã tự động lưu vào hồ sơ"} · Thời gian ${duration}
+          </p>
         </div>
         <div class="result-big-score">${correct}/${total} (${percent}%)</div>
       </div>
@@ -2717,6 +2956,19 @@
       startQuiz();
     });
     document.getElementById("exportAfterQuizBtn")?.addEventListener("click", exportActiveProfileJson);
+
+    // Gửi kết quả làm bài lên Google Sheets (nếu đã kết nối) và cập nhật trạng thái
+    if (hasSyncUrl && profile.named && !isDefaultUnnamedProfile(profile)) {
+      window.FTCAdminSync.submitQuizResult(profile, attemptRecord).then((syncRes) => {
+        const statusEl = document.getElementById("quizCloudSyncStatus");
+        if (!statusEl) return;
+        if (syncRes?.synced) {
+          statusEl.textContent = `✓ Đã lưu & gửi kết quả lên hệ thống Admin · Thời gian ${duration}`;
+        } else if (syncRes?.queued) {
+          statusEl.textContent = `Đã lưu trên máy (sẽ tự gửi lên Admin khi có mạng) · Thời gian ${duration}`;
+        }
+      });
+    }
     resPanel.querySelectorAll("[data-jump-rule]").forEach((b) => {
       b.addEventListener("click", () => jumpToRule(b.dataset.jumpRule));
     });
@@ -3379,6 +3631,43 @@
     initDrawer();
     initFigureLightbox();
 
+    document.getElementById("quizSwitchStudentBtn")?.addEventListener("click", () => {
+      openWelcomeGate(false, "student");
+    });
+
+    window.FTCAppBridge = {
+      getAllProfiles: () => Object.values(profileStore.profiles),
+      getTotalRulesCount: () => ALL_RULES.length,
+      showToast,
+      jumpToRule,
+      openAdminLoginGate: () => openWelcomeGate(false, "admin"),
+      deleteLocalStudentByKey: (key) => {
+        Object.keys(profileStore.profiles).forEach((pid) => {
+          const p = profileStore.profiles[pid];
+          if (normalizeStudentName(p.name) === key) {
+            delete profileStore.profiles[pid];
+          }
+        });
+        if (!Object.keys(profileStore.profiles).length) {
+          const defId = "stu-default";
+          profileStore.profiles[defId] = makeEmptyProfile(defId, "Học sinh 1", "drive", false);
+          profileStore.activeId = defId;
+        } else if (!profileStore.profiles[profileStore.activeId]) {
+          profileStore.activeId = Object.keys(profileStore.profiles)[0];
+        }
+        saveJson(STORE_KEY, profileStore);
+        hydrateStateFromActiveProfile();
+      },
+      onAdminLoggedOut: () => {
+        updateProfileChrome();
+        if (currentView === "admin") switchView("discover");
+        if (isGateRequired()) openWelcomeGate(false, "student");
+        showToast("Đã đăng xuất tài khoản Admin");
+      }
+    };
+
+    window.FTCAdminSync?.init?.();
+
     window.FTC_VENUE_3D?.init({
       onJumpRule: (code) => jumpToRule(code),
       onSwitchView: (v) => switchView(v),
@@ -3414,9 +3703,9 @@
     handleUrlHash();
     window.addEventListener("hashchange", handleUrlHash);
 
-    // Tự động mời nhập tên ở lần đầu truy cập (khi chưa đặt tên học sinh)
-    if (!profileStore.welcomed || isDefaultUnnamedProfile(getActiveProfile())) {
-      openWelcomeGate(false);
+    // Bắt buộc điền tên học sinh (hoặc đăng nhập Admin) trước khi sử dụng trang web
+    if (isGateRequired() && document.getElementById("welcomeGateModal")?.hidden) {
+      openWelcomeGate(false, "student");
     }
   }
 
