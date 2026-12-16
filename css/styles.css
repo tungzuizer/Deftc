@@ -3051,7 +3051,7 @@ kbd {
   left: 50%;
   bottom: 28px;
   transform: translateX(-50%);
-  z-index: 70;
+  z-index: 120;
   padding: 11px 20px;
   border-radius: var(--radius-pill);
   background: rgba(15, 23, 42, 0.94);
@@ -4009,6 +4009,8 @@ kbd {
 
 .venue-stage-shell {
   position: relative;
+  z-index: 1;
+  isolation: isolate;
   border-radius: 22px;
   overflow: hidden;
   border: 1px solid rgba(56, 189, 248, 0.25);
@@ -4114,6 +4116,8 @@ kbd {
 
 .venue-canvas-wrap {
   position: relative;
+  z-index: 1;
+  isolation: isolate;
   width: 100%;
   height: 490px;
   overflow: hidden;

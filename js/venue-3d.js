@@ -760,14 +760,18 @@
     if (state.hotspotsMount) {
       state.hotspotsMount.style.display = state.showLabels ? "block" : "none";
       if (state.showLabels) {
-        VENUE_STATIONS.forEach((st) => {
+        const pinOrder = VENUE_STATIONS.map((st) => {
+          const p = project3D(st.pos.x, state.mode === "2d" ? 0.25 : st.pos.h, st.pos.z, w, h);
+          return { st, p };
+        }).sort((a, b) => b.p.camDist - a.p.camDist);
+
+        pinOrder.forEach(({ st, p }, rank) => {
           const pin = state.hotspotsMount.querySelector(`[data-pin-id="${st.id}"]`);
           if (!pin) return;
-          const p = project3D(st.pos.x, state.mode === "2d" ? 0.25 : st.pos.h, st.pos.z, w, h);
           const clampedX = Math.max(92, Math.min(w - 92, p.sx));
           const clampedY = Math.max(58, Math.min(h - 44, p.sy));
           pin.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -100%)`;
-          pin.style.zIndex = String(Math.round(500 - p.camDist * 10) + (state.selectedId === st.id ? 250 : 0));
+          pin.style.zIndex = String(state.selectedId === st.id ? 20 : 2 + rank);
           pin.classList.toggle("is-selected", state.selectedId === st.id);
         });
       }
