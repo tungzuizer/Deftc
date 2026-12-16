@@ -28,6 +28,12 @@ window.FTC_MANUAL_FIGURES = {
     caption: "3 nguồn thông tin BGK sử dụng để chấm giải: Phỏng vấn, Pit Interview và Team Portfolio.",
     page: 45
   },
+  fig_6_3_interview: {
+    src: "assets/figures/fig_6_3_interview.webp",
+    title: "Figure 6-3: Quy trình Phỏng vấn & Thuyết trình BGK (Initial Interview)",
+    caption: "Tối đa 5 phút thuyết trình không bị ngắt lời (A207) + tối thiểu 5 phút hỏi đáp trực tiếp cùng BGK.",
+    page: 46
+  },
   fig_9_1_arena: {
     src: "assets/figures/fig_9_1_arena.webp",
     title: "Figure 9-1: Toàn cảnh sân thi đấu BIOBUZZ™ (144\" × 144\")",

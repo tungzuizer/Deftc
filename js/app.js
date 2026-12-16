@@ -383,7 +383,7 @@
   }
 
   // ==================== APP STATE ====================
-  let currentView = "rules";
+  let currentView = "discover";
   let pdfSourceUrl = null;
   let pdfFileName = "";
 
@@ -1510,6 +1510,7 @@
     if (viewName === "original" && origViewMode === "pdf") {
       syncInlinePdfFrame(inlinePdfPage, false);
     }
+    window.FTC_VENUE_3D?.setActive(viewName === "discover");
     if (updateHash) history.replaceState(null, "", `#${viewName}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1600,7 +1601,7 @@
       switchOrigViewMode("index");
       return;
     }
-    if (["rules", "field", "quiz", "teach", "original"].includes(hash)) {
+    if (["discover", "rules", "field", "quiz", "teach", "original"].includes(hash)) {
       switchView(hash, false);
     }
   }
@@ -3221,8 +3222,16 @@
     document.getElementById("brandHome")?.addEventListener("click", (e) => {
       e.preventDefault();
       activeModuleId = null;
+      switchView("discover");
+    });
+
+    document.getElementById("discoverStartLearnBtn")?.addEventListener("click", () => {
+      activeModuleId = null;
       switchView("rules");
       renderRules();
+    });
+    document.getElementById("discoverStartQuizBtn")?.addEventListener("click", () => {
+      switchView("quiz");
     });
 
     const qBadge = document.getElementById("navQuizCount");
@@ -3289,6 +3298,23 @@
     initWelcomeGate();
     initDrawer();
     initFigureLightbox();
+
+    window.FTC_VENUE_3D?.init({
+      onJumpRule: (code) => jumpToRule(code),
+      onSwitchView: (v) => switchView(v),
+      onOpenPdf: (page, title) => openOriginalDrawer({ page, title }),
+      onZoomFigure: (figId, cite) => openFigureLightbox(figId, cite),
+      onStartRoleTrack: (role) => {
+        filters.role = role || "all";
+        document.querySelectorAll("#roleFilterRow .role-pill").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.role === filters.role);
+        });
+        activeModuleId = null;
+        switchView("rules");
+        renderRules();
+        showToast(`Đã lọc lộ trình cho vai trò ${ROLE_LABELS[filters.role] || "Tất cả đội"}`);
+      }
+    });
 
     window.FTC_FIELD_UI.init(jumpToRule, (page, title) => openOriginalDrawer({ page, title }));
     renderFieldReferenceTables();

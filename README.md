@@ -3,6 +3,7 @@
 Trang web tĩnh (chạy không cần cài thư viện, hoạt động cả khi **offline** tại nhà thi đấu) giúp học sinh tự học, ôn toàn bộ sách luật **2026–2027 FIRST® Tech Challenge — BIOBUZZ™ Presented by RTX (Version: TU13, 175 trang)**, xem trực tiếp file PDF đề gốc không chuyển tab và lưu tiến độ từng thành viên.
 
 ## Tính năng chính
+- **Sa bàn 3D / 2D Toàn cảnh Ngày thi FTC (cho học sinh mới bắt đầu):** Mô hình nhà thi đấu FTC tương tác xoay 360° (hoạt động 100% offline, chuyển mượt **Chế độ 3D ↔ 2D**) minh họa trực quan **7 khu vực thi đấu** gồm **Sân Robot BIOBUZZ™, Gian hàng đội (Team Pit 3×3×3m), Phòng Thuyết trình BGK (≥10 phút), Hồ sơ Engineering Portfolio (1 bìa + 15 trang), Trạm Kiểm định 18×18×18", Khu Xếp hàng & Question Box, và Sân khấu Trao giải (Inspire 60đ > Vô địch Playoff 40đ)**, kèm 4 trụ cột thi đấu, lộ trình 1 ngày thi và chọn vai trò hợp thế mạnh.
 - **6 Bài học tập trung phủ trọn 94 mục (Mục 1 → Mục 16):**
   - **Bài 1:** Chi tiết Đề thi BIOBUZZ™, Kích thước sân 144", Cụm HIVE/FLOWER/AprilTags, Xếp 56 quả bóng, Bảng điểm, Quyền sở hữu FLOWER, 6 RP và Hệ thống Thẻ phạt *(Mục 8–10 · tr. 62–97)*.
   - **Bài 2–6:** Đầy đủ toàn bộ 88 cụm điều luật thi đấu (`G101–G428`), Chế tạo Robot (`R101–R904`), Inspection (`I101–I304`), Sự kiện (`CIC, E101–E703`), Giải thưởng & Portfolio (`ADV, A201–A215`) và Giải đấu (`T201–T803, League, C301`).

@@ -25,9 +25,17 @@
         <span class="ios-version-tag">TU13</span>
       </a>
 
-      <!-- Clean 5-Tab iOS Navigation (NO duplicate buttons!) -->
+      <!-- Clean 6-Tab iOS Navigation -->
       <nav class="ios-nav-tabs" aria-label="Điều hướng chính">
-        <button type="button" class="nav-tab is-active" data-view="rules">
+        <button type="button" class="nav-tab is-active" data-view="discover">
+          <svg class="tab-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
+          <span>Tổng quan</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="rules">
           <svg class="tab-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
@@ -87,8 +95,152 @@
   <!-- MAIN WORKSPACE -->
   <main class="ios-main">
 
+    <!-- ==================== VIEW 0: DISCOVER FTC (SA BÀN 3D/2D TOÀN CẢNH NGÀY THI) ==================== -->
+    <section id="view-discover" class="view is-active" aria-label="Tổng quan cuộc thi FTC BIOBUZZ - Sa bàn 3D">
+      <div class="discover-head">
+        <div>
+          <div class="discover-eyebrow">CHO NGƯỜI MỚI BẮT ĐẦU · HÌNH DUNG NGAY TRONG 1 PHÚT</div>
+          <h1 class="ios-large-title">Toàn cảnh ngày thi FTC BIOBUZZ™</h1>
+          <p class="ios-subtitle">FTC không chỉ có Robot! Kéo xoay sa bàn 3D hoặc chạm vào từng khu vực để khám phá <strong>Sân Robot, Hồ sơ Portfolio 15 trang, Phòng Thuyết trình BGK &amp; Gian hàng Pit</strong>.</p>
+        </div>
+        <div class="discover-head-actions">
+          <button type="button" class="ios-primary-btn" id="discoverStartLearnBtn">Bắt đầu học luật (6 bài) →</button>
+          <button type="button" class="ios-secondary-btn" id="discoverStartQuizBtn">Kiểm tra thử (70 câu)</button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE 3D / 2D FTC COMPETITION VENUE DIORAMA -->
+      <div id="venueStageShell" class="venue-stage-shell">
+        <div class="venue-toolbar">
+          <div class="venue-toolbar-brand">
+            <span class="venue-live-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Sa bàn 3D Nhà Thi Đấu FTC BIOBUZZ™</strong>
+              <span>Kéo chuột/tay xoay 360° · Bấm vào khu vực để xem chi tiết</span>
+            </div>
+          </div>
+          <div class="venue-toolbar-controls">
+            <div class="venue-seg-group">
+              <button type="button" class="venue-ctrl-btn is-active" id="venueMode3dBtn">Chế độ 3D</button>
+              <button type="button" class="venue-ctrl-btn" id="venueMode2dBtn">Chế độ 2D</button>
+            </div>
+            <button type="button" class="venue-ctrl-btn is-active" id="venueAutoRotateBtn">Tự xoay</button>
+            <button type="button" class="venue-ctrl-btn is-active" id="venueLabelsBtn">Bảng tên</button>
+            <button type="button" class="venue-ctrl-btn icon" id="venueZoomInBtn" aria-label="Phóng to">+</button>
+            <button type="button" class="venue-ctrl-btn icon" id="venueZoomOutBtn" aria-label="Thu nhỏ">−</button>
+            <button type="button" class="venue-ctrl-btn" id="venueResetCamBtn">Toàn cảnh</button>
+          </div>
+        </div>
+
+        <div class="venue-canvas-wrap">
+          <canvas id="ftcVenue3dCanvas" aria-label="Mô hình sa bàn 3D toàn cảnh nhà thi đấu FTC BIOBUZZ"></canvas>
+          <div id="venueHotspotsLayer" class="venue-hotspots-layer"></div>
+        </div>
+
+        <div class="venue-bottom-strip">
+          <span class="venue-stat-chip"><strong>7 khu vực</strong> trong ngày thi</span>
+          <span class="venue-stat-chip"><strong>2v2 Robot</strong> · 2 phút 30 giây/trận</span>
+          <span class="venue-stat-chip"><strong>Portfolio</strong> · 1 bìa + 15 trang</span>
+          <span class="venue-stat-chip highlight"><strong>Inspire 1st = 60đ</strong> &gt; Vô địch Playoff 40đ</span>
+        </div>
+      </div>
+
+      <!-- 7-STATION GUIDED TOUR STRIP -->
+      <div id="venueQuickTourBar" class="venue-tour-bar" aria-label="Tham quan nhanh 7 khu vực ngày thi"></div>
+
+      <!-- SELECTED STATION BEGINNER DETAIL CARD -->
+      <div id="venueStationDetail" class="ios-card venue-detail-card"></div>
+
+      <!-- 4 PILLARS: NGOÀI ROBOT CÒN THI NHỮNG GÌ? -->
+      <div class="discover-section">
+        <div class="discover-sec-head">
+          <div>
+            <h2>Ngoài Robot ra, một đội FTC thi những gì?</h2>
+            <p class="ios-card-sub">4 trụ cột tạo nên một đội FTC mạnh — bấm vào từng thẻ để soi đúng khu vực trên sa bàn 3D.</p>
+          </div>
+        </div>
+        <div id="fourPillarsMount" class="pillars-grid"></div>
+
+        <!-- Visual Advancement Points Proof (Table 4-1, p. 28) -->
+        <div class="ios-card adv-bar-card">
+          <div class="ios-card-head" style="margin-bottom:10px;">
+            <div>
+              <h3>Vì sao Portfolio, Thuyết trình &amp; Gian hàng quan trọng ngang (thậm chí hơn) Robot?</h3>
+              <p class="ios-card-sub">Theo <strong>Table 4-1 (Trang 28 — Điểm Thăng Hạng Advancement Points)</strong>, đội đi tiếp nhờ tổng điểm CẢ sân đấu lẫn Giải thưởng BGK!</p>
+            </div>
+            <button type="button" class="ios-tint-btn sm" data-open-original-page="28" data-open-original-title="Table 4-1: Advancement Point Assignment">Mở PDF · tr.28</button>
+          </div>
+          <div class="adv-bars-list tabular">
+            <div class="adv-bar-row">
+              <span class="adv-bar-lbl"><strong>Giải Nhất Inspire</strong> (Portfolio + Thuyết trình + Pit + Robot)</span>
+              <div class="adv-bar-track"><div class="adv-bar-fill purple" style="width:100%;">60 điểm</div></div>
+            </div>
+            <div class="adv-bar-row">
+              <span class="adv-bar-lbl"><strong>Vô địch Playoff</strong> (Sân đấu Robot 2v2)</span>
+              <div class="adv-bar-track"><div class="adv-bar-fill blue" style="width:66.7%;">40 điểm</div></div>
+            </div>
+            <div class="adv-bar-row">
+              <span class="adv-bar-lbl"><strong>Giải Nhì Inspire</strong> (Giải thưởng BGK)</span>
+              <div class="adv-bar-track"><div class="adv-bar-fill pink" style="width:50%;">30 điểm</div></div>
+            </div>
+            <div class="adv-bar-row">
+              <span class="adv-bar-lbl"><strong>Á quân Playoff</strong> (Chung kết sân đấu)</span>
+              <div class="adv-bar-track"><div class="adv-bar-fill teal" style="width:33.3%;">20 điểm</div></div>
+            </div>
+            <div class="adv-bar-row">
+              <span class="adv-bar-lbl"><strong>Hạng 1 Vòng loại</strong> / <strong>Giải Nhất BGK khác</strong> (Think, Control, Design...)</span>
+              <div class="adv-bar-track"><div class="adv-bar-fill amber" style="width:26.7%;">16đ / 12đ</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-DAY TOURNAMENT TIMELINE -->
+      <div class="discover-section">
+        <div class="discover-sec-head">
+          <div>
+            <h2>Hành trình 1 Ngày Thi Đấu FTC (từ Sáng đến Tối)</h2>
+            <p class="ios-card-sub">Bấm vào từng chặng để định vị khu vực diễn ra trên sa bàn 3D.</p>
+          </div>
+        </div>
+        <div id="dayTimelineMount" class="day-timeline-grid"></div>
+      </div>
+
+      <!-- BEGINNER ROLE MATCHER -->
+      <div class="discover-section">
+        <div class="discover-sec-head">
+          <div>
+            <h2>Bạn mới tinh chưa biết làm mảng nào? Chọn thế mạnh của bạn!</h2>
+            <p class="ios-card-sub">Chạm vào thẻ hợp với bạn nhất để vào thẳng lộ trình học luật thiết kế riêng cho vai trò đó.</p>
+          </div>
+        </div>
+        <div class="beginner-roles-grid">
+          <button type="button" class="beginner-role-card" data-pick-role-learn="drive">
+            <span class="brole-tag blue">Drive Team</span>
+            <strong>Thích lái tay cầm &amp; chiến thuật trận đấu</strong>
+            <span>Học luật sân, chấm điểm 6 RP, né lỗi PINNING &amp; phối hợp Human Player →</span>
+          </button>
+          <button type="button" class="beginner-role-card" data-pick-role-learn="build">
+            <span class="brole-tag purple">Cơ khí &amp; Điện</span>
+            <strong>Thích lắp ráp, 3D CAD, chế tạo &amp; đấu điện</strong>
+            <span>Học giới hạn 18×24×29", 8 motor/servo, dây AWG, pin 12V &amp; Inspection →</span>
+          </button>
+          <button type="button" class="beginner-role-card" data-pick-role-learn="code">
+            <span class="brole-tag teal">Lập trình &amp; Vision</span>
+            <strong>Thích code tự hành AUTO &amp; camera AprilTag</strong>
+            <span>Học 16 mã AprilTags 36h11, Limelight 3A, cấu hình Wi-Fi &amp; luật AUTO 30s →</span>
+          </button>
+          <button type="button" class="beginner-role-card" data-pick-role-learn="event">
+            <span class="brole-tag amber">Sự kiện &amp; Portfolio</span>
+            <strong>Thích thiết kế Portfolio, thuyết trình &amp; gian hàng</strong>
+            <span>Học chuẩn Portfolio 15 trang, phòng BGK, quản lý gian hàng Pit &amp; 9 giải thưởng →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 1: GUIDED LEARNING HUB (WARM STUDENT EDTECH + iOS SMOOTHNESS) ==================== -->
-    <section id="view-rules" class="view is-active" aria-label="Học luật thi đấu FTC BIOBUZZ TU13">
+    <section id="view-rules" class="view" aria-label="Học luật thi đấu FTC BIOBUZZ TU13">
       <!-- LEVEL 1: STUDENT HOME OVERVIEW -->
       <div id="rulesHomeStage">
         <!-- Unified Friendly Student Hero & Continue Card -->
@@ -643,7 +795,15 @@
 
   <!-- iOS MOBILE BOTTOM TAB BAR -->
   <nav class="ios-bottom-tabs" aria-label="Điều hướng di động">
-    <button type="button" class="nav-tab is-active" data-view="rules">
+    <button type="button" class="nav-tab is-active" data-view="discover">
+      <svg class="tab-svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+        <polyline points="2 17 12 22 22 17" />
+        <polyline points="2 12 12 17 22 12" />
+      </svg>
+      <span>Sa bàn</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="rules">
       <svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
@@ -913,6 +1073,7 @@
   <script src="js/data-original-manual.js"></script>
   <script src="js/data-quiz.js"></script>
   <script src="js/data-figures.js"></script>
+  <script src="js/venue-3d.js"></script>
   <script src="js/field-svg.js"></script>
   <script src="js/app.js"></script>
 </body>
