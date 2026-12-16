@@ -1944,10 +1944,10 @@
         : "";
       const relatedResourcesHtml = ruleRes
         ? `<div class="reader-resources-box">
-            <div class="reader-section-label" style="margin-top:0;">Tài liệu liên quan &amp; Nguồn đối chiếu chi tiết (${escapeHtml(rule.id)})</div>
+            <div class="reader-section-label" style="margin-top:0;">Tài liệu liên quan &amp; Nguồn đối chiếu (${escapeHtml(rule.id)})</div>
             ${
               ruleRes.tip
-                ? `<div class="reader-coach-tip"><strong>Mẹo thực hành cho đội:</strong> ${escapeHtml(ruleRes.tip)}</div>`
+                ? `<div class="reader-coach-tip"><strong>Mẹo thực hành:</strong> ${escapeHtml(ruleRes.tip)}</div>`
                 : ""
             }
             <div class="reader-res-pdf-row">
@@ -1959,17 +1959,20 @@
             </div>
             ${
               ruleRes.docs.length
-                ? `<div class="res-docs-grid compact">
+                ? `<div class="ios-grouped-list" style="margin-top:12px;">
                     ${ruleRes.docs
                       .map(
                         (d) => `
-                      <a class="res-doc-card compact" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
-                        <div class="res-doc-top">
-                          <span class="res-doc-badge">${escapeHtml(d.badge)}</span>
-                          <span class="res-doc-page">tr.${d.sourcePage} ↗</span>
+                      <a class="ios-list-row sd-doc-row" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
+                        <div class="sd-doc-row-main">
+                          <div class="sd-doc-badges">
+                            <span class="res-doc-badge">${escapeHtml(d.badge)}</span>
+                            <span class="res-doc-page">TU13 · tr.${d.sourcePage}</span>
+                          </div>
+                          <strong>${escapeHtml(d.title)}</strong>
+                          <span class="sd-doc-desc">${escapeHtml(d.desc)}</span>
                         </div>
-                        <strong class="res-doc-title">${escapeHtml(d.title)}</strong>
-                        <span class="res-doc-desc">${escapeHtml(d.desc)}</span>
+                        <span class="sd-doc-go">↗</span>
                       </a>`
                       )
                       .join("")}

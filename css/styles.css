@@ -5004,6 +5004,473 @@ kbd {
   }
 }
 
+/* ==================== CLEAN TABBED STATION DETAIL CARD (APPLE EDTECH CALM) ==================== */
+.venue-detail-card {
+  position: relative;
+  overflow: hidden;
+  padding: 24px 26px 26px;
+  margin-bottom: 26px;
+}
+
+.sd-accent-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.sd-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.sd-header-main {
+  flex: 1 1 440px;
+  min-width: 0;
+}
+
+.sd-lead {
+  margin-top: 8px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--label-secondary);
+  max-width: 72ch;
+}
+
+.sd-tabs-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 18px 0 20px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #F1F5F9;
+  border: 1px solid var(--border);
+}
+
+.sd-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--label-secondary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition-property: background-color, color, box-shadow;
+  transition-duration: 140ms;
+}
+
+.sd-tab-btn:hover {
+  color: var(--label);
+}
+
+.sd-tab-btn.is-active {
+  background: #FFFFFF;
+  color: var(--label);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.sd-tab-cnt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.07);
+  color: var(--label-secondary);
+}
+
+.sd-tab-btn.is-active .sd-tab-cnt {
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+.sd-overview-grid.has-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sd-points-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sd-point-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.sd-point-num {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--st-color, var(--blue));
+  margin-top: 1px;
+}
+
+.sd-point-body {
+  min-width: 0;
+}
+
+.sd-point-body strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--label);
+  margin-bottom: 3px;
+}
+
+.sd-point-body p {
+  font-size: 0.86rem;
+  line-height: 1.56;
+  color: var(--label-secondary);
+  margin: 0;
+}
+
+.sd-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.sd-meta-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sd-meta-k {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--label-tertiary);
+}
+
+.sd-meta-v {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #1E3A8A;
+  line-height: 1.42;
+}
+
+.sd-roles-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sd-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.sd-media-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sd-figure-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #FFFFFF;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sd-figure-img-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  background: #FFFFFF;
+  cursor: zoom-in;
+  transition-property: background-color;
+  transition-duration: 140ms;
+}
+
+.sd-figure-img-btn:hover {
+  background: #F8FAFC;
+}
+
+.sd-figure-img-btn img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+}
+
+.sd-figure-card.compact .sd-figure-img-btn img {
+  height: 185px;
+}
+
+.sd-figure-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: #F8FAFC;
+}
+
+.sd-figure-foot strong {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--label);
+  line-height: 1.3;
+}
+
+.sd-figure-foot span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--label-secondary);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.sd-jump-docs-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid var(--blue-border);
+  border-radius: 14px;
+  background: var(--blue-tint);
+  color: var(--blue);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition-property: background-color, transform;
+  transition-duration: 140ms;
+}
+
+.sd-jump-docs-banner:hover {
+  background: #DBEAFE;
+  transform: translateY(-1px);
+}
+
+.sd-jump-docs-banner strong {
+  font-size: 0.88rem;
+  color: #1E3A8A;
+}
+
+.sd-jump-docs-banner small {
+  font-size: 0.77rem;
+  color: #3B82F6;
+}
+
+/* Tab 2: Playbooks & Templates */
+.sd-playbooks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.sd-playbook-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #F8FAFC;
+  padding: 18px 20px;
+}
+
+.sd-playbook-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sd-playbook-num {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--blue);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sd-playbook-head h3 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--label);
+  line-height: 1.38;
+}
+
+.sd-playbook-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sd-playbook-steps li {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  font-size: 0.86rem;
+  line-height: 1.56;
+  color: var(--label-secondary);
+}
+
+.sd-playbook-steps li strong {
+  color: var(--label);
+  font-weight: 700;
+}
+
+/* Tab 3: Clean Grouped Document Shelf */
+.sd-docs-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.sd-col-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--label-secondary);
+  margin-bottom: 10px;
+}
+
+.sd-doc-row {
+  text-decoration: none;
+  align-items: center;
+  gap: 12px;
+}
+
+.sd-doc-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sd-doc-row-main strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--label);
+  line-height: 1.35;
+}
+
+.sd-doc-code {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.sd-doc-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sd-doc-desc {
+  font-size: 0.79rem;
+  color: var(--label-secondary);
+  line-height: 1.44;
+}
+
+.sd-doc-go {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--blue);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Tab 4: Spacious Figures Gallery */
+.sd-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 980px) {
+  .sd-overview-grid.has-media,
+  .sd-playbooks-grid,
+  .sd-docs-split,
+  .sd-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sd-meta-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .venue-detail-card {
+    padding: 18px 16px 20px;
+  }
+
+  .sd-tabs-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sd-tab-btn {
+    justify-content: center;
+  }
+}
+
 /* ==================== PRINT ==================== */
 @media print {
   .ios-navbar,

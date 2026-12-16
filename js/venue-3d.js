@@ -19,9 +19,9 @@
       quickIntro:
         "Trung tâm sôi động nhất nhà thi đấu! Mỗi trận có 2 Liên minh (Đỏ vs. Xanh, mỗi bên 2 Robot của 2 đội bắt cặp ngẫu nhiên) cùng phối hợp ghi điểm trong 2 phút 30 giây.",
       whatHappens: [
-        "30 giây AUTO (tự hành bằng code) → 8 giây chuyển tiếp → 2 phút TELEOP (2 học sinh lái bằng tay cầm + 1 Human Player thả bóng NECTAR).",
-        "Bắn bóng POLLEN vàng & NECTAR Đỏ/Xanh lên làm lật tổ ong HIVE (+20đ/lần & mở khóa thêm NECTAR), giành quyền sở hữu 4 bông hoa FLOWER (+5đ đáy & +2đ/mọi bóng) trong 60 giây cuối.",
-        "Vòng loại tích lũy tối đa 6 Ranking Points (RP)/trận để xếp hạng; đội thứ hạng cao bước vào Chọn Liên minh & Vòng Playoff loại trực tiếp kép."
+        { title: "Nhịp thi đấu 2 phút 30 giây", text: "30 giây AUTO tự hành bằng code → 8 giây chuyển tiếp → 2 phút TELEOP (2 học sinh lái tay cầm + 1 Human Player thả NECTAR)." },
+        { title: "Ghi điểm HIVE & 4 bông hoa FLOWER", text: "Bắn bóng POLLEN & NECTAR làm lật tổ ong HIVE (+20đ/lần & mở khóa NECTAR), rồi tranh quyền sở hữu 4 FLOWER trong 60 giây cuối." },
+        { title: "Săn 6 Ranking Points & Playoff", text: "Mỗi trận Vòng loại có thể kiếm tối đa 6 RP để leo bảng xếp hạng, bước vào Chọn Liên minh & Playoff loại trực tiếp kép." }
       ],
       impactStat: "Vô địch Playoff = 40đ · Vòng loại = tối đa 16đ Thăng hạng (Table 4-1, tr. 28)",
       whoLeads: ["Drive Team (tối đa 4 người)", "Lập trình & Vision", "Cơ khí & Điện"],
@@ -44,10 +44,10 @@
       quickIntro:
         "“Ngôi nhà” của đội suốt cả ngày thi (kích thước tối đa khoảng 10×10×10 ft ≈ 3×3×3m, Mục 5.5 tr. 38) — vừa là xưởng kỹ thuật sửa Robot, vừa là gian trưng bày thương hiệu đội để đón Ban Giám Khảo & đội bạn!",
       whatHappens: [
-        "Trang trí bảng số đội, poster hành trình mùa giải, trưng bày nguyên mẫu (prototypes), sổ thiết kế & ảnh hoạt động cộng đồng STEM để gây ấn tượng.",
-        "Đón BGK xuống thực hiện Pit Interviews trực tiếp tại gian hàng (Mục 6.1.3, tr. 47) — cơ hội trình diễn chi tiết cơ khí, code & outreach sâu hơn sau vòng thuyết trình.",
-        "Sửa chữa, nạp code, sạc pin an toàn ≤ 3A (E511), bắt buộc đeo kính bảo hộ 100% (E101), tuyệt đối không phát Wi-Fi/hotspot riêng (E301), tối đa 5 người ở Pit trong lễ (E702).",
-        "Nơi thể hiện Gracious Professionalism®: hỗ trợ ốc vít, pin, dụng cụ và kết nối đồng minh chiến thuật với các đội khác!"
+        { title: "Trưng bày bản sắc & nguyên mẫu", text: "Gắn biển số đội, poster mùa giải, nguyên mẫu (prototypes) cũ–mới, sổ thiết kế và ảnh hoạt động cộng đồng STEM." },
+        { title: "Đón BGK phỏng vấn Pit (Mục 6.1.3)", text: "BGK sẽ bất ngờ ghé gian hàng hỏi sâu về cơ khí, code & outreach — cơ hội trình diễn sản phẩm thật ngay tại chỗ." },
+        { title: "Xưởng sửa Robot & An toàn Pit", text: "Đeo kính bảo hộ 100% (E101), sạc pin ≤ 3A không kẹp cá sấu (E511), tắt mọi Wi-Fi/hotspot riêng (E301), tối đa 5 người ở Pit trong lễ (E702)." },
+        { title: "Giao lưu Gracious Professionalism®", text: "Sẵn sàng cho đội bạn mượn ốc vít, pin, dụng cụ và trao đổi chiến thuật để tìm đồng minh ăn ý cho vòng Playoff." }
       ],
       impactStat: "1 trong 3 nguồn chấm giải chính của BGK (Figure 6-2, tr. 45)",
       whoLeads: ["Toàn đội luân phiên trực", "Cơ khí & Điện", "Truyền thông & Outreach"],
@@ -70,10 +70,10 @@
       quickIntro:
         "Phòng gặp riêng Ban Giám Khảo (Initial Interview — Mục 6.1.2, tr. 46). Bắt buộc tham gia nếu muốn xét bất kỳ giải thưởng BGK nào (A203) — và mang lại số điểm thăng hạng CAO NHẤT giải!",
       whatHappens: [
-        "Tổng thời lượng tối thiểu 10 phút công bằng cho mọi đội (A205): 5 phút đầu học sinh thuyết trình liền mạch KHÔNG bị ngắt lời (A207) + phần thời gian còn lại BGK đặt câu hỏi mở.",
-        "100% do HỌC SINH trình bày & trả lời (tối thiểu 2 bạn nếu đội ≥ 2 người, A204). Tối đa 1 người lớn vào ngồi quan sát IM LẶNG (A208) — không được nhắc bài!",
-        "Đội có thể mang Robot, nguyên mẫu, bảng mẫu vào biểu diễn ('show & tell') và được hỗ trợ thông dịch viên nếu cần (A209).",
-        "Đặc biệt (hộp cam A204, tr. 49): Ngay cả khi chưa có Robot hoàn chỉnh, đội vẫn được quyền thuyết trình và xét các giải BGK!"
+        { title: "Thời lượng công bằng ≥ 10 phút (A205)", text: "5 phút đầu học sinh thuyết trình liền mạch KHÔNG bị ngắt lời (A207), phần thời gian còn lại trả lời câu hỏi mở của BGK." },
+        { title: "100% Học sinh làm chủ (A204, A208)", text: "Ít nhất 2 học sinh cùng thuyết trình (đội ≥ 2 bạn). Tối đa 1 người lớn vào ngồi quan sát IM LẶNG — không nhắc bài." },
+        { title: "Mang Robot & hỗ trợ thông dịch (A209)", text: "Được mang Robot, nguyên mẫu vào minh họa ('show & tell') và đăng ký thông dịch viên nếu khác ngôn ngữ." },
+        { title: "Không bắt buộc có Robot vẫn xét giải", text: "Theo hộp cam A204 (tr. 49), ngay cả khi Robot chưa hoàn thiện, đội vẫn được tham gia phòng phỏng vấn và xét giải BGK." }
       ],
       impactStat: "Giải Nhất Inspire = 60đ Thăng hạng (CAO HƠN Vô địch Playoff = 40đ!)",
       whoLeads: ["Nhóm Thuyết trình & Ngoại giao", "Kỹ sư giải thích cơ khí/code", "Mọi học sinh trong đội"],
@@ -96,10 +96,10 @@
       quickIntro:
         "Cuốn “hồ sơ tinh hoa” tóm gọn toàn bộ quá trình chế tạo Robot, lập trình, chiến lược tài chính và lan tỏa STEM của đội từ ngày 01/01/2026 (A201, tr. 48).",
       whatHappens: [
-        "Giới hạn nghiêm ngặt: ĐÚNG 1 trang bìa (ghi rõ số đội, không chấm nội dung) + TỐI ĐA 15 trang nội dung khổ Letter/A4, file số < 15 MB (nếu quá 15 trang, BGK sẽ không đọc phần thừa!).",
-        "BẮT BUỘC nộp Portfolio mới đủ điều kiện tranh 3 giải lớn nhất: Inspire Award, Think Award và Control Award (5 giải Connect, Reach, Sustain, Innovate, Design không bắt buộc nhưng vẫn rất có lợi).",
-        "Bảo mật học sinh (PII): chỉ ghi tên + chữ cái đầu họ (ví dụ: Minh A.), KHÔNG ghi họ tên đầy đủ; BGK không bấm link/QR video nên hình ảnh & sơ đồ phải rõ ngay trên trang.",
-        "Nộp bản in tại buổi Initial Interview (hoặc nộp số trước hạn tùy BTC, A202) và nên để thêm 1 bản tại Gian hàng Pit cho BGK xem khi Pit Interview."
+        { title: "Giới hạn 1 Bìa + 15 Trang (A201)", text: "Đúng 1 trang bìa (ghi số đội, không chấm nội dung) + tối đa 15 trang nội dung khổ Letter/A4, file số < 15 MB." },
+        { title: "Bắt buộc cho 3 giải thưởng lớn", text: "Phải nộp Portfolio mới đủ điều kiện tranh giải Inspire (60đ), Think và Control; 5 giải còn lại không bắt buộc nhưng rất có lợi." },
+        { title: "Bảo mật học sinh & không dùng QR/link", text: "Chỉ ghi tên + chữ cái đầu họ (vd: Minh A.), không ghi họ tên đầy đủ; BGK không bấm link/video ngoài nên sơ đồ phải rõ ngay trên trang." },
+        { title: "Nộp đúng hạn & để bản dự phòng ở Pit", text: "Nộp theo hướng dẫn BTC (hoặc bản in tại Initial Interview, A202) và đặt thêm 1 bản tại Gian hàng Pit." }
       ],
       impactStat: "Bắt buộc cho Inspire (60đ), Think (12đ) & Control (12đ) — Mục 6.3",
       whoLeads: ["Thiết kế đồ họa & Viết nội dung", "Kỹ sư CAD/Code cung cấp số liệu", "Quản lý dự án"],
@@ -122,10 +122,10 @@
       quickIntro:
         "Trước khi được phép ra sân thi đấu chính thức, đội phải làm thủ tục Check-in đúng giờ (I102) và đưa Robot vượt qua 2 bài kiểm định an toàn & kỹ thuật (Section 3.3, tr. 23–25).",
       whatHappens: [
-        "Check-in tại Pit Admin chậm nhất 45 phút trước giờ Qualification MATCHES (cần 1 người lớn + ít nhất 1 học sinh có mặt tại địa điểm thi — I102).",
-        "Kiểm định Robot (Robot Inspection): Robot + mọi cấu hình mở rộng (I301–I302) phải lọt hộp xuất phát 18×18×18\" (R102), giới hạn vươn cơ khí ≤ 18×24×29\" cao (R105), tối đa 8 motor + 8 servo (R503), bảng số 2 mặt (R401–403), dây 18/22/28 AWG (R609).",
-        "Kiểm định Sân (Field Inspection): Kiểm tra kết nối Driver Hub ↔ Control Hub đúng tên Wi-Fi `<số đội>-RC`, tắt Bluetooth, tắt FTC Dashboard (R704), tay cầm có dây (R904).",
-        "Mọi sửa đổi lớn về sau làm ảnh hưởng kích thước/an toàn đều phải xin tái kiểm định (Re-Inspection — I303)!"
+        { title: "Check-in đúng giờ (I102)", text: "Người lớn của đội báo danh tại Pit Admin chậm nhất 45 phút trước Qualification MATCHES và phải có ≥ 1 học sinh đã có mặt." },
+        { title: "Cổng 1 — Robot Inspection (Cơ khí & Điện)", text: "Lọt hộp 18×18×18\" (R102), vươn cơ khí ≤ 18×24×29\" cao (R105), ≤ 8 motor & 8 servo (R503), bảng số 2 mặt, dây 18/22/28 AWG." },
+        { title: "Cổng 2 — Field Inspection (Phần mềm)", text: "Kiểm tên Wi-Fi `<số đội>-RC`, đã đổi mật khẩu mặc định (R709), tắt Bluetooth & FTC Dashboard (R704), tay cầm có dây (R904)." },
+        { title: "Tái kiểm định khi sửa Robot (I303)", text: "Mọi thay đổi lớn về kích thước, cơ cấu hoặc an toàn sau khi đã pass đều phải xin Inspector kiểm tra lại." }
       ],
       impactStat: "Phải pass Inspection mới được đá Qualification & Playoff (Mục 3.3)",
       whoLeads: ["Cơ khí & Điện", "Lập trình viên", "Mentor (Check-in)"],
@@ -148,10 +148,10 @@
       quickIntro:
         "Khu kết nối giữa Gian hàng Pit và Sân đấu chính: nơi đội đẩy Robot ra chờ trận kế tiếp và là nơi đặt Question Box để đối thoại văn minh với Trọng tài trưởng.",
       whatHappens: [
-        "Đẩy Robot bằng xe đẩy lọt cửa 30 inch, không gắn loa hay động cơ tự đẩy (E601) ra hàng chờ Queuing đúng lịch thi đấu — tránh làm chậm trận (G301).",
-        "Kiểm tra nhanh 4 quả bóng Pre-load, vị trí đặt Robot đúng luật (G304) và soi nhanh sân có thiếu bóng không TRƯỚC còi khai cuộc (vì thiếu bóng sau khi bắt đầu không phải Arena Fault — Mục 10.8.2!).",
-        "Nếu cần hỏi về điểm số hoặc thẻ phạt sau trận: cử tối đa 2 người (ÍT NHẤT 1 HỌC SINH) đeo thẻ Drive Team ra Question Box hỏi Head Referee theo mã luật (T301–T303).",
-        "Quy tắc vàng (T401): Phán quyết của Head Referee là cuối cùng và mọi nhân sự giải TUYỆT ĐỐI không xem video quay lại từ điện thoại!"
+        { title: "Di chuyển ra hàng chờ Queuing", text: "Đẩy Robot bằng xe đẩy lọt cửa 30\", không gắn loa hay động cơ tự đẩy (E601), đúng giờ lịch thi để không làm chậm trận (G301)." },
+        { title: "Soi sân 5 giây trước còi khai cuộc", text: "Đặt Robot + 4 bóng Pre-load đúng luật (G304) và báo ngay nếu sân thiếu bóng TRƯỚC khi trận bắt đầu (Mục 10.8.2)." },
+        { title: "Hỏi trọng tài tại Question Box (T301)", text: "Cử tối đa 2 người đeo thẻ Drive Team (ÍT NHẤT 1 HỌC SINH) ra hỏi Head Referee lịch sự theo đúng mã điều luật." },
+        { title: "Quy tắc không xem video (T401)", text: "Phán quyết của Head Referee là cuối cùng và mọi nhân sự giải TUYỆT ĐỐI không xem video quay lại từ điện thoại." }
       ],
       impactStat: "Lịch nối tiếp đảm bảo nghỉ ≥ 5p (Vòng loại) / ≥ 8p (Playoff) — T406",
       whoLeads: ["Drive Team (Học sinh)", "Đội kỹ thuật đẩy Robot"],
@@ -174,10 +174,10 @@
       quickIntro:
         "Nơi diễn ra Lễ Khai mạc, lễ Chọn Liên minh (Alliance Selection), vòng Playoff nghẹt thở và Lễ Trao giải quyết định tấm vé thăng hạng lên cấp Quốc gia / FIRST Championship!",
       whatHappens: [
-        "Chọn Liên minh (T701–T702): Cử 1–2 HỌC SINH đại diện lên sân khấu mời/nhận lời bắt cặp đánh Playoff (nếu từ chối lời mời của 1 Liên minh thì không đội nào khác được mời lại!).",
-        "Vòng Playoff nhánh thắng – nhánh thua (Double Elimination, Figure 13-2): lưu ý Thẻ Vàng/Đỏ trong Playoff áp cho CẢ LIÊN MINH (Mục 10.6.3)!",
-        "Lễ Trao 9 Giải BGK (Inspire, Think, Connect, Reach, Sustain, Innovate, Control, Design, Compass) + Giải Vô địch/Á quân sân đấu.",
-        "Tính Điểm Thăng hạng (Advancement Points — Table 4-1): Tổng hợp từ cả 4 nguồn (Vòng loại + Chọn Liên minh + Playoff + Giải BGK) — bằng điểm sẽ ưu tiên Điểm Giải BGK trước cả Playoff (Table 4-2)!"
+        { title: "Chọn Liên minh Playoff (T701–T702)", text: "Cử 1–2 học sinh đại diện lên sân khấu chọn đồng minh; đội đã từ chối lời mời sẽ không được Liên minh khác mời lại." },
+        { title: "Playoff nhánh thắng – nhánh thua", text: "Thi đấu loại trực tiếp kép (Figure 13-2); đặc biệt Thẻ Vàng/Đỏ trong Playoff áp cho CẢ LIÊN MINH (Mục 10.6.3)." },
+        { title: "Lễ trao 9 Giải BGK & Cúp sân đấu", text: "Vinh danh Inspire, Think, Connect, Reach, Sustain, Innovate, Control, Design, Compass cùng Vô địch/Á quân Robot." },
+        { title: "Tổng Điểm Thăng hạng (Table 4-1)", text: "Cộng từ Vòng loại + Chọn Liên minh + Playoff + Giải BGK; bằng tổng điểm sẽ ưu tiên Điểm Giải BGK trước cả Playoff!" }
       ],
       impactStat: "Inspire 1st = 60đ · 2nd = 30đ · Playoff Vô địch = 40đ · Giải BGK 1st = 12đ",
       whoLeads: ["Cả đội (tối thiểu 1 đại diện ngồi lễ — E702)", "1–2 học sinh Alliance Selection"],
@@ -245,6 +245,7 @@
     ctx: null,
     hotspotsMount: null,
     selectedId: "field",
+    detailTab: "overview", // "overview" | "guides" | "docs" | "figures"
     mode: "3d", // "3d" | "2d"
     autoRotate: true,
     showLabels: true,
@@ -796,6 +797,7 @@
 
   function selectStation(stationId, focusCamera = true) {
     const st = VENUE_STATIONS.find((s) => s.id === stationId) || VENUE_STATIONS[0];
+    if (state.selectedId !== st.id) state.detailTab = "overview";
     state.selectedId = st.id;
     if (focusCamera) {
       state.autoRotate = false;
@@ -828,6 +830,15 @@
       .replace(/"/g, "&quot;");
   }
 
+  function formatPlaybookItem(raw) {
+    const s = String(raw || "");
+    const colonIdx = s.indexOf(":");
+    if (colonIdx > 2 && colonIdx <= 68) {
+      return `<strong>${escapeHtml(s.slice(0, colonIdx + 1))}</strong> ${escapeHtml(s.slice(colonIdx + 1).trim())}`;
+    }
+    return escapeHtml(s);
+  }
+
   function renderStationDetail(st) {
     const mount = document.getElementById("venueStationDetail");
     if (!mount || !st) return;
@@ -838,77 +849,182 @@
     const pack = (window.FTC_STATION_RESOURCES || {})[st.id] || null;
     const docsCatalog = window.FTC_OFFICIAL_DOCS || {};
     const figsCatalog = window.FTC_MANUAL_FIGURES || {};
+    const tab = state.detailTab || "overview";
 
-    const pdfRefsHtml = pack
-      ? pack.pdfRefs
-          .map(
-            (r) => `
-          <button type="button" class="res-pdf-card" data-res-pdf-page="${r.page}" data-res-pdf-title="${escapeHtml(r.code + ": " + r.title)}">
-            <span class="res-pdf-badge">${escapeHtml(r.code)} · tr.${r.page}</span>
-            <span class="res-pdf-title">${escapeHtml(r.title)}</span>
-          </button>`
-          )
-          .join("")
-      : "";
+    const pdfCount = pack ? pack.pdfRefs.length : 0;
+    const guideCount = pack ? pack.playbooks.length : 0;
+    const docList = pack ? pack.officialDocs.map((did) => docsCatalog[did]).filter(Boolean) : [];
+    const figList = pack ? pack.figures.map((fid) => ({ fid, f: figsCatalog[fid] })).filter((x) => Boolean(x.f)) : [];
+    const totalDocsTab = pdfCount + docList.length;
 
-    const playbooksHtml = pack
-      ? pack.playbooks
-          .map(
-            (pb, pbIdx) => `
-          <details class="res-playbook-box" ${pbIdx === 0 ? "open" : ""}>
-            <summary>${escapeHtml(pb.title)}</summary>
-            <ul class="res-playbook-list">
-              ${pb.items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}
-            </ul>
-          </details>`
-          )
-          .join("")
-      : "";
+    const overviewPaneHtml = `
+      <div class="sd-overview-grid${fig ? " has-media" : ""}">
+        <div class="sd-points-col">
+          <div class="sd-points-list">
+            ${st.whatHappens
+              .map(
+                (item, i) => `
+              <div class="sd-point-row">
+                <span class="sd-point-num" style="--st-color:${st.badgeColor};">0${i + 1}</span>
+                <div class="sd-point-body">
+                  <strong>${escapeHtml(item.title)}</strong>
+                  <p>${escapeHtml(item.text)}</p>
+                </div>
+              </div>`
+              )
+              .join("")}
+          </div>
 
-    const officialDocsHtml = pack
-      ? pack.officialDocs
-          .map((did) => docsCatalog[did])
-          .filter(Boolean)
-          .map(
-            (d) => `
-          <a class="res-doc-card" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
-            <div class="res-doc-top">
-              <span class="res-doc-badge">${escapeHtml(d.badge)}</span>
-              <span class="res-doc-page">TU13 · tr.${d.sourcePage} ↗</span>
+          <div class="sd-meta-strip">
+            <div class="sd-meta-cell">
+              <span class="sd-meta-k">Tác động giải thưởng</span>
+              <span class="sd-meta-v">${escapeHtml(st.impactStat)}</span>
             </div>
-            <strong class="res-doc-title">${escapeHtml(d.title)}</strong>
-            <span class="res-doc-desc">${escapeHtml(d.desc)}</span>
-          </a>`
-          )
-          .join("")
+            <div class="sd-meta-cell">
+              <span class="sd-meta-k">Ai phụ trách</span>
+              <div class="sd-roles-wrap">${st.whoLeads.map((r) => `<span class="mini-role-tag">${escapeHtml(r)}</span>`).join("")}</div>
+            </div>
+          </div>
+
+          <div class="sd-actions-bar">
+            <button type="button" class="ios-primary-btn sm" id="venuePrimaryActionBtn">${escapeHtml(st.primaryAction.label)} →</button>
+            <button type="button" class="ios-secondary-btn sm" id="venueSecondaryActionBtn">${escapeHtml(st.secondaryAction.label)}</button>
+            ${pack && pack.quizTopic ? `<button type="button" class="ios-tint-btn sm" id="venueTopicQuizBtn">Luyện câu hỏi</button>` : ""}
+          </div>
+        </div>
+
+        ${
+          fig
+            ? `<div class="sd-media-col">
+                <div class="sd-figure-card">
+                  <button type="button" class="sd-figure-img-btn" id="venueZoomFigBtn" aria-label="Phóng to ${escapeHtml(fig.title)}">
+                    <img src="${escapeHtml(fig.src)}" alt="${escapeHtml(fig.title)}" decoding="async" />
+                  </button>
+                  <div class="sd-figure-foot">
+                    <div>
+                      <strong>${escapeHtml(fig.title)}</strong>
+                      <span>${escapeHtml(fig.caption)}</span>
+                    </div>
+                    <button type="button" class="ios-tint-btn sm" id="venueZoomFigBtn2">Phóng to</button>
+                  </div>
+                </div>
+                ${
+                  pack
+                    ? `<button type="button" class="sd-jump-docs-banner" data-sd-switch-tab="guides">
+                        <span><strong>Xem cẩm nang &amp; ${totalDocsTab} tài liệu liên quan</strong><br/><small>Mẫu hướng dẫn, checklist, PDF từng mục &amp; link FIRST chính thức</small></span>
+                        <span aria-hidden="true">→</span>
+                      </button>`
+                    : ""
+                }
+              </div>`
+            : ""
+        }
+      </div>
+    `;
+
+    const guidesPaneHtml = pack
+      ? `<div class="sd-playbooks-grid">
+          ${pack.playbooks
+            .map(
+              (pb, pbIdx) => `
+            <div class="sd-playbook-card">
+              <div class="sd-playbook-head">
+                <span class="sd-playbook-num">0${pbIdx + 1}</span>
+                <h3>${escapeHtml(pb.title)}</h3>
+              </div>
+              <ol class="sd-playbook-steps">
+                ${pb.items.map((it) => `<li>${formatPlaybookItem(it)}</li>`).join("")}
+              </ol>
+            </div>`
+            )
+            .join("")}
+        </div>`
       : "";
 
-    const galleryHtml = pack
-      ? pack.figures
-          .map((fid) => ({ fid, f: figsCatalog[fid] }))
-          .filter((x) => Boolean(x.f))
-          .map(
-            ({ fid, f }) => `
-          <button type="button" class="res-fig-thumb" data-res-zoom-fig="${escapeHtml(fid)}" data-res-zoom-cite="${escapeHtml(f.title)}">
-            <img src="${escapeHtml(f.src)}" alt="${escapeHtml(f.title)}" loading="lazy" />
-            <span><strong>tr.${f.page}</strong> · ${escapeHtml(f.title.split(":")[0])}</span>
-          </button>`
-          )
-          .join("")
+    const docsPaneHtml = pack
+      ? `<div class="sd-docs-split">
+          <div>
+            <div class="sd-col-title">Trang PDF gốc TU13 (mở ngay trong trang)</div>
+            <div class="ios-grouped-list">
+              ${pack.pdfRefs
+                .map(
+                  (r) => `
+                <button type="button" class="ios-list-row sd-doc-row" data-res-pdf-page="${r.page}" data-res-pdf-title="${escapeHtml(r.code + ": " + r.title)}">
+                  <div class="sd-doc-row-main">
+                    <span class="sd-doc-code">${escapeHtml(r.code)} · tr.${r.page}</span>
+                    <strong>${escapeHtml(r.title)}</strong>
+                  </div>
+                  <span class="sd-doc-go">Mở PDF ›</span>
+                </button>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="sd-col-title">Tài liệu &amp; công cụ chính thức FIRST® (trích từ TU13)</div>
+            <div class="ios-grouped-list">
+              ${docList
+                .map(
+                  (d) => `
+                <a class="ios-list-row sd-doc-row" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
+                  <div class="sd-doc-row-main">
+                    <div class="sd-doc-badges">
+                      <span class="res-doc-badge">${escapeHtml(d.badge)}</span>
+                      <span class="res-doc-page">TU13 · tr.${d.sourcePage}</span>
+                    </div>
+                    <strong>${escapeHtml(d.title)}</strong>
+                    <span class="sd-doc-desc">${escapeHtml(d.desc)}</span>
+                  </div>
+                  <span class="sd-doc-go">↗</span>
+                </a>`
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>
+        ${
+          pack.relatedRules.length
+            ? `<div class="ref-links" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <span>Đi tới bài học luật liên quan:</span>
+                ${pack.relatedRules.map((rid) => `<button type="button" class="ref-chip" data-res-jump-rule="${escapeHtml(rid)}">${escapeHtml(rid)}</button>`).join("")}
+              </div>`
+            : ""
+        }`
       : "";
 
-    const relatedRulesHtml = pack
-      ? pack.relatedRules.map((rid) => `<button type="button" class="ref-chip" data-res-jump-rule="${escapeHtml(rid)}">${escapeHtml(rid)}</button>`).join("")
+    const figuresPaneHtml = figList.length
+      ? `<div class="sd-gallery-grid">
+          ${figList
+            .map(
+              ({ fid, f }) => `
+            <div class="sd-figure-card compact">
+              <button type="button" class="sd-figure-img-btn" data-res-zoom-fig="${escapeHtml(fid)}" data-res-zoom-cite="${escapeHtml(f.title)}">
+                <img src="${escapeHtml(f.src)}" alt="${escapeHtml(f.title)}" decoding="async" />
+              </button>
+              <div class="sd-figure-foot">
+                <div>
+                  <strong>${escapeHtml(f.title)}</strong>
+                  <span>${escapeHtml(f.caption)}</span>
+                </div>
+                <button type="button" class="ios-tint-btn sm" data-res-zoom-fig="${escapeHtml(fid)}" data-res-zoom-cite="${escapeHtml(f.title)}">tr.${f.page}</button>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>`
       : "";
 
     mount.innerHTML = `
-      <div class="venue-detail-head">
-        <div>
+      <div class="sd-accent-bar" style="background:${st.badgeColor};"></div>
+      <div class="sd-header">
+        <div class="sd-header-main">
           <div class="venue-detail-eyebrow" style="color:${st.badgeColor};">
             <span class="venue-dot" style="background:${st.badgeColor};"></span>
             ${escapeHtml(st.eyebrow)}
           </div>
           <h2 class="venue-detail-title">${st.order}. ${escapeHtml(st.name)}</h2>
+          <p class="sd-lead">${escapeHtml(st.quickIntro)}</p>
         </div>
         <div class="venue-detail-head-btns">
           <button type="button" class="ios-tint-btn sm" id="venueOpenPdfBtn">Xem PDF · tr.${st.pdfPage}</button>
@@ -916,81 +1032,24 @@
         </div>
       </div>
 
-      <p class="venue-detail-intro">${escapeHtml(st.quickIntro)}</p>
-
-      <div class="venue-detail-grid${fig ? " has-media" : ""}">
-        <div>
-          <div class="reader-section-label" style="margin-top:0;">Đội bạn sẽ thi / làm gì ở khu vực này?</div>
-          <ul class="venue-detail-list">
-            ${st.whatHappens.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
-          </ul>
-
-          <div class="venue-impact-pill">
-            <strong>Tác động tới giải thưởng &amp; xếp hạng:</strong> ${escapeHtml(st.impactStat)}
-          </div>
-
-          <div class="venue-roles-row">
-            <span class="venue-roles-lbl">Ai phụ trách?</span>
-            ${st.whoLeads.map((r) => `<span class="mini-role-tag">${escapeHtml(r)}</span>`).join("")}
-          </div>
-
-          <div class="venue-detail-actions">
-            <button type="button" class="ios-primary-btn sm" id="venuePrimaryActionBtn">${escapeHtml(st.primaryAction.label)} →</button>
-            <button type="button" class="ios-secondary-btn sm" id="venueSecondaryActionBtn">${escapeHtml(st.secondaryAction.label)}</button>
-            ${pack && pack.quizTopic ? `<button type="button" class="ios-tint-btn sm" id="venueTopicQuizBtn">Luyện câu hỏi khu vực này</button>` : ""}
-          </div>
-        </div>
-
-        ${
-          fig
-            ? `<div class="venue-detail-media">
-                <button type="button" class="hint-figure-btn" id="venueZoomFigBtn" aria-label="Phóng to ${escapeHtml(fig.title)}">
-                  <img src="${escapeHtml(fig.src)}" alt="${escapeHtml(fig.title)}" loading="lazy" />
-                  <span class="hint-zoom-pill">Phóng to ảnh thật TU13</span>
-                </button>
-                <div class="hint-figure-caption">
-                  <strong>${escapeHtml(fig.title)}</strong>
-                  <span>${escapeHtml(fig.caption)}</span>
-                </div>
-              </div>`
-            : ""
-        }
+      <div class="sd-tabs-bar" role="tablist" aria-label="Nội dung chi tiết khu vực">
+        <button type="button" role="tab" class="sd-tab-btn${tab === "overview" ? " is-active" : ""}" data-sd-tab="overview">Tổng quan</button>
+        ${pack ? `<button type="button" role="tab" class="sd-tab-btn${tab === "guides" ? " is-active" : ""}" data-sd-tab="guides">Cẩm nang &amp; Mẫu <span class="sd-tab-cnt">${guideCount}</span></button>` : ""}
+        ${pack ? `<button type="button" role="tab" class="sd-tab-btn${tab === "docs" ? " is-active" : ""}" data-sd-tab="docs">Tài liệu &amp; PDF <span class="sd-tab-cnt">${totalDocsTab}</span></button>` : ""}
+        ${figList.length ? `<button type="button" role="tab" class="sd-tab-btn${tab === "figures" ? " is-active" : ""}" data-sd-tab="figures">Hình ảnh TU13 <span class="sd-tab-cnt">${figList.length}</span></button>` : ""}
       </div>
 
-      ${
-        pack
-          ? `<div class="station-resources-wrap">
-              <div class="station-res-header">
-                <h3>Kho tài liệu chi tiết &amp; hướng dẫn thực hành — ${escapeHtml(st.name)}</h3>
-                <span class="station-res-count">${pack.pdfRefs.length} mục PDF · ${pack.playbooks.length} cẩm nang · ${pack.officialDocs.length} tài liệu FIRST · ${pack.figures.length} sơ đồ gốc</span>
-              </div>
-
-              <div class="res-sub-label">1. Các trang PDF gốc TU13 cần đọc (bấm mở trực tiếp ngay trong trang)</div>
-              <div class="res-pdf-grid">${pdfRefsHtml}</div>
-
-              <div class="res-sub-label">2. Hướng dẫn thực hành, Mẫu cấu trúc &amp; Checklist chi tiết</div>
-              <div class="res-playbooks-stack">${playbooksHtml}</div>
-
-              <div class="res-sub-label">3. Tài liệu &amp; Công cụ chính thức từ FIRST® (trích trực tiếp từ PDF TU13)</div>
-              <div class="res-docs-grid">${officialDocsHtml}</div>
-
-              ${
-                galleryHtml
-                  ? `<div class="res-sub-label">4. Thư viện hình ảnh &amp; bảng gốc TU13 liên quan (chạm để phóng to)</div>
-                     <div class="res-fig-strip">${galleryHtml}</div>`
-                  : ""
-              }
-
-              ${
-                relatedRulesHtml
-                  ? `<div class="ref-links" style="margin-top:14px;">
-                      <span>Mã luật liên quan:</span> ${relatedRulesHtml}
-                    </div>`
-                  : ""
-              }
-            </div>`
-          : ""
-      }
+      <div class="sd-tab-panel">
+        ${
+          tab === "guides"
+            ? guidesPaneHtml
+            : tab === "docs"
+              ? docsPaneHtml
+              : tab === "figures"
+                ? figuresPaneHtml
+                : overviewPaneHtml
+        }
+      </div>
     `;
 
     const runAction = (act) => {
@@ -999,6 +1058,19 @@
       else if (act.type === "view" && state.callbacks.onSwitchView) state.callbacks.onSwitchView(act.target);
       else if (act.type === "pdf" && state.callbacks.onOpenPdf) state.callbacks.onOpenPdf(act.target, st.pdfTitle);
     };
+
+    mount.querySelectorAll("[data-sd-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.detailTab = btn.dataset.sdTab;
+        renderStationDetail(st);
+      });
+    });
+    mount.querySelectorAll("[data-sd-switch-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.detailTab = btn.dataset.sdSwitchTab;
+        renderStationDetail(st);
+      });
+    });
 
     document.getElementById("venuePrimaryActionBtn")?.addEventListener("click", () => runAction(st.primaryAction));
     document.getElementById("venueSecondaryActionBtn")?.addEventListener("click", () => runAction(st.secondaryAction));
@@ -1009,9 +1081,12 @@
       state.callbacks.onOpenPdf?.(st.pdfPage, st.pdfTitle);
     });
     document.getElementById("venueNextStationBtn")?.addEventListener("click", () => selectStation(nextSt.id, true));
-    document.getElementById("venueZoomFigBtn")?.addEventListener("click", () => {
+    const zoomMain = () => {
       if (st.figureId && state.callbacks.onZoomFigure) state.callbacks.onZoomFigure(st.figureId, st.pdfTitle);
-    });
+    };
+    document.getElementById("venueZoomFigBtn")?.addEventListener("click", zoomMain);
+    document.getElementById("venueZoomFigBtn2")?.addEventListener("click", zoomMain);
+
     mount.querySelectorAll("[data-res-pdf-page]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.callbacks.onOpenPdf?.(Number(btn.dataset.resPdfPage), btn.dataset.resPdfTitle);

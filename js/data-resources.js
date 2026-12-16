@@ -428,7 +428,7 @@ window.FTC_STATION_RESOURCES = {
     ],
     playbooks: [
       {
-        title: "Checklist 9 thứ cần chuẩn bị để Gian hàng Pit (3×3×3m) chuyên nghiệp & đạt điểm cao",
+        title: "Checklist 7 điểm chuẩn bị Gian hàng Pit (3×3×3m) chuyên nghiệp & đạt điểm cao",
         items: [
           "1. Biển tên & Số đội nổi bật gắn cao (giúp BGK, tình nguyện viên & đội đồng minh tìm thấy trong 3 giây).",
           "2. Góc trưng bày kỹ thuật: đặt 1 bản in Portfolio dự phòng (A202), các phiên bản nguyên mẫu (prototypes) cũ bị hỏng đã cải tiến, bản vẽ CAD & sổ tay ghi chép.",
